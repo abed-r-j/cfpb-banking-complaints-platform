@@ -1,0 +1,49 @@
+# Project scope: which CFPB complaints belong to this platform.
+# The filter is an exact, case-sensitive match on the source "Product" label.
+# It is never a date split: both labels occur on 2017-04-21 and 2017-04-22.
+
+option_number: 2
+option_name: Checking and savings accounts
+course: 020IABDM2 Big Data Frameworks, USJ (Saint Joseph University of Beirut)
+group: 11
+
+scope_rule: "Product IN ('Checking or savings account', 'Bank account or service')"
+
+products_in_scope:
+  - label: Checking or savings account
+    taxonomy_era: current
+    note: Product label used by the CFPB complaint form since the reorganisation of 24 April 2017.
+  - label: Bank account or service
+    taxonomy_era: legacy_pre_2017-04
+    note: >-
+      Predecessor label used from 1 March 2012 until the April 2017 reorganisation. The CFPB keeps the
+      consumer's original selection, so these complaints were never relabelled in the source.
+
+# Adjacent CFPB products that are deliberately NOT in scope. They are separate
+# products in the source taxonomy, not deposit accounts, so excluding them
+# needs no row-level logic.
+excluded_adjacent_products:
+  - label: Prepaid card
+    reason: Separate CFPB product (legacy label); a prepaid card is not a checking or savings account.
+  - label: Credit card or prepaid card
+    reason: Separate CFPB product covering credit cards and prepaid cards; not a deposit account.
+  - label: Money transfer, virtual currency, or money service
+    reason: >-
+      Separate CFPB product. It holds the post-2017 "Check cashing service", "Money order, traveler's check
+      or cashier's check" and "Mobile or digital wallet" sub-products, which are services used without a
+      bank account.
+  - label: Money transfers
+    reason: Separate CFPB product (legacy label for money transfer services).
+  - label: Virtual currency
+    reason: Separate CFPB product (legacy label); unrelated to deposit accounts.
+  - label: Other financial service
+    reason: >-
+      Separate CFPB product (legacy catch-all) whose "Check cashing", "Money order" and "Traveler’s/Cashier’s
+      checks" sub-products are non-account services.
+
+# Every other Product label in the source is out of scope without further comment
+# (credit reporting, debt collection, mortgage, credit card, loans and so on).
+
+source_columns_used_for_scope:
+  csv: Product
+  api: product

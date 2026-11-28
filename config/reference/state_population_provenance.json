@@ -1,0 +1,155 @@
+{
+  "generated_by": "python -m scripts.fetch_state_population",
+  "output_file": "state_population.csv",
+  "output_rows": 728,
+  "output_sha256": "8992785096438600cbf3c2d8c831c08976807e1eebd8e118157497742253b22c",
+  "years": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "sources": [
+    {
+      "vintage": "Vintage 2020",
+      "description": "Annual resident population estimates, 1 July, 2010 Census base",
+      "url": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/state/totals/nst-est2020-alldata.csv",
+      "retrieved_at": "2026-11-28T17:19:05+00:00",
+      "http_status": 200,
+      "last_modified": "Tue, 04 May 2021 15:53:01 GMT",
+      "size_bytes": 81740,
+      "sha256": "6e1289c0041f42b4238dd4e4fe7975b25816a7a40de9a5b70581821e6659c75c",
+      "years_used": [
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "state_level_rows": 52
+    },
+    {
+      "vintage": "Vintage 2025",
+      "description": "Annual resident population estimates, 1 July, 2020 Census base",
+      "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv",
+      "retrieved_at": "2026-11-28T17:19:06+00:00",
+      "http_status": 200,
+      "last_modified": "Tue, 27 Jan 2026 13:45:29 GMT",
+      "size_bytes": 53555,
+      "sha256": "92188e29cb0a67dcf95afa7d6c47359409782f086478b70ea4128eb70e223ca9",
+      "years_used": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "state_level_rows": 52
+    },
+    {
+      "vintage": "Vintage 2021",
+      "description": "1 April 2020 estimates base (equals the 2020 Census count); validation only",
+      "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2021/state/totals/NST-EST2021-alldata.csv",
+      "retrieved_at": "2026-11-28T17:19:08+00:00",
+      "http_status": 200,
+      "last_modified": "Tue, 21 Dec 2021 14:25:04 GMT",
+      "size_bytes": 12349,
+      "sha256": "282028bec9f7d340fe83af72c9d9ffe6dfeb5383a5ee3c9788233a4000dbee13",
+      "years_used": [],
+      "state_level_rows": 52
+    }
+  ],
+  "checks": {
+    "areas_per_year_equal_52": true,
+    "no_duplicate_state_year": true,
+    "all_populations_positive": true,
+    "census_2020_states_and_dc_total": 331449281,
+    "census_2020_total_matches_published_count": true
+  },
+  "control_totals_per_year": {
+    "2012": {
+      "areas": 52,
+      "states_and_dc_population": 313877662,
+      "puerto_rico": 3634488
+    },
+    "2013": {
+      "areas": 52,
+      "states_and_dc_population": 316059947,
+      "puerto_rico": 3593077
+    },
+    "2014": {
+      "areas": 52,
+      "states_and_dc_population": 318386329,
+      "puerto_rico": 3534874
+    },
+    "2015": {
+      "areas": 52,
+      "states_and_dc_population": 320738994,
+      "puerto_rico": 3473232
+    },
+    "2016": {
+      "areas": 52,
+      "states_and_dc_population": 323071755,
+      "puerto_rico": 3406672
+    },
+    "2017": {
+      "areas": 52,
+      "states_and_dc_population": 325122128,
+      "puerto_rico": 3325284
+    },
+    "2018": {
+      "areas": 52,
+      "states_and_dc_population": 326838199,
+      "puerto_rico": 3193344
+    },
+    "2019": {
+      "areas": 52,
+      "states_and_dc_population": 328329953,
+      "puerto_rico": 3193553
+    },
+    "2020": {
+      "areas": 52,
+      "states_and_dc_population": 331578104,
+      "puerto_rico": 3281591
+    },
+    "2021": {
+      "areas": 52,
+      "states_and_dc_population": 332100166,
+      "puerto_rico": 3262731
+    },
+    "2022": {
+      "areas": 52,
+      "states_and_dc_population": 333996304,
+      "puerto_rico": 3220148
+    },
+    "2023": {
+      "areas": 52,
+      "states_and_dc_population": 336755052,
+      "puerto_rico": 3203794
+    },
+    "2024": {
+      "areas": 52,
+      "states_and_dc_population": 340003797,
+      "puerto_rico": 3202521
+    },
+    "2025": {
+      "areas": 52,
+      "states_and_dc_population": 341784857,
+      "puerto_rico": 3184835
+    }
+  }
+}

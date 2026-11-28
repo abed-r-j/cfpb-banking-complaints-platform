@@ -1,0 +1,110 @@
+# Data quality thresholds for the curation job.
+# Fixed before any result was inspected (platform contract, section 6).
+#
+# A check is violated when `observed <operator> threshold` is true.
+#   severity fail -> the job exits non-zero BEFORE the curated dataset is
+#                    published and before MongoDB is loaded.
+#   severity warn -> recorded in the quality report; the job continues.
+# Shares are fractions of the stated denominator (0.005 = 0.5 %).
+
+version: "1.0.0"
+
+fail:
+  - name: duplicate_curated_ids
+    dimension: uniqueness
+    description: Complaint IDs that occur more than once in the curated dataset.
+    metric: curated rows minus distinct complaint_id
+    operator: ">"
+    threshold: 0
+    unit: rows
+  - name: null_complaint_id
+    dimension: completeness
+    description: Curated rows with a null complaint_id.
+    metric: count of curated rows where complaint_id is null
+    operator: ">"
+    threshold: 0
+    unit: rows
+  - name: null_date_received
+    dimension: completeness
+    description: Curated rows with a null date_received.
+    metric: count of curated rows where date_received is null
+    operator: ">"
+    threshold: 0
+    unit: rows
+  - name: reconciliation_not_balanced
+    dimension: consistency
+    description: in_scope_inputs - rejected - duplicates_removed must equal curated_rows.
+    metric: absolute difference between the two sides of the reconciliation
+    operator: ">"
+    threshold: 0
+    unit: rows
+  - name: rejected_share
+    dimension: validity
+    description: Share of in-scope input rows sent to quarantine.
+    metric: rejected / in_scope_inputs
+    operator: ">"
+    threshold: 0.005
+    unit: share
+  - name: curated_rows_zero
+    dimension: completeness
+    description: The curated dataset must not be empty.
+    metric: curated_rows
+    operator: "=="
+    threshold: 0
+    unit: rows
+
+warn:
+  - name: missing_state_share
+    dimension: completeness
+    description: Share of curated rows without a source state.
+    metric: rows with state_category 'missing' / curated_rows
+    operator: ">"
+    threshold: 0.05
+    unit: share
+  - name: missing_zip_share
+    dimension: completeness
+    description: Share of curated rows without a ZIP code.
+    metric: rows with zip_quality 'missing' / curated_rows
+    operator: ">"
+    threshold: 0.10
+    unit: share
+  - name: invalid_timely_share
+    dimension: validity
+    description: Share of curated rows whose timely value is neither Yes nor No.
+    metric: rows with timely_response null / curated_rows
+    operator: ">"
+    threshold: 0.001
+    unit: share
+  - name: negative_interval_share
+    dimension: validity
+    description: Share of curated rows sent to the company before they were received.
+    metric: rows with referral_interval_flag 'negative' / curated_rows
+    operator: ">"
+    threshold: 0.001
+    unit: share
+  - name: unmapped_labels
+    dimension: consistency
+    description: Distinct source label combinations absent from config/taxonomy_mapping.yaml.
+    metric: count of distinct unmapped (product, sub-product) pairs and (product, issue, sub-issue) triples
+    operator: ">"
+    threshold: 0
+    unit: label combinations
+  - name: freshness_days
+    dimension: freshness
+    description: Age in days of the latest date_received in the curated dataset.
+    metric: run date (UTC) minus max(date_received)
+    operator: ">"
+    threshold: 7
+    unit: days
+  - name: taxonomy_anomaly_share
+    dimension: consistency
+    description: Share of curated rows flagged taxonomy_anomaly.
+    metric: rows with taxonomy_anomaly true / curated_rows
+    operator: ">"
+    threshold: 0.01
+    unit: share
+
+# Earliest plausible date_received: the day the CFPB opened. Earlier dates are rejected.
+earliest_valid_date_received: "2011-07-21"
+# Number of example records kept per validity rule in the report.
+max_examples_per_rule: 5

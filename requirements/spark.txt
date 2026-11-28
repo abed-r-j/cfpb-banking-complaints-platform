@@ -1,0 +1,4 @@
+# Spark image only (installed on top of base.txt; needs JRE 17).
+# PySpark 4.0.5 bundles Scala 2.13 and Hadoop client 3.4.1. The matching S3A
+# jars (hadoop-aws 3.4.1, AWS SDK bundle 2.24.6) are added in docker/Dockerfile.
+pyspark==4.0.5

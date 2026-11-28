@@ -1,0 +1,48 @@
+[project]
+name = "cfpb-complaints-platform"
+version = "1.0.0"
+description = "Public Banking Complaints Data Platform: CFPB checking and savings account complaints (course 020IABDM2, USJ, Group 11, option 2)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Group 11 - 020IABDM2 Big Data Frameworks, USJ" }]
+
+# Dependencies are pinned in requirements/*.txt and installed into the Docker
+# images; the code is run as modules from the repository root, not installed.
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["data", "analytics/outputs", "docs"]
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # isort
+  "B",   # bugbear
+  "UP",  # pyupgrade
+  "SIM", # simplify
+  "C4",  # comprehensions
+  "PTH", # pathlib
+  "RUF", # ruff-specific
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["analytics", "config", "dashboard", "database", "ingestion", "processing", "scripts", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+pythonpath = "."
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not live'"
+markers = [
+  "unit: fast tests that need no external service",
+  "integration: tests that need MinIO and MongoDB (docker compose up -d)",
+  "e2e: end-to-end pipeline tests on the committed sample",
+  "live: tests that call the real CFPB API (deselected unless -m live)",
+]

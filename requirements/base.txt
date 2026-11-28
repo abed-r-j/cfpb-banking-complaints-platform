@@ -1,0 +1,25 @@
+# Runtime dependencies shared by every container (Python 3.12).
+# Exact pins; all resolved together with pip on python:3.12.16-slim-bookworm.
+
+# Configuration
+pydantic==2.14.4
+pydantic-settings==2.16.3
+PyYAML==6.0.4
+
+# Acquisition
+requests==2.34.2
+tenacity==9.2.1
+boto3==1.44.13
+APScheduler==3.11.3
+
+# Serving layer
+pymongo==4.20.2
+
+# Data handling (pandas 2.x on purpose: PySpark 4.0 predates pandas 3)
+pandas==2.3.3
+numpy==2.4.6
+pyarrow==26.0.1
+
+# Dashboard
+streamlit==1.67.0
+plotly==7.2.0

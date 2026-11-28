@@ -1,0 +1,197 @@
+# Harmonisation of the legacy ("Bank account or service", 2012-03 to 2017-04)
+# and current ("Checking or savings account", 2017-04 onwards) CFPB taxonomies.
+#
+# Every label below is the literal source string (exact, case-sensitive match
+# after trimming). The source labels are always kept verbatim in the *_src
+# columns; this file only drives the derived *_std columns and flags.
+#
+# IMPORTANT: the CFPB publishes no legacy-to-current crosswalk. The issue
+# groups are the team's analytical judgement and must be presented as such.
+#
+# Bump mapping_version whenever a rule changes: the MongoDB load rewrites a
+# document when its record_hash OR the mapping version changed.
+
+mapping_version: "1.0.0"
+
+product_std: Checking or savings account
+
+taxonomy_era_by_product:
+  Bank account or service: legacy_pre_2017-04
+  Checking or savings account: current
+
+# --------------------------------------------------------------- sub-product
+# Keyed on the (product_src, sub_product_src) PAIR: labels such as
+# "Credit reporting" recur under other products.
+unknown_sub_product_std: Unknown   # used when sub_product_src is null or the pair is not listed
+
+sub_product_mapping:
+  - product_src: Bank account or service
+    sub_product_src: Checking account
+    sub_product_std: Checking account
+    confidence: exact
+  - product_src: Bank account or service
+    sub_product_src: Savings account
+    sub_product_std: Savings account
+    confidence: exact
+  - product_src: Bank account or service
+    sub_product_src: (CD) Certificate of deposit
+    sub_product_std: CD (Certificate of Deposit)
+    confidence: exact (label reworded)
+  - product_src: Bank account or service
+    sub_product_src: Other bank product/service
+    sub_product_std: Other banking product or service
+    confidence: near-exact (label reworded; catch-all content)
+  - product_src: Bank account or service
+    sub_product_src: Cashing a check without an account
+    sub_product_std: Check cashing without an account (legacy)
+    confidence: no current equivalent
+    ambiguous_legacy: true
+  - product_src: Checking or savings account
+    sub_product_src: Checking account
+    sub_product_std: Checking account
+    confidence: identity
+  - product_src: Checking or savings account
+    sub_product_src: Savings account
+    sub_product_std: Savings account
+    confidence: identity
+  - product_src: Checking or savings account
+    sub_product_src: CD (Certificate of Deposit)
+    sub_product_std: CD (Certificate of Deposit)
+    confidence: identity
+  - product_src: Checking or savings account
+    sub_product_src: Other banking product or service
+    sub_product_std: Other banking product or service
+    confidence: identity
+  - product_src: Checking or savings account
+    sub_product_src: Credit reporting
+    sub_product_std: Unknown
+    confidence: source anomaly (credit-reporting sub-product filed under a bank product)
+    taxonomy_anomaly: true
+
+# Legacy sub-products with no deposit account behind them. Kept in scope because
+# they were filed under the bank-account product, flagged so that a dashboard
+# can exclude them with one toggle.
+ambiguous_legacy_sub_products:
+  - Cashing a check without an account
+
+# Current-product sub-products that belong to another taxonomy.
+anomalous_sub_products:
+  - Credit reporting
+
+# --------------------------------------------------------------- issue groups
+issue_groups:
+  - Account opening, closing, or management
+  - Deposits and withdrawals
+  - Low funds / overdraft
+  - Payments and third-party charges
+  - Debit or ATM card
+  - Credit reporting / other (anomaly)
+
+# Used when an (issue, sub-issue) combination is not covered below (including a
+# null issue). Such rows are counted by the "unmapped_labels" quality check.
+# In the archive of 2026-11-28 exactly one combination is unmapped: 5 rows of the
+# current product with an empty issue and sub-issue (docs/evidence/full_archive_profile.json).
+unmapped_issue_group_std: Unmapped
+
+issue_group_mapping:
+  # Legacy product: five issues, never a sub-issue.
+  legacy:
+    product_src: Bank account or service
+    issue_level:
+      Account opening, closing, or management: Account opening, closing, or management
+      Deposits and withdrawals: Deposits and withdrawals
+      Problems caused by my funds being low: Low funds / overdraft
+      Making/receiving payments, sending money: Payments and third-party charges
+      Using a debit or ATM card: Debit or ATM card
+
+  # Current product. An issue listed under issue_level maps to one group for
+  # every sub-issue (including null). An issue listed under sub_issue_level is
+  # split by its sub-issue.
+  current:
+    product_src: Checking or savings account
+    issue_level:
+      Opening an account: Account opening, closing, or management
+      Closing an account: Account opening, closing, or management
+      Debanking: Account opening, closing, or management
+      Problem caused by your funds being low: Low funds / overdraft
+      Problem with a lender or other company charging your account: Payments and third-party charges
+      # The nine anomalous issues (see anomalous_issues):
+      Incorrect information on your report: Credit reporting / other (anomaly)
+      Problem with a company's investigation into an existing problem: Credit reporting / other (anomaly)
+      Improper use of your report: Credit reporting / other (anomaly)
+      Problem with fraud alerts or security freezes: Credit reporting / other (anomaly)
+      Credit monitoring or identity theft protection services: Credit reporting / other (anomaly)
+      Problem with a credit reporting company's investigation into an existing problem: Credit reporting / other (anomaly)
+      Unable to get your credit report or credit score: Credit reporting / other (anomaly)
+      Getting a line of credit: Credit reporting / other (anomaly)
+      Problem with credit report or credit score: Credit reporting / other (anomaly)
+    sub_issue_level:
+      Managing an account:
+        null_sub_issue: Account opening, closing, or management
+        sub_issues:
+          Banking errors: Account opening, closing, or management
+          Problem accessing account: Account opening, closing, or management
+          Fee problem: Account opening, closing, or management
+          Funds not handled or disbursed as instructed: Account opening, closing, or management
+          Problem with renewal: Account opening, closing, or management
+          Problem with fees or penalties: Account opening, closing, or management
+          Deposits and withdrawals: Deposits and withdrawals
+          Deposits or withdrawals: Deposits and withdrawals
+          Cashing a check: Deposits and withdrawals
+          Problem making or receiving payments: Payments and third-party charges
+          Problem using a debit or ATM card: Debit or ATM card
+
+# Current-product issues that belong to the credit-reporting / credit taxonomy.
+# A row carrying one of them gets taxonomy_anomaly = true.
+anomalous_issues:
+  - Incorrect information on your report
+  - Problem with a company's investigation into an existing problem
+  - Improper use of your report
+  - Problem with fraud alerts or security freezes
+  - Credit monitoring or identity theft protection services
+  - Problem with a credit reporting company's investigation into an existing problem
+  - Unable to get your credit report or credit score
+  - Getting a line of credit
+  - Problem with credit report or credit score
+
+# Issues that have no sub-issue by design. A null sub-issue on these rows is
+# "not applicable", not "missing" (completeness section of the quality report).
+issues_without_sub_issue_by_design:
+  legacy_all_issues: true
+  current:
+    - Debanking
+    - Problem with fraud alerts or security freezes
+    - Getting a line of credit
+
+# ----------------------------------------------------------- company response
+unknown_company_response_std: Unknown   # null or unlisted source value
+
+company_response_mapping:
+  Closed with explanation: Closed with explanation
+  Closed with monetary relief: Closed with monetary relief
+  Closed with non-monetary relief: Closed with non-monetary relief
+  Closed with relief: Closed (legacy, relief)
+  Closed without relief: Closed (legacy, no relief)
+  Closed: Closed (legacy, unspecified)
+  In progress: In progress
+  Untimely response: Untimely response
+
+company_response_std_values:
+  - Closed with explanation
+  - Closed with monetary relief
+  - Closed with non-monetary relief
+  - Closed (legacy, relief)
+  - Closed (legacy, no relief)
+  - Closed (legacy, unspecified)
+  - In progress
+  - Untimely response
+  - Unknown
+
+# --------------------------------------------------------------- other fields
+null_tokens: ["", "None", "N/A"]   # source strings read as null after trimming
+unknown_submitted_via: Unknown
+
+tags:
+  older_american: Older American
+  servicemember: Servicemember
+  separator: ", "

@@ -1,0 +1,44 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Data: never commit the full dataset; only the stratified sample is tracked
+data/*
+!data/sample/
+!data/sample/**
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Spark / Hadoop local artefacts
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# Analytics outputs: small figures and tables are tracked; anything above 1 MB
+# must stay out of git (enforced by `scripts/tasks.ps1 lint` / `make lint`).
+analytics/outputs/**/*.parquet
+analytics/outputs/**/*.zip
+analytics/outputs/**/*.pkl
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

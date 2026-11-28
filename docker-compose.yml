@@ -1,0 +1,175 @@
+# Public Banking Complaints Data Platform - local runtime.
+#
+#   docker compose up -d                          MinIO + bucket init + MongoDB
+#   docker compose run --rm app python -m ...     one-off jobs        (profile: jobs)
+#   docker compose run --rm tests                 test suite          (profile: jobs)
+#   docker compose --profile scheduler up -d      12-hourly collector (profile: scheduler)
+#   docker compose --profile dashboard up -d      Streamlit dashboard (profile: dashboard)
+#
+# Credentials come from .env (copy .env.example). Data lives only in named
+# volumes; the repository is bind-mounted read-only at /app.
+
+name: cfpb
+
+x-app-environment: &app-environment
+  CFPB_ENV: ${CFPB_ENV:-dev}
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env (see .env.example)}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env (see .env.example)}
+  LAKE_BUCKET: ${LAKE_BUCKET:-cfpb-lake}
+  MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017}
+  MONGO_DB: ${MONGO_DB:-cfpb}
+  OPTION_NUMBER: ${OPTION_NUMBER:-2}
+  CFPB_API_BASE: ${CFPB_API_BASE:-https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/}
+  CFPB_ZIP_URL: ${CFPB_ZIP_URL:-https://files.consumerfinance.gov/ccdb/complaints.csv.zip}
+  API_PAGE_SIZE: ${API_PAGE_SIZE:-1000}
+  API_MIN_INTERVAL_SECONDS: ${API_MIN_INTERVAL_SECONDS:-1.5}
+  API_MAX_RETRIES: ${API_MAX_RETRIES:-5}
+  API_TIMEOUT_SECONDS: ${API_TIMEOUT_SECONDS:-120}
+  OVERLAP_DAYS: ${OVERLAP_DAYS:-60}
+  MAX_WINDOW_DAYS: ${MAX_WINDOW_DAYS:-31}
+  COLLECT_EVERY_HOURS: ${COLLECT_EVERY_HOURS:-12}
+  SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+
+x-spark-build: &spark-build
+  context: .
+  dockerfile: docker/Dockerfile
+  target: spark
+
+x-spark-service: &spark-service
+  image: cfpb-platform-spark:1.0.0
+  build: *spark-build
+  working_dir: /app
+  mem_limit: 5g
+  depends_on:
+    minio-init:
+      condition: service_completed_successfully
+    mongo:
+      condition: service_healthy
+
+services:
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env (see .env.example)}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env (see .env.example)}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+    mem_limit: 1g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env (see .env.example)}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env (see .env.example)}
+      LAKE_BUCKET: ${LAKE_BUCKET:-cfpb-lake}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null
+        mc mb --ignore-existing "local/$$LAKE_BUCKET" local/cfpb-lake-test
+        mc ls local
+
+  mongo:
+    image: mongo:8.0.38
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "1"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    mem_limit: 2g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    <<: *spark-service
+    profiles: ["jobs"]
+    environment: *app-environment
+    volumes:
+      - .:/app:ro
+      - ./analytics/outputs:/app/analytics/outputs
+      - ./docs/evidence:/app/docs/evidence
+      - spark-tmp:/tmp/spark
+
+  tests:
+    <<: *spark-service
+    profiles: ["jobs"]
+    environment:
+      <<: *app-environment
+      CFPB_ENV: test
+      LAKE_BUCKET: cfpb-lake-test
+      MONGO_DB: cfpb_test
+    command: ["python", "-m", "pytest", "-o", "cache_dir=/tmp/pytest_cache"]
+    volumes:
+      - .:/app:ro
+      - spark-tmp:/tmp/spark
+
+  scheduler:
+    <<: *spark-service
+    profiles: ["scheduler"]
+    environment:
+      <<: *app-environment
+      RUN_ON_START: ${RUN_ON_START:-false}
+    command: ["python", "-m", "ingestion.scheduler"]
+    restart: unless-stopped
+    volumes:
+      - .:/app:ro
+      - spark-tmp:/tmp/spark
+
+  dashboard:
+    image: cfpb-platform-base:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: base
+    profiles: ["dashboard"]
+    working_dir: /app
+    environment: *app-environment
+    command:
+      - streamlit
+      - run
+      - dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --server.fileWatcherType=none
+      - --browser.gatherUsageStats=false
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - .:/app:ro
+    mem_limit: 1g
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  minio-data:
+  mongo-data:
+  spark-tmp:

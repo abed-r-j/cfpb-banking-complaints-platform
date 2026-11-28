@@ -1,0 +1,5 @@
+# Test and lint tooling (installed in both images so tests run anywhere).
+pytest==9.2.0
+pytest-cov==7.1.0
+responses==0.26.3
+ruff==0.17.6
