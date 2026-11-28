@@ -1,0 +1,13 @@
+taxonomy_era,issue_group_std,complaints,share_of_era,change_pp_current_minus_legacy
+legacy_pre_2017-04,"Account opening, closing, or management",37959,0.44037,-2.52774
+legacy_pre_2017-04,Deposits and withdrawals,22850,0.265087,-3.60295
+legacy_pre_2017-04,Low funds / overdraft,11844,0.137405,-6.19999
+legacy_pre_2017-04,Payments and third-party charges,7401,0.0858605,6.29226
+legacy_pre_2017-04,Debit or ATM card,6144,0.0712778,5.36413
+current,"Account opening, closing, or management",173106,0.415092,-2.52774
+current,Deposits and withdrawals,95524,0.229058,-3.60295
+current,Payments and third-party charges,62047,0.148783,6.29226
+current,Debit or ATM card,52095,0.124919,5.36413
+current,Low funds / overdraft,31446,0.0754046,-6.19999
+current,Credit reporting / other (anomaly),2807,0.00673093,0.673093
+current,Unmapped,5,1.19895e-05,0.00119895

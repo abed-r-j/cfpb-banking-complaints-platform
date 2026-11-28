@@ -1,0 +1,22 @@
+segment,issue_group_std,complaints,share_within_segment,share_all_complaints,difference_pp,segment_complaints,small_base
+All complaints,"Account opening, closing, or management",211065,0.419422,0.419422,0,503228,False
+All complaints,Credit reporting / other (anomaly),2807,0.00557799,0.00557799,0,503228,False
+All complaints,Debit or ATM card,58239,0.115731,0.115731,0,503228,False
+All complaints,Deposits and withdrawals,118374,0.235229,0.235229,0,503228,False
+All complaints,Low funds / overdraft,43290,0.0860246,0.0860246,0,503228,False
+All complaints,Payments and third-party charges,69448,0.138005,0.138005,0,503228,False
+All complaints,Unmapped,5,9.93585e-06,9.93585e-06,0,503228,False
+Older American tag,"Account opening, closing, or management",18970,0.433184,0.419422,1.37619,43792,False
+Older American tag,Credit reporting / other (anomaly),142,0.0032426,0.00557799,-0.233539,43792,False
+Older American tag,Debit or ATM card,4386,0.100155,0.115731,-1.55756,43792,False
+Older American tag,Deposits and withdrawals,11362,0.259454,0.235229,2.42244,43792,False
+Older American tag,Low funds / overdraft,2124,0.048502,0.0860246,-3.75226,43792,False
+Older American tag,Payments and third-party charges,6807,0.155439,0.138005,1.74343,43792,False
+Older American tag,Unmapped,1,2.28352e-05,9.93585e-06,0.00128994,43792,False
+Servicemember tag,"Account opening, closing, or management",17061,0.39209,0.419422,-2.73325,43513,False
+Servicemember tag,Credit reporting / other (anomaly),237,0.00544665,0.00557799,-0.013134,43513,False
+Servicemember tag,Debit or ATM card,4787,0.110013,0.115731,-0.571774,43513,False
+Servicemember tag,Deposits and withdrawals,9856,0.226507,0.235229,-0.872234,43513,False
+Servicemember tag,Low funds / overdraft,4956,0.113897,0.0860246,2.78724,43513,False
+Servicemember tag,Payments and third-party charges,6616,0.152047,0.138005,1.40415,43513,False
+Servicemember tag,Unmapped,0,0,9.93585e-06,-0.000993585,43513,False

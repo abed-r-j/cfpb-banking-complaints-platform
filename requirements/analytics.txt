@@ -1,0 +1,4 @@
+# Analytics layer only: static PNG figures (slides, report). Installed in a final
+# image layer of both targets (see docker/Dockerfile) so the PySpark layer stays cached.
+# matplotlib 3.11.2 is the newest stable release with a CPython 3.12 wheel (checked on PyPI 2026-11-28).
+matplotlib==3.11.2

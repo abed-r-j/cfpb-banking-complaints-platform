@@ -1,0 +1,9 @@
+company_response_std,complaints,share_of_total
+Closed with explanation,385917,0.766883
+Closed with monetary relief,79608,0.158195
+Closed with non-monetary relief,26948,0.0535503
+In progress,4813,0.00956425
+"Closed (legacy, unspecified)",2392,0.00475331
+"Closed (legacy, no relief)",1987,0.00394851
+"Closed (legacy, relief)",1216,0.0024164
+Untimely response,347,0.000689548

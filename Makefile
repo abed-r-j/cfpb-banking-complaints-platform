@@ -9,7 +9,7 @@ CACHE_FILE := data/cache/complaints.csv.zip
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build status logs reset historical incremental curate load scheduler dashboard test lint sample
+.PHONY: help up down build status logs reset historical incremental curate load scheduler dashboard analysis test lint sample
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -61,6 +61,9 @@ scheduler: ## Start the 12-hourly incremental scheduler in the background
 dashboard: ## Start the Streamlit dashboard on http://localhost:8501
 	$(COMPOSE) --profile dashboard up -d --wait dashboard
 	@echo "Dashboard: http://localhost:8501"
+
+analysis: ## Answer the five analytical questions into analytics/outputs (tables, figures, report)
+	$(COMPOSE) run --rm app python -m analytics.analysis $(ARGS)
 
 test: ## Run the test suite against the test bucket and database (ARGS go to pytest)
 	$(COMPOSE) run --rm tests python -m pytest -o cache_dir=/tmp/pytest_cache $(ARGS)

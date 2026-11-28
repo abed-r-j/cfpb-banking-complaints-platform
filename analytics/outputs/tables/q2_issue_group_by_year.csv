@@ -1,0 +1,87 @@
+year,issue_group_std,complaints,share_of_year,is_partial_year
+2012,"Account opening, closing, or management",4945,0.404996,True
+2012,Debit or ATM card,710,0.0581491,True
+2012,Deposits and withdrawals,3478,0.284848,True
+2012,Low funds / overdraft,2034,0.166585,True
+2012,Payments and third-party charges,1043,0.0854218,True
+2013,"Account opening, closing, or management",5713,0.426725,False
+2013,Debit or ATM card,815,0.0608754,False
+2013,Deposits and withdrawals,3692,0.275769,False
+2013,Low funds / overdraft,2050,0.153122,False
+2013,Payments and third-party charges,1118,0.0835076,False
+2014,"Account opening, closing, or management",6440,0.439231,False
+2014,Debit or ATM card,1073,0.0731824,False
+2014,Deposits and withdrawals,3966,0.270495,False
+2014,Low funds / overdraft,1928,0.131496,False
+2014,Payments and third-party charges,1255,0.0855954,False
+2015,"Account opening, closing, or management",7278,0.424695,False
+2015,Debit or ATM card,1367,0.0797689,False
+2015,Deposits and withdrawals,4634,0.270409,False
+2015,Low funds / overdraft,2369,0.138239,False
+2015,Payments and third-party charges,1489,0.086888,False
+2016,"Account opening, closing, or management",10312,0.472031,False
+2016,Debit or ATM card,1658,0.0758949,False
+2016,Deposits and withdrawals,5360,0.245354,False
+2016,Low funds / overdraft,2659,0.121716,False
+2016,Payments and third-party charges,1857,0.0850041,False
+2017,"Account opening, closing, or management",9041,0.458515,False
+2017,Credit reporting / other (anomaly),109,0.00552794,False
+2017,Debit or ATM card,1748,0.08865,False
+2017,Deposits and withdrawals,4673,0.236992,False
+2017,Low funds / overdraft,2098,0.1064,False
+2017,Payments and third-party charges,2049,0.103915,False
+2018,"Account opening, closing, or management",9186,0.433159,False
+2018,Credit reporting / other (anomaly),181,0.00853492,False
+2018,Debit or ATM card,2302,0.108549,False
+2018,Deposits and withdrawals,5303,0.250059,False
+2018,Low funds / overdraft,1811,0.0853963,False
+2018,Payments and third-party charges,2424,0.114302,False
+2019,"Account opening, closing, or management",9810,0.451367,False
+2019,Credit reporting / other (anomaly),157,0.0072237,False
+2019,Debit or ATM card,2406,0.110702,False
+2019,Deposits and withdrawals,5517,0.253842,False
+2019,Low funds / overdraft,1451,0.0667618,False
+2019,Payments and third-party charges,2393,0.110104,False
+2020,"Account opening, closing, or management",11425,0.471367,False
+2020,Credit reporting / other (anomaly),149,0.00614737,False
+2020,Debit or ATM card,2760,0.113871,False
+2020,Deposits and withdrawals,5721,0.236034,False
+2020,Low funds / overdraft,1027,0.0423715,False
+2020,Payments and third-party charges,3156,0.130209,False
+2021,"Account opening, closing, or management",13515,0.457268,False
+2021,Credit reporting / other (anomaly),170,0.00575179,False
+2021,Debit or ATM card,3206,0.108472,False
+2021,Deposits and withdrawals,7737,0.261774,False
+2021,Low funds / overdraft,1216,0.0411422,False
+2021,Payments and third-party charges,3712,0.125592,False
+2022,"Account opening, closing, or management",16906,0.449843,False
+2022,Credit reporting / other (anomaly),211,0.00561439,False
+2022,Debit or ATM card,4643,0.123543,False
+2022,Deposits and withdrawals,9001,0.239503,False
+2022,Low funds / overdraft,1370,0.0364536,False
+2022,Payments and third-party charges,5451,0.145043,False
+2023,"Account opening, closing, or management",22095,0.443025,False
+2023,Credit reporting / other (anomaly),266,0.00533355,False
+2023,Debit or ATM card,5394,0.108155,False
+2023,Deposits and withdrawals,11180,0.224169,False
+2023,Low funds / overdraft,3307,0.0663084,False
+2023,Payments and third-party charges,7631,0.153009,False
+2024,"Account opening, closing, or management",21913,0.414854,False
+2024,Credit reporting / other (anomaly),390,0.00738343,False
+2024,Debit or ATM card,6748,0.127752,False
+2024,Deposits and withdrawals,12219,0.231328,False
+2024,Low funds / overdraft,3530,0.0668295,False
+2024,Payments and third-party charges,8016,0.151758,False
+2024,Unmapped,5,9.46593e-05,False
+2025,"Account opening, closing, or management",30836,0.366245,False
+2025,Credit reporting / other (anomaly),553,0.00656809,False
+2025,Debit or ATM card,9792,0.116301,False
+2025,Deposits and withdrawals,18725,0.2224,False
+2025,Low funds / overdraft,11939,0.141802,False
+2025,Payments and third-party charges,12350,0.146683,False
+2026,"Account opening, closing, or management",31650,0.381045,True
+2026,Credit reporting / other (anomaly),621,0.00747643,True
+2026,Debit or ATM card,13617,0.16394,True
+2026,Deposits and withdrawals,17168,0.206691,True
+2026,Low funds / overdraft,4501,0.0541891,True
+2026,Payments and third-party charges,15504,0.186658,True

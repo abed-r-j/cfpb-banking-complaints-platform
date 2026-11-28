@@ -1,0 +1,46 @@
+year,coverage,complaints,share_of_year,is_partial_year
+2012,state missing or invalid,147,0.0120393,True
+2012,state with a Census estimate,12051,0.986978,True
+2012,state without a Census estimate,12,0.000982801,True
+2013,state missing or invalid,276,0.0206155,False
+2013,state with a Census estimate,13098,0.978339,False
+2013,state without a Census estimate,14,0.00104571,False
+2014,state missing or invalid,260,0.0177329,False
+2014,state with a Census estimate,14375,0.980426,False
+2014,state without a Census estimate,27,0.0018415,False
+2015,state missing or invalid,391,0.0228161,False
+2015,state with a Census estimate,16727,0.976075,False
+2015,state without a Census estimate,19,0.00110871,False
+2016,state missing or invalid,346,0.0158381,False
+2016,state with a Census estimate,21474,0.982972,False
+2016,state without a Census estimate,26,0.00119015,False
+2017,state missing or invalid,686,0.0347905,False
+2017,state with a Census estimate,19015,0.964347,False
+2017,state without a Census estimate,17,0.000862156,False
+2018,state missing or invalid,1441,0.0679493,False
+2018,state with a Census estimate,19743,0.930966,False
+2018,state without a Census estimate,23,0.00108455,False
+2019,state missing or invalid,1564,0.071961,False
+2019,state with a Census estimate,20145,0.926889,False
+2019,state without a Census estimate,25,0.00115027,False
+2020,state missing or invalid,1596,0.065847,False
+2020,state with a Census estimate,22630,0.933658,False
+2020,state without a Census estimate,12,0.00049509,False
+2021,state missing or invalid,840,0.0284206,False
+2021,state with a Census estimate,28698,0.97097,False
+2021,state without a Census estimate,18,0.000609013,False
+2022,state missing or invalid,247,0.0065723,False
+2022,state with a Census estimate,37307,0.992683,False
+2022,state without a Census estimate,28,0.000745038,False
+2023,state missing or invalid,469,0.00940389,False
+2023,state with a Census estimate,49370,0.989914,False
+2023,state without a Census estimate,34,0.000681732,False
+2024,state missing or invalid,468,0.00886011,False
+2024,state with a Census estimate,52312,0.990364,False
+2024,state without a Census estimate,41,0.000776206,False
+2025,state missing or invalid,727,0.00863472,False
+2025,state with a Census estimate,83364,0.99013,False
+2025,state without a Census estimate,104,0.00123523,False
+2026,state missing or invalid,1094,0.013171,True
+2026,state with a Census estimate,81914,0.986191,True
+2026,state without a Census estimate,53,0.000638085,True

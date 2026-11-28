@@ -1,0 +1,7 @@
+submitted_via,complaints,share_of_all_complaints,dissimilarity_from_overall_mix,small_base
+Web,364190,0.723708,0.0333859,False
+Referral,86093,0.171081,0.0952682,False
+Phone,42553,0.0845601,0.0874108,False
+Postal mail,8564,0.0170181,0.11184,False
+Fax,1752,0.00348152,0.121734,False
+Email,76,0.000151025,0.180376,True

@@ -1,0 +1,13 @@
+taxonomy_era,company_response_std,complaints,share_of_era
+legacy_pre_2017-04,Closed with explanation,57057,0.66193
+legacy_pre_2017-04,Closed with monetary relief,18200,0.211142
+legacy_pre_2017-04,Closed with non-monetary relief,5317,0.0616836
+legacy_pre_2017-04,"Closed (legacy, unspecified)",2392,0.0277501
+legacy_pre_2017-04,"Closed (legacy, no relief)",1987,0.0230516
+legacy_pre_2017-04,"Closed (legacy, relief)",1216,0.0141071
+legacy_pre_2017-04,Untimely response,29,0.000336435
+current,Closed with explanation,328860,0.788576
+current,Closed with monetary relief,61408,0.147251
+current,Closed with non-monetary relief,21631,0.0518692
+current,In progress,4813,0.0115411
+current,Untimely response,318,0.000762535

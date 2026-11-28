@@ -1,0 +1,1597 @@
+{
+  "generated_at": "2026-11-28T20:43:08+00:00",
+  "generator": "python -m analytics.analysis",
+  "data_vintage": {
+    "curation_run_id": "20261128T195616Z-b1749446",
+    "load_run_id": "20261128T201100Z-5970d81c",
+    "mapping_version": "1.0.0",
+    "quality_status": "warn",
+    "curated_rows": 503228,
+    "latest_date_received": "2026-11-27",
+    "latest_serving_refresh_at": "2026-11-28T20:11:25.704000+00:00"
+  },
+  "periods": {
+    "first_month": "2012-03",
+    "last_month": "2026-11",
+    "partial_month": "2026-11",
+    "last_complete_month": "2026-10",
+    "complete_years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "partial_years": [
+      2012,
+      2026
+    ],
+    "taxonomy_change_month": "2017-04"
+  },
+  "dashboard_questions": [
+    "q1",
+    "q2"
+  ],
+  "questions": {
+    "q1": {
+      "title": "Q1. Monthly volume and its split by sub-product",
+      "numbers": {
+        "total_complaints": 503228,
+        "months_in_data": 177,
+        "first_month": "2012-03",
+        "last_complete_month": "2026-10",
+        "partial_month": {
+          "year_month": "2026-11",
+          "complaints": 5133,
+          "received_through": "2026-11-27"
+        },
+        "peak_month": {
+          "year_month": "2025-01",
+          "complaints": 18367
+        },
+        "first_complete_year": {
+          "year": 2013,
+          "complaints": 13388
+        },
+        "last_complete_year": {
+          "year": 2025,
+          "complaints": 84195
+        },
+        "change_first_to_last_complete_year": 5.288841,
+        "peak_complete_year": {
+          "year": 2025,
+          "complaints": 84195
+        },
+        "latest_12_complete_months": {
+          "from": "2025-11",
+          "to": "2026-10",
+          "complaints": 91697,
+          "previous_12_months": 80399,
+          "change": 0.140524
+        },
+        "annual_totals": [
+          {
+            "year": 2012,
+            "complaints": 12210,
+            "is_partial_year": true,
+            "change_from_previous_year": null,
+            "months_in_data": 10
+          },
+          {
+            "year": 2013,
+            "complaints": 13388,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.096478,
+            "months_in_data": 12
+          },
+          {
+            "year": 2014,
+            "complaints": 14662,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.09516,
+            "months_in_data": 12
+          },
+          {
+            "year": 2015,
+            "complaints": 17137,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.168804,
+            "months_in_data": 12
+          },
+          {
+            "year": 2016,
+            "complaints": 21846,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.274786,
+            "months_in_data": 12
+          },
+          {
+            "year": 2017,
+            "complaints": 19718,
+            "is_partial_year": false,
+            "change_from_previous_year": -0.097409,
+            "months_in_data": 12
+          },
+          {
+            "year": 2018,
+            "complaints": 21207,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.075515,
+            "months_in_data": 12
+          },
+          {
+            "year": 2019,
+            "complaints": 21734,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.02485,
+            "months_in_data": 12
+          },
+          {
+            "year": 2020,
+            "complaints": 24238,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.115211,
+            "months_in_data": 12
+          },
+          {
+            "year": 2021,
+            "complaints": 29556,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.219408,
+            "months_in_data": 12
+          },
+          {
+            "year": 2022,
+            "complaints": 37582,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.271552,
+            "months_in_data": 12
+          },
+          {
+            "year": 2023,
+            "complaints": 49873,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.327045,
+            "months_in_data": 12
+          },
+          {
+            "year": 2024,
+            "complaints": 52821,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.05911,
+            "months_in_data": 12
+          },
+          {
+            "year": 2025,
+            "complaints": 84195,
+            "is_partial_year": false,
+            "change_from_previous_year": 0.593968,
+            "months_in_data": 12
+          },
+          {
+            "year": 2026,
+            "complaints": 83061,
+            "is_partial_year": true,
+            "change_from_previous_year": -0.013469,
+            "months_in_data": 11
+          }
+        ],
+        "sub_products_overall": [
+          {
+            "sub_product_std": "Checking account",
+            "complaints": 397862,
+            "share_of_total": 0.79062
+          },
+          {
+            "sub_product_std": "Other banking product or service",
+            "complaints": 56531,
+            "share_of_total": 0.112337
+          },
+          {
+            "sub_product_std": "Savings account",
+            "complaints": 36458,
+            "share_of_total": 0.072448
+          },
+          {
+            "sub_product_std": "CD (Certificate of Deposit)",
+            "complaints": 11652,
+            "share_of_total": 0.023155
+          },
+          {
+            "sub_product_std": "Check cashing without an account (legacy)",
+            "complaints": 625,
+            "share_of_total": 0.001242
+          },
+          {
+            "sub_product_std": "Unknown",
+            "complaints": 100,
+            "share_of_total": 0.000199
+          }
+        ],
+        "sub_products_first_complete_year": [
+          {
+            "sub_product_std": "Checking account",
+            "complaints": 10246,
+            "share_of_year": 0.765312
+          },
+          {
+            "sub_product_std": "Other banking product or service",
+            "complaints": 1436,
+            "share_of_year": 0.10726
+          },
+          {
+            "sub_product_std": "Savings account",
+            "complaints": 981,
+            "share_of_year": 0.073275
+          },
+          {
+            "sub_product_std": "CD (Certificate of Deposit)",
+            "complaints": 632,
+            "share_of_year": 0.047206
+          },
+          {
+            "sub_product_std": "Check cashing without an account (legacy)",
+            "complaints": 93,
+            "share_of_year": 0.006947
+          }
+        ],
+        "sub_products_last_complete_year": [
+          {
+            "sub_product_std": "Checking account",
+            "complaints": 70233,
+            "share_of_year": 0.834171
+          },
+          {
+            "sub_product_std": "Other banking product or service",
+            "complaints": 6874,
+            "share_of_year": 0.081644
+          },
+          {
+            "sub_product_std": "Savings account",
+            "complaints": 5768,
+            "share_of_year": 0.068508
+          },
+          {
+            "sub_product_std": "CD (Certificate of Deposit)",
+            "complaints": 1320,
+            "share_of_year": 0.015678
+          }
+        ]
+      }
+    },
+    "q2": {
+      "title": "Q2. Issue mix and how it changed across the April 2017 taxonomy change",
+      "numbers": {
+        "issue_groups_overall": [
+          {
+            "issue_group_std": "Account opening, closing, or management",
+            "complaints": 211065,
+            "share_of_total": 0.419422
+          },
+          {
+            "issue_group_std": "Deposits and withdrawals",
+            "complaints": 118374,
+            "share_of_total": 0.235229
+          },
+          {
+            "issue_group_std": "Payments and third-party charges",
+            "complaints": 69448,
+            "share_of_total": 0.138005
+          },
+          {
+            "issue_group_std": "Debit or ATM card",
+            "complaints": 58239,
+            "share_of_total": 0.115731
+          },
+          {
+            "issue_group_std": "Low funds / overdraft",
+            "complaints": 43290,
+            "share_of_total": 0.086025
+          },
+          {
+            "issue_group_std": "Credit reporting / other (anomaly)",
+            "complaints": 2807,
+            "share_of_total": 0.005578
+          },
+          {
+            "issue_group_std": "Unmapped",
+            "complaints": 5,
+            "share_of_total": 1e-05
+          }
+        ],
+        "largest_group": {
+          "issue_group_std": "Account opening, closing, or management",
+          "complaints": 211065,
+          "share_of_total": 0.419422
+        },
+        "eras": [
+          {
+            "taxonomy_era": "current",
+            "complaints": 417030,
+            "first": "2017-04-21",
+            "last": "2026-11-27"
+          },
+          {
+            "taxonomy_era": "legacy_pre_2017-04",
+            "complaints": 86198,
+            "first": "2012-03-01",
+            "last": "2017-04-22"
+          }
+        ],
+        "issue_groups_by_era": {
+          "legacy_pre_2017-04": [
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 37959,
+              "share_of_era": 0.44037
+            },
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 22850,
+              "share_of_era": 0.265087
+            },
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 11844,
+              "share_of_era": 0.137405
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 7401,
+              "share_of_era": 0.08586
+            },
+            {
+              "issue_group_std": "Debit or ATM card",
+              "complaints": 6144,
+              "share_of_era": 0.071278
+            }
+          ],
+          "current": [
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 173106,
+              "share_of_era": 0.415092
+            },
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 95524,
+              "share_of_era": 0.229058
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 62047,
+              "share_of_era": 0.148783
+            },
+            {
+              "issue_group_std": "Debit or ATM card",
+              "complaints": 52095,
+              "share_of_era": 0.124919
+            },
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 31446,
+              "share_of_era": 0.075405
+            },
+            {
+              "issue_group_std": "Credit reporting / other (anomaly)",
+              "complaints": 2807,
+              "share_of_era": 0.006731
+            },
+            {
+              "issue_group_std": "Unmapped",
+              "complaints": 5,
+              "share_of_era": 1.2e-05
+            }
+          ]
+        },
+        "share_change_pp_current_minus_legacy": {
+          "Payments and third-party charges": 6.29226,
+          "Low funds / overdraft": -6.199993,
+          "Debit or ATM card": 5.364131,
+          "Deposits and withdrawals": -3.60295,
+          "Account opening, closing, or management": -2.527741,
+          "Credit reporting / other (anomaly)": 0.673093,
+          "Unmapped": 0.001199
+        },
+        "top_source_issues_by_era": {
+          "legacy_pre_2017-04": [
+            {
+              "issue_src": "Account opening, closing, or management",
+              "complaints": 37959,
+              "share_of_era": 0.44037
+            },
+            {
+              "issue_src": "Deposits and withdrawals",
+              "complaints": 22850,
+              "share_of_era": 0.265087
+            },
+            {
+              "issue_src": "Problems caused by my funds being low",
+              "complaints": 11844,
+              "share_of_era": 0.137405
+            },
+            {
+              "issue_src": "Making/receiving payments, sending money",
+              "complaints": 7401,
+              "share_of_era": 0.08586
+            },
+            {
+              "issue_src": "Using a debit or ATM card",
+              "complaints": 6144,
+              "share_of_era": 0.071278
+            }
+          ],
+          "current": [
+            {
+              "issue_src": "Managing an account",
+              "complaints": 243926,
+              "share_of_era": 0.584912
+            },
+            {
+              "issue_src": "Closing an account",
+              "complaints": 53795,
+              "share_of_era": 0.128996
+            },
+            {
+              "issue_src": "Problem with a lender or other company charging your account",
+              "complaints": 47125,
+              "share_of_era": 0.113001
+            },
+            {
+              "issue_src": "Opening an account",
+              "complaints": 37902,
+              "share_of_era": 0.090886
+            },
+            {
+              "issue_src": "Problem caused by your funds being low",
+              "complaints": 31446,
+              "share_of_era": 0.075405
+            }
+          ]
+        },
+        "distinct_source_issues_by_era": {
+          "current": 16,
+          "legacy_pre_2017-04": 5
+        },
+        "issue_groups_last_complete_year": [
+          {
+            "issue_group_std": "Account opening, closing, or management",
+            "complaints": 30836,
+            "share_of_year": 0.366245
+          },
+          {
+            "issue_group_std": "Deposits and withdrawals",
+            "complaints": 18725,
+            "share_of_year": 0.2224
+          },
+          {
+            "issue_group_std": "Payments and third-party charges",
+            "complaints": 12350,
+            "share_of_year": 0.146683
+          },
+          {
+            "issue_group_std": "Low funds / overdraft",
+            "complaints": 11939,
+            "share_of_year": 0.141802
+          },
+          {
+            "issue_group_std": "Debit or ATM card",
+            "complaints": 9792,
+            "share_of_year": 0.116301
+          },
+          {
+            "issue_group_std": "Credit reporting / other (anomaly)",
+            "complaints": 553,
+            "share_of_year": 0.006568
+          }
+        ],
+        "issue_groups_first_complete_year": [
+          {
+            "issue_group_std": "Account opening, closing, or management",
+            "complaints": 5713,
+            "share_of_year": 0.426725
+          },
+          {
+            "issue_group_std": "Deposits and withdrawals",
+            "complaints": 3692,
+            "share_of_year": 0.275769
+          },
+          {
+            "issue_group_std": "Low funds / overdraft",
+            "complaints": 2050,
+            "share_of_year": 0.153122
+          },
+          {
+            "issue_group_std": "Payments and third-party charges",
+            "complaints": 1118,
+            "share_of_year": 0.083508
+          },
+          {
+            "issue_group_std": "Debit or ATM card",
+            "complaints": 815,
+            "share_of_year": 0.060875
+          }
+        ]
+      }
+    },
+    "q3": {
+      "title": "Q3. States compared per 100,000 residents",
+      "numbers": {
+        "headline_year": 2025,
+        "complaints_in_year": 84195,
+        "areas_with_rate": 52,
+        "national_rate_per_100k": 24.165601,
+        "median_state_rate_per_100k": 17.038648,
+        "top_by_count": [
+          {
+            "state": "CA",
+            "complaints": 10781,
+            "share_of_all_complaints": 0.128048,
+            "complaints_per_100k": 27.394017,
+            "position_by_count": 1,
+            "position_by_rate": 11
+          },
+          {
+            "state": "TX",
+            "complaints": 8465,
+            "share_of_all_complaints": 0.10054,
+            "complaints_per_100k": 26.6952,
+            "position_by_count": 2,
+            "position_by_rate": 13
+          },
+          {
+            "state": "FL",
+            "complaints": 8256,
+            "share_of_all_complaints": 0.098058,
+            "complaints_per_100k": 35.188039,
+            "position_by_count": 3,
+            "position_by_rate": 5
+          },
+          {
+            "state": "NY",
+            "complaints": 6347,
+            "share_of_all_complaints": 0.075385,
+            "complaints_per_100k": 31.731149,
+            "position_by_count": 4,
+            "position_by_rate": 7
+          },
+          {
+            "state": "GA",
+            "complaints": 5046,
+            "share_of_all_complaints": 0.059932,
+            "complaints_per_100k": 44.64401,
+            "position_by_count": 5,
+            "position_by_rate": 2
+          }
+        ],
+        "top_by_rate": [
+          {
+            "state": "DC",
+            "complaints": 448,
+            "share_of_all_complaints": 0.005321,
+            "complaints_per_100k": 64.586352,
+            "position_by_count": 33,
+            "position_by_rate": 1
+          },
+          {
+            "state": "GA",
+            "complaints": 5046,
+            "share_of_all_complaints": 0.059932,
+            "complaints_per_100k": 44.64401,
+            "position_by_count": 5,
+            "position_by_rate": 2
+          },
+          {
+            "state": "NV",
+            "complaints": 1232,
+            "share_of_all_complaints": 0.014633,
+            "complaints_per_100k": 37.535936,
+            "position_by_count": 19,
+            "position_by_rate": 3
+          },
+          {
+            "state": "MD",
+            "complaints": 2213,
+            "share_of_all_complaints": 0.026284,
+            "complaints_per_100k": 35.321268,
+            "position_by_count": 13,
+            "position_by_rate": 4
+          },
+          {
+            "state": "FL",
+            "complaints": 8256,
+            "share_of_all_complaints": 0.098058,
+            "complaints_per_100k": 35.188039,
+            "position_by_count": 3,
+            "position_by_rate": 5
+          }
+        ],
+        "bottom_by_rate": [
+          {
+            "state": "PR",
+            "complaints": 89,
+            "share_of_all_complaints": 0.001057,
+            "complaints_per_100k": 2.794493,
+            "position_by_count": 48,
+            "position_by_rate": 52
+          },
+          {
+            "state": "SD",
+            "complaints": 58,
+            "share_of_all_complaints": 0.000689,
+            "complaints_per_100k": 6.202585,
+            "position_by_count": 51,
+            "position_by_rate": 51
+          },
+          {
+            "state": "ME",
+            "complaints": 99,
+            "share_of_all_complaints": 0.001176,
+            "complaints_per_100k": 6.997089,
+            "position_by_count": 46,
+            "position_by_rate": 50
+          },
+          {
+            "state": "ND",
+            "complaints": 64,
+            "share_of_all_complaints": 0.00076,
+            "complaints_per_100k": 8.006425,
+            "position_by_count": 49,
+            "position_by_rate": 49
+          },
+          {
+            "state": "VT",
+            "complaints": 56,
+            "share_of_all_complaints": 0.000665,
+            "complaints_per_100k": 8.686709,
+            "position_by_count": 52,
+            "position_by_rate": 48
+          }
+        ],
+        "top5_count_share": 0.461963,
+        "largest_position_shifts": [
+          {
+            "state": "DC",
+            "complaints": 448,
+            "share_of_all_complaints": 0.005321,
+            "complaints_per_100k": 64.586352,
+            "position_by_count": 33,
+            "position_by_rate": 1,
+            "position_shift": 32
+          },
+          {
+            "state": "DE",
+            "complaints": 354,
+            "share_of_all_complaints": 0.004205,
+            "complaints_per_100k": 33.397739,
+            "position_by_count": 35,
+            "position_by_rate": 6,
+            "position_shift": 29
+          },
+          {
+            "state": "NV",
+            "complaints": 1232,
+            "share_of_all_complaints": 0.014633,
+            "complaints_per_100k": 37.535936,
+            "position_by_count": 19,
+            "position_by_rate": 3,
+            "position_shift": 16
+          },
+          {
+            "state": "RI",
+            "complaints": 183,
+            "share_of_all_complaints": 0.002174,
+            "complaints_per_100k": 16.41961,
+            "position_by_count": 42,
+            "position_by_rate": 27,
+            "position_shift": 15
+          },
+          {
+            "state": "WI",
+            "complaints": 632,
+            "share_of_all_complaints": 0.007506,
+            "complaints_per_100k": 10.581325,
+            "position_by_count": 29,
+            "position_by_rate": 41,
+            "position_shift": -12
+          },
+          {
+            "state": "AK",
+            "complaints": 97,
+            "share_of_all_complaints": 0.001152,
+            "complaints_per_100k": 13.156645,
+            "position_by_count": 47,
+            "position_by_rate": 35,
+            "position_shift": 12
+          }
+        ],
+        "top10_overlap": 5,
+        "spearman_count_vs_rate": 0.807479,
+        "max_to_min_rate_ratio": 23.112008,
+        "complaints_state_missing": 727,
+        "complaints_no_census_estimate": 104,
+        "pooled_years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "pooled_top_by_rate": [
+          {
+            "state": "DC",
+            "complaints": 1533,
+            "complaints_per_100k_per_year": 44.934243,
+            "position_by_count": 31,
+            "position_by_rate": 1
+          },
+          {
+            "state": "NV",
+            "complaints": 3844,
+            "complaints_per_100k_per_year": 23.915955,
+            "position_by_count": 19,
+            "position_by_rate": 2
+          },
+          {
+            "state": "GA",
+            "complaints": 13131,
+            "complaints_per_100k_per_year": 23.747752,
+            "position_by_count": 5,
+            "position_by_rate": 3
+          },
+          {
+            "state": "DE",
+            "complaints": 1149,
+            "complaints_per_100k_per_year": 22.22077,
+            "position_by_count": 35,
+            "position_by_rate": 4
+          },
+          {
+            "state": "MD",
+            "complaints": 6736,
+            "complaints_per_100k_per_year": 21.676673,
+            "position_by_count": 12,
+            "position_by_rate": 5
+          }
+        ],
+        "all_years_state_missing": 10552
+      }
+    },
+    "q4": {
+      "title": "Q4. Distribution of company responses and timely-response share",
+      "numbers": {
+        "responses_overall": [
+          {
+            "company_response_std": "Closed with explanation",
+            "complaints": 385917,
+            "share_of_total": 0.766883
+          },
+          {
+            "company_response_std": "Closed with monetary relief",
+            "complaints": 79608,
+            "share_of_total": 0.158195
+          },
+          {
+            "company_response_std": "Closed with non-monetary relief",
+            "complaints": 26948,
+            "share_of_total": 0.05355
+          },
+          {
+            "company_response_std": "In progress",
+            "complaints": 4813,
+            "share_of_total": 0.009564
+          },
+          {
+            "company_response_std": "Closed (legacy, unspecified)",
+            "complaints": 2392,
+            "share_of_total": 0.004753
+          },
+          {
+            "company_response_std": "Closed (legacy, no relief)",
+            "complaints": 1987,
+            "share_of_total": 0.003949
+          },
+          {
+            "company_response_std": "Closed (legacy, relief)",
+            "complaints": 1216,
+            "share_of_total": 0.002416
+          },
+          {
+            "company_response_std": "Untimely response",
+            "complaints": 347,
+            "share_of_total": 0.00069
+          }
+        ],
+        "responses_by_era": {
+          "legacy_pre_2017-04": [
+            {
+              "company_response_std": "Closed with explanation",
+              "complaints": 57057,
+              "share_of_era": 0.66193
+            },
+            {
+              "company_response_std": "Closed with monetary relief",
+              "complaints": 18200,
+              "share_of_era": 0.211142
+            },
+            {
+              "company_response_std": "Closed with non-monetary relief",
+              "complaints": 5317,
+              "share_of_era": 0.061684
+            },
+            {
+              "company_response_std": "Closed (legacy, unspecified)",
+              "complaints": 2392,
+              "share_of_era": 0.02775
+            },
+            {
+              "company_response_std": "Closed (legacy, no relief)",
+              "complaints": 1987,
+              "share_of_era": 0.023052
+            },
+            {
+              "company_response_std": "Closed (legacy, relief)",
+              "complaints": 1216,
+              "share_of_era": 0.014107
+            },
+            {
+              "company_response_std": "Untimely response",
+              "complaints": 29,
+              "share_of_era": 0.000336
+            }
+          ],
+          "current": [
+            {
+              "company_response_std": "Closed with explanation",
+              "complaints": 328860,
+              "share_of_era": 0.788576
+            },
+            {
+              "company_response_std": "Closed with monetary relief",
+              "complaints": 61408,
+              "share_of_era": 0.147251
+            },
+            {
+              "company_response_std": "Closed with non-monetary relief",
+              "complaints": 21631,
+              "share_of_era": 0.051869
+            },
+            {
+              "company_response_std": "In progress",
+              "complaints": 4813,
+              "share_of_era": 0.011541
+            },
+            {
+              "company_response_std": "Untimely response",
+              "complaints": 318,
+              "share_of_era": 0.000763
+            }
+          ]
+        },
+        "relief_share_overall": 0.214161,
+        "relief_share_by_era": {
+          "legacy_pre_2017-04": 0.286932,
+          "current": 0.19912
+        },
+        "monetary_relief_by_complete_year": [
+          {
+            "year": 2013,
+            "complaints": 3333,
+            "share_of_year": 0.248954
+          },
+          {
+            "year": 2014,
+            "complaints": 3145,
+            "share_of_year": 0.2145
+          },
+          {
+            "year": 2015,
+            "complaints": 3368,
+            "share_of_year": 0.196534
+          },
+          {
+            "year": 2016,
+            "complaints": 4337,
+            "share_of_year": 0.198526
+          },
+          {
+            "year": 2017,
+            "complaints": 4521,
+            "share_of_year": 0.229283
+          },
+          {
+            "year": 2018,
+            "complaints": 4860,
+            "share_of_year": 0.22917
+          },
+          {
+            "year": 2019,
+            "complaints": 4366,
+            "share_of_year": 0.200883
+          },
+          {
+            "year": 2020,
+            "complaints": 3969,
+            "share_of_year": 0.163751
+          },
+          {
+            "year": 2021,
+            "complaints": 4739,
+            "share_of_year": 0.16034
+          },
+          {
+            "year": 2022,
+            "complaints": 5983,
+            "share_of_year": 0.159199
+          },
+          {
+            "year": 2023,
+            "complaints": 7179,
+            "share_of_year": 0.143946
+          },
+          {
+            "year": 2024,
+            "complaints": 7929,
+            "share_of_year": 0.150111
+          },
+          {
+            "year": 2025,
+            "complaints": 8907,
+            "share_of_year": 0.10579
+          }
+        ],
+        "explanation_by_complete_year": [
+          {
+            "year": 2013,
+            "complaints": 8695,
+            "share_of_year": 0.649462
+          },
+          {
+            "year": 2014,
+            "complaints": 10270,
+            "share_of_year": 0.70045
+          },
+          {
+            "year": 2015,
+            "complaints": 12396,
+            "share_of_year": 0.723347
+          },
+          {
+            "year": 2016,
+            "complaints": 15280,
+            "share_of_year": 0.699442
+          },
+          {
+            "year": 2017,
+            "complaints": 14274,
+            "share_of_year": 0.723907
+          },
+          {
+            "year": 2018,
+            "complaints": 15563,
+            "share_of_year": 0.733861
+          },
+          {
+            "year": 2019,
+            "complaints": 16531,
+            "share_of_year": 0.760606
+          },
+          {
+            "year": 2020,
+            "complaints": 19321,
+            "share_of_year": 0.797137
+          },
+          {
+            "year": 2021,
+            "complaints": 23364,
+            "share_of_year": 0.790499
+          },
+          {
+            "year": 2022,
+            "complaints": 29339,
+            "share_of_year": 0.780666
+          },
+          {
+            "year": 2023,
+            "complaints": 39705,
+            "share_of_year": 0.796122
+          },
+          {
+            "year": 2024,
+            "complaints": 41106,
+            "share_of_year": 0.778213
+          },
+          {
+            "year": 2025,
+            "complaints": 71136,
+            "share_of_year": 0.844896
+          }
+        ],
+        "in_progress": 4813,
+        "in_progress_latest_year": {
+          "year": 2026,
+          "complaints": 4813
+        },
+        "timely_overall": {
+          "timely_yes": 497103,
+          "timely_no": 6125,
+          "timely_invalid": 0,
+          "timely_share": 0.987829
+        },
+        "timely_first_complete_year": {
+          "year": 2013,
+          "complaints": 13388,
+          "timely_yes": 13305,
+          "timely_no": 83,
+          "timely_invalid": 0,
+          "timely_share": 0.9938,
+          "mean_days_to_referral": 3.146121
+        },
+        "timely_last_complete_year": {
+          "year": 2025,
+          "complaints": 84195,
+          "timely_yes": 83586,
+          "timely_no": 609,
+          "timely_invalid": 0,
+          "timely_share": 0.992767,
+          "mean_days_to_referral": 1.17431
+        },
+        "timely_lowest_complete_year": {
+          "year": 2016,
+          "complaints": 21846,
+          "timely_yes": 20768,
+          "timely_no": 1078,
+          "timely_invalid": 0,
+          "timely_share": 0.950655,
+          "mean_days_to_referral": 2.039275
+        },
+        "timely_highest_complete_year": {
+          "year": 2024,
+          "complaints": 52821,
+          "timely_yes": 52496,
+          "timely_no": 325,
+          "timely_invalid": 0,
+          "timely_share": 0.993847,
+          "mean_days_to_referral": 0.698908
+        },
+        "referral_interval_overall": {
+          "mean_days": 1.652356,
+          "interval_n": 502828,
+          "interval_negative": 400,
+          "interval_missing": 0
+        }
+      }
+    },
+    "q5": {
+      "title": "Q5. Concentration of complaint volume; issue mix by channel and consumer tag",
+      "numbers": {
+        "concentration_overall": {
+          "units": 1224,
+          "complaints": 503228,
+          "top_1_share": 0.127022,
+          "top_5_share": 0.468356,
+          "top_10_share": 0.643098,
+          "top_20_share": 0.787599,
+          "hhi": 597.653557
+        },
+        "companies_for_half_of_volume": 6,
+        "companies_with_one_complaint": 535,
+        "concentration_first_complete_year": [
+          {
+            "year": 2013,
+            "units": 165,
+            "complaints": 13388,
+            "top_1_share": 0.178593,
+            "top_5_share": 0.539065,
+            "top_10_share": 0.698163,
+            "top_20_share": 0.857559,
+            "hhi": 826.303856,
+            "is_partial_year": false
+          }
+        ],
+        "concentration_last_complete_year": [
+          {
+            "year": 2025,
+            "units": 472,
+            "complaints": 84195,
+            "top_1_share": 0.125969,
+            "top_5_share": 0.502595,
+            "top_10_share": 0.695718,
+            "top_20_share": 0.826284,
+            "hhi": 628.238476,
+            "is_partial_year": false
+          }
+        ],
+        "top_companies_by_volume": [
+          {
+            "position_by_volume": 1,
+            "company": "WELLS FARGO & COMPANY",
+            "complaints": 63921,
+            "share_of_complaints": 0.127022,
+            "cumulative_share": 0.127022
+          },
+          {
+            "position_by_volume": 2,
+            "company": "BANK OF AMERICA, NATIONAL ASSOCIATION",
+            "complaints": 62213,
+            "share_of_complaints": 0.123628,
+            "cumulative_share": 0.25065
+          },
+          {
+            "position_by_volume": 3,
+            "company": "JPMORGAN CHASE & CO.",
+            "complaints": 59674,
+            "share_of_complaints": 0.118582,
+            "cumulative_share": 0.369232
+          },
+          {
+            "position_by_volume": 4,
+            "company": "CITIBANK, N.A.",
+            "complaints": 25768,
+            "share_of_complaints": 0.051205,
+            "cumulative_share": 0.420438
+          },
+          {
+            "position_by_volume": 5,
+            "company": "CAPITAL ONE FINANCIAL CORPORATION",
+            "complaints": 24114,
+            "share_of_complaints": 0.047919,
+            "cumulative_share": 0.468356
+          },
+          {
+            "position_by_volume": 6,
+            "company": "NAVY FEDERAL CREDIT UNION",
+            "complaints": 22315,
+            "share_of_complaints": 0.044344,
+            "cumulative_share": 0.5127
+          },
+          {
+            "position_by_volume": 7,
+            "company": "Chime Financial Inc",
+            "complaints": 21278,
+            "share_of_complaints": 0.042283,
+            "cumulative_share": 0.554983
+          },
+          {
+            "position_by_volume": 8,
+            "company": "U.S. BANCORP",
+            "complaints": 16102,
+            "share_of_complaints": 0.031997,
+            "cumulative_share": 0.58698
+          },
+          {
+            "position_by_volume": 9,
+            "company": "PNC Bank N.A.",
+            "complaints": 15730,
+            "share_of_complaints": 0.031258,
+            "cumulative_share": 0.618239
+          },
+          {
+            "position_by_volume": 10,
+            "company": "TD BANK US HOLDING COMPANY",
+            "complaints": 12510,
+            "share_of_complaints": 0.02486,
+            "cumulative_share": 0.643098
+          }
+        ],
+        "channels": [
+          {
+            "submitted_via": "Web",
+            "complaints": 364190,
+            "share_of_all_complaints": 0.723708,
+            "dissimilarity_from_overall_mix": 0.033386,
+            "small_base": false
+          },
+          {
+            "submitted_via": "Referral",
+            "complaints": 86093,
+            "share_of_all_complaints": 0.171081,
+            "dissimilarity_from_overall_mix": 0.095268,
+            "small_base": false
+          },
+          {
+            "submitted_via": "Phone",
+            "complaints": 42553,
+            "share_of_all_complaints": 0.08456,
+            "dissimilarity_from_overall_mix": 0.087411,
+            "small_base": false
+          },
+          {
+            "submitted_via": "Postal mail",
+            "complaints": 8564,
+            "share_of_all_complaints": 0.017018,
+            "dissimilarity_from_overall_mix": 0.11184,
+            "small_base": false
+          },
+          {
+            "submitted_via": "Fax",
+            "complaints": 1752,
+            "share_of_all_complaints": 0.003482,
+            "dissimilarity_from_overall_mix": 0.121734,
+            "small_base": false
+          },
+          {
+            "submitted_via": "Email",
+            "complaints": 76,
+            "share_of_all_complaints": 0.000151,
+            "dissimilarity_from_overall_mix": 0.180376,
+            "small_base": true
+          }
+        ],
+        "tags": [
+          {
+            "segment": "All complaints",
+            "complaints": 503228,
+            "share_of_all_complaints": 1.0,
+            "dissimilarity_from_overall_mix": 0.0,
+            "small_base": false
+          },
+          {
+            "segment": "Older American tag",
+            "complaints": 43792,
+            "share_of_all_complaints": 0.087022,
+            "dissimilarity_from_overall_mix": 0.055434,
+            "small_base": false
+          },
+          {
+            "segment": "Servicemember tag",
+            "complaints": 43513,
+            "share_of_all_complaints": 0.086468,
+            "dissimilarity_from_overall_mix": 0.041914,
+            "small_base": false
+          }
+        ],
+        "tag_largest_differences": {
+          "Older American tag": [
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 2124,
+              "share_within_segment": 0.048502,
+              "share_all_complaints": 0.086025,
+              "difference_pp": -3.752262
+            },
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 11362,
+              "share_within_segment": 0.259454,
+              "share_all_complaints": 0.235229,
+              "difference_pp": 2.422442
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 6807,
+              "share_within_segment": 0.155439,
+              "share_all_complaints": 0.138005,
+              "difference_pp": 1.743431
+            }
+          ],
+          "Servicemember tag": [
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 4956,
+              "share_within_segment": 0.113897,
+              "share_all_complaints": 0.086025,
+              "difference_pp": 2.787237
+            },
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 17061,
+              "share_within_segment": 0.39209,
+              "share_all_complaints": 0.419422,
+              "difference_pp": -2.733249
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 6616,
+              "share_within_segment": 0.152047,
+              "share_all_complaints": 0.138005,
+              "difference_pp": 1.404148
+            }
+          ]
+        },
+        "channel_largest_differences": {
+          "Web": [
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 75154,
+              "share_within_segment": 0.206359,
+              "share_all_complaints": 0.235229,
+              "difference_pp": -2.887004
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 56629,
+              "share_within_segment": 0.155493,
+              "share_all_complaints": 0.138005,
+              "difference_pp": 1.748797
+            },
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 155708,
+              "share_within_segment": 0.427546,
+              "share_all_complaints": 0.419422,
+              "difference_pp": 0.812385
+            }
+          ],
+          "Referral": [
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 26686,
+              "share_within_segment": 0.309967,
+              "share_all_complaints": 0.235229,
+              "difference_pp": 7.473777
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 7788,
+              "share_within_segment": 0.09046,
+              "share_all_complaints": 0.138005,
+              "difference_pp": -4.754472
+            },
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 32616,
+              "share_within_segment": 0.378846,
+              "share_all_complaints": 0.419422,
+              "difference_pp": -4.057608
+            }
+          ],
+          "Phone": [
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 13701,
+              "share_within_segment": 0.321975,
+              "share_all_complaints": 0.235229,
+              "difference_pp": 8.674559
+            },
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 1863,
+              "share_within_segment": 0.043781,
+              "share_all_complaints": 0.086025,
+              "difference_pp": -4.224393
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 4199,
+              "share_within_segment": 0.098677,
+              "share_all_complaints": 0.138005,
+              "difference_pp": -3.93281
+            }
+          ],
+          "Postal mail": [
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 4260,
+              "share_within_segment": 0.497431,
+              "share_all_complaints": 0.419422,
+              "difference_pp": 7.80089
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 672,
+              "share_within_segment": 0.078468,
+              "share_all_complaints": 0.138005,
+              "difference_pp": -5.953703
+            },
+            {
+              "issue_group_std": "Low funds / overdraft",
+              "complaints": 372,
+              "share_within_segment": 0.043438,
+              "share_all_complaints": 0.086025,
+              "difference_pp": -4.258698
+            }
+          ],
+          "Fax": [
+            {
+              "issue_group_std": "Deposits and withdrawals",
+              "complaints": 540,
+              "share_within_segment": 0.308219,
+              "share_all_complaints": 0.235229,
+              "difference_pp": 7.298982
+            },
+            {
+              "issue_group_std": "Payments and third-party charges",
+              "complaints": 156,
+              "share_within_segment": 0.089041,
+              "share_all_complaints": 0.138005,
+              "difference_pp": -4.896394
+            },
+            {
+              "issue_group_std": "Account opening, closing, or management",
+              "complaints": 804,
+              "share_within_segment": 0.458904,
+              "share_all_complaints": 0.419422,
+              "difference_pp": 3.94819
+            }
+          ]
+        },
+        "caveat": "Concentration of complaint volume among company labels. It mostly mirrors the size of the largest institutions; it is not market concentration and not a measure of company quality."
+      }
+    }
+  },
+  "reconciliation": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "collection complaints sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "collection agg_monthly_cube sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "collection agg_issue_monthly sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "collection agg_company_monthly sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "collection agg_state_summary sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q1_monthly_volume sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q1_annual_by_sub_product sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q2_issue_group_overall sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q2_issue_group_by_era sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q2 source issues by era sum to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q2 era cross-tab equals the cube per issue group",
+        "observed": 1,
+        "expected": 1,
+        "ok": true
+      },
+      {
+        "name": "q3 state summary sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q3_state_coverage_by_year sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q4_response_overall sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q4_response_by_era sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q4 timely yes + no + invalid equals curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q5 company volumes sum to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q5_issue_mix_by_channel sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      },
+      {
+        "name": "q5 overall issue mix sums to curated rows",
+        "observed": 503228,
+        "expected": 503228,
+        "ok": true
+      }
+    ]
+  },
+  "caveats": {
+    "not_a_sample": "Complaints are submissions to the CFPB, not a statistical sample of customers: volumes reflect awareness, ease of filing and company size as well as experience.",
+    "volume_share": "Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator.",
+    "concentration": "Concentration of complaint volume among company labels. It mostly mirrors the size of the largest institutions; it is not market concentration and not a measure of company quality.",
+    "population_rate": "Complaints per 100,000 residents (US Census Bureau estimate). The denominator is resident population, not the number of bank customers or accounts.",
+    "referral_interval": "Days between the CFPB receiving a complaint and referring it to the company. This is the CFPB's own interval, not the time a company took to resolve the complaint.",
+    "timely": "Timely = the company responded within the CFPB deadline, as recorded by the CFPB. Complaints with a missing or invalid flag are left out of the denominator and counted separately.",
+    "taxonomy": "The harmonised issue groups and sub-products are the team's analytical judgement (config/taxonomy_mapping.yaml), not a CFPB crosswalk; the taxonomy changed in April 2017."
+  },
+  "files": {
+    "tables": {
+      "q1_monthly_volume": "tables/q1_monthly_volume.csv",
+      "q1_monthly_by_sub_product": "tables/q1_monthly_by_sub_product.csv",
+      "q1_annual_by_sub_product": "tables/q1_annual_by_sub_product.csv",
+      "q1_annual_total": "tables/q1_annual_total.csv",
+      "q1_sub_product_overall": "tables/q1_sub_product_overall.csv",
+      "q2_issue_group_overall": "tables/q2_issue_group_overall.csv",
+      "q2_issue_group_by_era": "tables/q2_issue_group_by_era.csv",
+      "q2_issue_group_by_year": "tables/q2_issue_group_by_year.csv",
+      "q2_top_source_issues_by_era": "tables/q2_top_source_issues_by_era.csv",
+      "q3_state_rates_2025": "tables/q3_state_rates_2025.csv",
+      "q3_state_rates_pooled": "tables/q3_state_rates_pooled.csv",
+      "q3_state_coverage_by_year": "tables/q3_state_coverage_by_year.csv",
+      "q4_response_overall": "tables/q4_response_overall.csv",
+      "q4_response_by_era": "tables/q4_response_by_era.csv",
+      "q4_response_by_year": "tables/q4_response_by_year.csv",
+      "q4_timely_and_referral_by_year": "tables/q4_timely_and_referral_by_year.csv",
+      "q5_concentration_by_year": "tables/q5_concentration_by_year.csv",
+      "q5_concentration_curve": "tables/q5_concentration_curve.csv",
+      "q5_top_companies_by_volume": "tables/q5_top_companies_by_volume.csv",
+      "q5_issue_mix_by_channel": "tables/q5_issue_mix_by_channel.csv",
+      "q5_channel_summary": "tables/q5_channel_summary.csv",
+      "q5_issue_mix_by_tag": "tables/q5_issue_mix_by_tag.csv",
+      "q5_tag_summary": "tables/q5_tag_summary.csv"
+    },
+    "figures": {
+      "q1_monthly_volume": "figures/q1_monthly_volume.png",
+      "q1_sub_products_by_year": "figures/q1_sub_products_by_year.png",
+      "q2_issue_mix_by_year": "figures/q2_issue_mix_by_year.png",
+      "q2_issue_mix_by_era": "figures/q2_issue_mix_by_era.png",
+      "q3_state_rates": "figures/q3_state_rates.png",
+      "q3_count_vs_rate": "figures/q3_count_vs_rate.png",
+      "q4_responses_by_year": "figures/q4_responses_by_year.png",
+      "q4_timely_share_by_year": "figures/q4_timely_share_by_year.png",
+      "q5_concentration_by_year": "figures/q5_concentration_by_year.png",
+      "q5_issue_mix_by_tag": "figures/q5_issue_mix_by_tag.png",
+      "q5_issue_mix_by_channel": "figures/q5_issue_mix_by_channel.png"
+    },
+    "interactive": {
+      "q1_monthly_by_sub_product": "interactive/q1_monthly_by_sub_product.html",
+      "q2_issue_mix_by_year": "interactive/q2_issue_mix_by_year.html",
+      "q3_state_rates_map": "interactive/q3_state_rates_map.html",
+      "q4_responses_by_year": "interactive/q4_responses_by_year.html",
+      "q5_concentration_by_year": "interactive/q5_concentration_by_year.html"
+    },
+    "report": "analysis_report.md"
+  }
+}

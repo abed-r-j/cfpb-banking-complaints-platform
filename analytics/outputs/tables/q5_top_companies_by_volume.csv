@@ -1,0 +1,11 @@
+position_by_volume,company,complaints,share_of_complaints,cumulative_share,caveat
+1,WELLS FARGO & COMPANY,63921,0.127022,0.127022,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+2,"BANK OF AMERICA, NATIONAL ASSOCIATION",62213,0.123628,0.25065,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+3,JPMORGAN CHASE & CO.,59674,0.118582,0.369232,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+4,"CITIBANK, N.A.",25768,0.0512054,0.420438,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+5,CAPITAL ONE FINANCIAL CORPORATION,24114,0.0479186,0.468356,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+6,NAVY FEDERAL CREDIT UNION,22315,0.0443437,0.5127,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+7,Chime Financial Inc,21278,0.042283,0.554983,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+8,U.S. BANCORP,16102,0.0319974,0.58698,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+9,PNC Bank N.A.,15730,0.0312582,0.618239,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."
+10,TD BANK US HOLDING COMPANY,12510,0.0248595,0.643098,"Share of complaint volume, not a quality ranking: a company with more customers receives more complaints, and the CFPB publishes no customer-count denominator."

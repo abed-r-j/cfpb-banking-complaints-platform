@@ -6,12 +6,16 @@
 #   spark  base + JRE 17 + PySpark + the S3A connector jars. Runs the jobs,
 #          the scheduler and the full test suite.
 #
+# The heavy layers live in the internal stages base-core and spark-core. The
+# published targets add requirements/analytics.txt in one final layer each, so
+# changing that file never invalidates the cached PySpark layer (434 MB sdist).
+#
 # Build:  docker compose build            (or: docker build -f docker/Dockerfile --target spark .)
 
 ARG PYTHON_IMAGE=python:3.12.16-slim-bookworm
 
-# --------------------------------------------------------------------------- base
-FROM ${PYTHON_IMAGE} AS base
+# ---------------------------------------------------------------------- base-core
+FROM ${PYTHON_IMAGE} AS base-core
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -36,8 +40,8 @@ USER app
 ENTRYPOINT ["tini", "--"]
 CMD ["python", "--version"]
 
-# -------------------------------------------------------------------------- spark
-FROM base AS spark
+# --------------------------------------------------------------------- spark-core
+FROM base-core AS spark-core
 
 USER root
 
@@ -76,4 +80,26 @@ RUN set -eu; \
 # Spark scratch space lives on a named volume mounted here (never a bind mount).
 RUN mkdir -p /tmp/spark && chown app:app /tmp/spark
 
+USER app
+
+# --------------------------------------------------------------------------- base
+# Final layer of the dashboard image: static-figure renderer for analytics.
+FROM base-core AS base
+
+USER root
+ENV MPLBACKEND=Agg \
+    MPLCONFIGDIR=/tmp/matplotlib
+COPY requirements/analytics.txt /tmp/requirements/
+RUN pip install -r /tmp/requirements/analytics.txt
+USER app
+
+# -------------------------------------------------------------------------- spark
+# Final layer of the job image: the same analytics requirements on top of Spark.
+FROM spark-core AS spark
+
+USER root
+ENV MPLBACKEND=Agg \
+    MPLCONFIGDIR=/tmp/matplotlib
+COPY requirements/analytics.txt /tmp/requirements/
+RUN pip install -r /tmp/requirements/analytics.txt
 USER app

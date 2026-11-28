@@ -21,6 +21,7 @@
       load          load the curated dataset into MongoDB
       scheduler     start the 12-hourly incremental scheduler in the background
       dashboard     start the Streamlit dashboard on http://localhost:8501
+      analysis      answer the five analytical questions into analytics/outputs (tables, figures, report)
 
     Quality
       test          run the test suite against the test bucket and database (extra args go to pytest)
@@ -36,7 +37,7 @@
 #>
 param(
     [ValidateSet('help', 'up', 'down', 'build', 'status', 'logs', 'reset', 'historical', 'incremental',
-        'curate', 'load', 'scheduler', 'dashboard', 'test', 'lint', 'sample')]
+        'curate', 'load', 'scheduler', 'dashboard', 'analysis', 'test', 'lint', 'sample')]
     [string]$Task = 'help'
 )
 
@@ -125,6 +126,7 @@ switch ($Task) {
         Invoke-Compose --profile dashboard up -d --wait dashboard
         Write-Host 'Dashboard: http://localhost:8501'
     }
+    'analysis' { Invoke-Compose run --rm app python -m analytics.analysis @TaskArgs }
     'test' { Invoke-Compose run --rm tests python -m pytest -o cache_dir=/tmp/pytest_cache @TaskArgs }
     'lint' {
         Invoke-Compose run --rm --no-deps app ruff check .

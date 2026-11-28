@@ -1,0 +1,4 @@
+segment,complaints,share_of_all_complaints,dissimilarity_from_overall_mix,small_base
+All complaints,503228,1,0,False
+Older American tag,43792,0.0870222,0.0554336,False
+Servicemember tag,43513,0.0864678,0.0419138,False

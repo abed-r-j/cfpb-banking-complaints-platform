@@ -1,0 +1,74 @@
+year,sub_product_std,complaints,share_of_year,is_partial_year
+2012,CD (Certificate of Deposit),809,0.0662572,True
+2012,Check cashing without an account (legacy),105,0.00859951,True
+2012,Checking account,9590,0.785422,True
+2012,Other banking product or service,893,0.0731368,True
+2012,Savings account,813,0.0665848,True
+2013,CD (Certificate of Deposit),632,0.0472065,False
+2013,Check cashing without an account (legacy),93,0.00694652,False
+2013,Checking account,10246,0.765312,False
+2013,Other banking product or service,1436,0.10726,False
+2013,Savings account,981,0.0732746,False
+2014,CD (Certificate of Deposit),582,0.0396944,False
+2014,Check cashing without an account (legacy),97,0.00661574,False
+2014,Checking account,10403,0.709521,False
+2014,Other banking product or service,2745,0.187219,False
+2014,Savings account,835,0.0569499,False
+2015,CD (Certificate of Deposit),623,0.0363541,False
+2015,Check cashing without an account (legacy),138,0.00805275,False
+2015,Checking account,11025,0.643345,False
+2015,Other banking product or service,4323,0.252261,False
+2015,Savings account,1028,0.0599872,False
+2016,CD (Certificate of Deposit),584,0.0267326,False
+2016,Check cashing without an account (legacy),152,0.0069578,False
+2016,Checking account,13653,0.624966,False
+2016,Other banking product or service,6258,0.28646,False
+2016,Savings account,1199,0.0548842,False
+2017,CD (Certificate of Deposit),549,0.0278426,False
+2017,Check cashing without an account (legacy),40,0.0020286,False
+2017,Checking account,13683,0.693934,False
+2017,Other banking product or service,4238,0.214931,False
+2017,Savings account,1199,0.0608074,False
+2017,Unknown,9,0.000456436,False
+2018,CD (Certificate of Deposit),621,0.0292828,False
+2018,Checking account,15769,0.743575,False
+2018,Other banking product or service,3431,0.161786,False
+2018,Savings account,1371,0.0646485,False
+2018,Unknown,15,0.000707314,False
+2019,CD (Certificate of Deposit),645,0.029677,False
+2019,Checking account,16611,0.764286,False
+2019,Other banking product or service,2878,0.132419,False
+2019,Savings account,1587,0.0730192,False
+2019,Unknown,13,0.000598141,False
+2020,CD (Certificate of Deposit),613,0.0252909,False
+2020,Checking account,19241,0.793836,False
+2020,Other banking product or service,2630,0.108507,False
+2020,Savings account,1739,0.0717468,False
+2020,Unknown,15,0.000618863,False
+2021,CD (Certificate of Deposit),458,0.015496,False
+2021,Checking account,24295,0.821999,False
+2021,Other banking product or service,2735,0.0925362,False
+2021,Savings account,2043,0.069123,False
+2021,Unknown,25,0.000845852,False
+2022,CD (Certificate of Deposit),574,0.0152733,False
+2022,Checking account,31120,0.828056,False
+2022,Other banking product or service,2930,0.0779629,False
+2022,Savings account,2941,0.0782555,False
+2022,Unknown,17,0.000452344,False
+2023,CD (Certificate of Deposit),1025,0.0205522,False
+2023,Checking account,40424,0.810539,False
+2023,Other banking product or service,3929,0.0787801,False
+2023,Savings account,4495,0.0901289,False
+2024,CD (Certificate of Deposit),1447,0.0273944,False
+2024,Checking account,42417,0.803033,False
+2024,Other banking product or service,4384,0.0829973,False
+2024,Savings account,4567,0.0864618,False
+2024,Unknown,6,0.000113591,False
+2025,CD (Certificate of Deposit),1320,0.0156779,False
+2025,Checking account,70233,0.834171,False
+2025,Other banking product or service,6874,0.0816438,False
+2025,Savings account,5768,0.0685076,False
+2026,CD (Certificate of Deposit),1170,0.014086,True
+2026,Checking account,69152,0.832545,True
+2026,Other banking product or service,6847,0.0824334,True
+2026,Savings account,5892,0.0709358,True

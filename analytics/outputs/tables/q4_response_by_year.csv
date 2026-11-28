@@ -1,0 +1,70 @@
+year,company_response_std,complaints,share_of_year,is_partial_year
+2012,"Closed (legacy, no relief)",1987,0.162735,True
+2012,"Closed (legacy, relief)",1216,0.0995905,True
+2012,"Closed (legacy, unspecified)",411,0.0336609,True
+2012,Closed with explanation,5442,0.4457,True
+2012,Closed with monetary relief,2482,0.203276,True
+2012,Closed with non-monetary relief,654,0.0535627,True
+2012,Untimely response,18,0.0014742,True
+2013,"Closed (legacy, unspecified)",627,0.046833,False
+2013,Closed with explanation,8695,0.649462,False
+2013,Closed with monetary relief,3333,0.248954,False
+2013,Closed with non-monetary relief,732,0.0546758,False
+2013,Untimely response,1,7.46938e-05,False
+2014,"Closed (legacy, unspecified)",418,0.0285091,False
+2014,Closed with explanation,10270,0.70045,False
+2014,Closed with monetary relief,3145,0.2145,False
+2014,Closed with non-monetary relief,824,0.0561997,False
+2014,Untimely response,5,0.000341018,False
+2015,"Closed (legacy, unspecified)",459,0.0267842,False
+2015,Closed with explanation,12396,0.723347,False
+2015,Closed with monetary relief,3368,0.196534,False
+2015,Closed with non-monetary relief,911,0.0531598,False
+2015,Untimely response,3,0.00017506,False
+2016,"Closed (legacy, unspecified)",395,0.0180811,False
+2016,Closed with explanation,15280,0.699442,False
+2016,Closed with monetary relief,4337,0.198526,False
+2016,Closed with non-monetary relief,1833,0.0839055,False
+2016,Untimely response,1,4.5775e-05,False
+2017,"Closed (legacy, unspecified)",82,0.00415864,False
+2017,Closed with explanation,14274,0.723907,False
+2017,Closed with monetary relief,4521,0.229283,False
+2017,Closed with non-monetary relief,829,0.0420428,False
+2017,Untimely response,12,0.000608581,False
+2018,Closed with explanation,15563,0.733861,False
+2018,Closed with monetary relief,4860,0.22917,False
+2018,Closed with non-monetary relief,766,0.0361201,False
+2018,Untimely response,18,0.000848776,False
+2019,Closed with explanation,16531,0.760606,False
+2019,Closed with monetary relief,4366,0.200883,False
+2019,Closed with non-monetary relief,831,0.038235,False
+2019,Untimely response,6,0.000276065,False
+2020,Closed with explanation,19321,0.797137,False
+2020,Closed with monetary relief,3969,0.163751,False
+2020,Closed with non-monetary relief,938,0.0386996,False
+2020,Untimely response,10,0.000412575,False
+2021,Closed with explanation,23364,0.790499,False
+2021,Closed with monetary relief,4739,0.16034,False
+2021,Closed with non-monetary relief,1441,0.0487549,False
+2021,Untimely response,12,0.000406009,False
+2022,Closed with explanation,29339,0.780666,False
+2022,Closed with monetary relief,5983,0.159199,False
+2022,Closed with non-monetary relief,2250,0.0598691,False
+2022,Untimely response,10,0.000266085,False
+2023,Closed with explanation,39705,0.796122,False
+2023,Closed with monetary relief,7179,0.143946,False
+2023,Closed with non-monetary relief,2974,0.0596315,False
+2023,Untimely response,15,0.000300764,False
+2024,Closed with explanation,41106,0.778213,False
+2024,Closed with monetary relief,7929,0.150111,False
+2024,Closed with non-monetary relief,3764,0.0712595,False
+2024,Untimely response,22,0.000416501,False
+2025,Closed with explanation,71136,0.844896,False
+2025,Closed with monetary relief,8907,0.10579,False
+2025,Closed with non-monetary relief,4072,0.0483639,False
+2025,Untimely response,80,0.000950175,False
+2026,Closed with explanation,63495,0.764438,True
+2026,Closed with monetary relief,10490,0.126293,True
+2026,Closed with non-monetary relief,4129,0.0497105,True
+2026,In progress,4813,0.0579454,True
+2026,Untimely response,134,0.00161327,True
