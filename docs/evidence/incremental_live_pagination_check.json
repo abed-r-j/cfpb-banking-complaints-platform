@@ -1,0 +1,85 @@
+{
+  "run_id": "20261128T180308Z-7a889b56",
+  "started_at": "2026-11-28T18:03:08+00:00",
+  "finished_at": "2026-11-28T18:03:14+00:00",
+  "status": "success",
+  "endpoint": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/",
+  "params": {
+    "product": [
+      "Checking or savings account",
+      "Bank account or service"
+    ],
+    "date_received_min": "2026-11-20",
+    "date_received_max": "2026-11-28",
+    "sort": "created_date_asc",
+    "size": 100,
+    "no_aggs": "true"
+  },
+  "windows": [
+    {
+      "date_received_min": "2026-11-20",
+      "date_received_max": "2026-11-28",
+      "pages": 4,
+      "records": 392,
+      "expected_total": 392,
+      "unique_complaint_ids": 392
+    }
+  ],
+  "pagination": {
+    "last_search_after": "1795581042000_33754523",
+    "pages": 4
+  },
+  "http_statuses": {
+    "200": 4
+  },
+  "retry_count": 0,
+  "raw_objects": [
+    {
+      "key": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180308Z-7a889b56/response_00001.json",
+      "sha256": "8ee07934f0e7a18bf300841ee6be8975ae47f42174ba0d146c587b9252271339",
+      "records": 100
+    },
+    {
+      "key": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180308Z-7a889b56/response_00002.json",
+      "sha256": "b94268dfa00b56df58c3599b408eb50a01d4bfbec928ff7d3dfc25e0c864c717",
+      "records": 100
+    },
+    {
+      "key": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180308Z-7a889b56/response_00003.json",
+      "sha256": "91c2439208a9c455500e8c281a2a979e10f257b59a8f9c0362872833a00cb7f0",
+      "records": 100
+    },
+    {
+      "key": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180308Z-7a889b56/response_00004.json",
+      "sha256": "ff01ade6a25ed64d7354f534aa25b0eb3c16b567a10cfdd1b3f22b2ffa4d6aa7",
+      "records": 92
+    }
+  ],
+  "record_count": 392,
+  "unique_complaint_ids": 392,
+  "api_meta": {
+    "last_updated": "2026-11-28T12:00:00-05:00",
+    "last_indexed": "2026-11-28T12:00:00-05:00",
+    "total_record_count": 19514116,
+    "is_data_stale": false,
+    "has_data_issue": false
+  },
+  "high_water_mark_before": {
+    "date_received": "2026-11-27",
+    "complaint_id": 0,
+    "updated_by_run": "initial:no_full_load",
+    "updated_at": "2026-11-28T18:03:08+00:00"
+  },
+  "high_water_mark_after": {
+    "date_received": "2026-11-27",
+    "complaint_id": 34000109,
+    "updated_by_run": "20261128T180308Z-7a889b56",
+    "updated_at": "2026-11-28T18:03:14+00:00"
+  },
+  "error": null,
+  "warnings": [],
+  "request_count": 4,
+  "replay": true,
+  "ingest_date": "2026-11-28",
+  "tool_version": "cfpb-complaints-platform/1.0.0"
+}

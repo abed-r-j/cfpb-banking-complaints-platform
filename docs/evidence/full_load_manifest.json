@@ -1,0 +1,53 @@
+{
+  "source_url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+  "ingest_started_at": "2026-11-28T17:55:05+00:00",
+  "ingest_finished_at": "2026-11-28T18:00:41+00:00",
+  "run_id": "20261128T175505Z-570f4238",
+  "http_status": 200,
+  "etag": "\"89804b719a698da22a74411b54ca22c5-45\"",
+  "last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+  "archive_object": "raw/cfpb/full_load/ingest_date=2026-11-28/complaints.csv.zip",
+  "archive_size_bytes": 373082280,
+  "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+  "extracted_object": "raw/cfpb/full_load/ingest_date=2026-11-28/extracted/complaints.csv",
+  "extracted_size_bytes": 5922091985,
+  "extracted_sha256": "28b4806e76b8cdcf285adb8bbb806af613626f510b21e6f5b10a41b1054ad2f6",
+  "csv_header": [
+    "Date received",
+    "Product",
+    "Sub-product",
+    "Issue",
+    "Sub-issue",
+    "Company public response",
+    "Company",
+    "State",
+    "ZIP code",
+    "Tags",
+    "Submitted via",
+    "Date sent to company",
+    "Company response to consumer",
+    "Timely response?",
+    "Complaint ID"
+  ],
+  "record_count": 19514116,
+  "tool_version": "cfpb-complaints-platform/1.0.0",
+  "acquisition_mode": "local_cache",
+  "bucket": "cfpb-lake",
+  "ingest_date": "2026-11-28",
+  "member_name": "complaints.csv",
+  "member_modified": "2026-11-28T10:16:02",
+  "in_scope_products": [
+    "Bank account or service",
+    "Checking or savings account"
+  ],
+  "in_scope_record_count": 503228,
+  "malformed_row_count": 0,
+  "source_probe": {
+    "http_status": 200,
+    "etag": "\"89804b719a698da22a74411b54ca22c5-45\"",
+    "last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+    "content_length": 373082280,
+    "size_matches_local_file": true
+  },
+  "duration_seconds": 335.834
+}

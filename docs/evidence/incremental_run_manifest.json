@@ -1,0 +1,70 @@
+{
+  "run_id": "20261128T180202Z-869caacb",
+  "started_at": "2026-11-28T18:02:02+00:00",
+  "finished_at": "2026-11-28T18:02:04+00:00",
+  "status": "success",
+  "endpoint": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/",
+  "params": {
+    "product": [
+      "Checking or savings account",
+      "Bank account or service"
+    ],
+    "date_received_min": "2026-11-20",
+    "date_received_max": "2026-11-28",
+    "sort": "created_date_asc",
+    "size": 1000,
+    "no_aggs": "true"
+  },
+  "windows": [
+    {
+      "date_received_min": "2026-11-20",
+      "date_received_max": "2026-11-28",
+      "pages": 1,
+      "records": 392,
+      "expected_total": 392,
+      "unique_complaint_ids": 392
+    }
+  ],
+  "pagination": {
+    "last_search_after": null,
+    "pages": 1
+  },
+  "http_statuses": {
+    "200": 1
+  },
+  "retry_count": 0,
+  "raw_objects": [
+    {
+      "key": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180202Z-869caacb/response_00001.json",
+      "sha256": "993fff937ce77903bf56bfb0689c2736960b16f33f17cae2729f7521c6992461",
+      "records": 392
+    }
+  ],
+  "record_count": 392,
+  "unique_complaint_ids": 392,
+  "api_meta": {
+    "last_updated": "2026-11-28T12:00:00-05:00",
+    "last_indexed": "2026-11-28T12:00:00-05:00",
+    "total_record_count": 19514116,
+    "is_data_stale": false,
+    "has_data_issue": false
+  },
+  "high_water_mark_before": {
+    "date_received": "2026-11-27",
+    "complaint_id": 0,
+    "updated_by_run": "initial:full_load_last_modified:20261128T175505Z-570f4238",
+    "updated_at": "2026-11-28T18:02:02+00:00"
+  },
+  "high_water_mark_after": {
+    "date_received": "2026-11-27",
+    "complaint_id": 34000109,
+    "updated_by_run": "20261128T180202Z-869caacb",
+    "updated_at": "2026-11-28T18:02:04+00:00"
+  },
+  "error": null,
+  "warnings": [],
+  "request_count": 1,
+  "replay": true,
+  "ingest_date": "2026-11-28",
+  "tool_version": "cfpb-complaints-platform/1.0.0"
+}
