@@ -1,0 +1,128 @@
+{
+  "command": "status",
+  "generated_at": "2026-11-28T20:11:37.580000+00:00",
+  "environment": {
+    "cfpb_env": "dev",
+    "lake_bucket": "cfpb-lake",
+    "mongo_db": "cfpb",
+    "option": 2
+  },
+  "freshness": {
+    "latest_date_received": "2026-11-27T00:00:00+00:00",
+    "latest_ingestion_at": "2026-11-28T18:02:02+00:00",
+    "latest_curation_at": "2026-11-28T19:56:16.393000+00:00",
+    "latest_serving_refresh_at": "2026-11-28T20:11:25.704000+00:00",
+    "curated_rows": 503228,
+    "curation_run_id": "20261128T195616Z-b1749446",
+    "load_run_id": "20261128T201100Z-5970d81c",
+    "mapping_version": "1.0.0",
+    "quality_status": "warn"
+  },
+  "high_water_mark": {
+    "date_received": "2026-11-27",
+    "complaint_id": 34000109,
+    "updated_by_run": "20261128T180202Z-869caacb",
+    "updated_at": "2026-11-28T18:02:04+00:00"
+  },
+  "reconciliation": {
+    "raw_archive_rows": 19514116,
+    "raw_in_scope_rows": 503228,
+    "staged_rows": 503228,
+    "curated_rows": 503228,
+    "mongo_complaints": 503228,
+    "mongo_cube_complaints": 503228,
+    "raw_in_scope_equals_staged": true,
+    "curated_equals_serving": true
+  },
+  "lake": {
+    "raw_full_load": {
+      "manifest_object": "raw/cfpb/full_load/ingest_date=2026-11-28/manifest.json",
+      "run_id": "20261128T175505Z-570f4238",
+      "ingest_finished_at": "2026-11-28T18:00:41+00:00",
+      "last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+      "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+      "record_count": 19514116,
+      "in_scope_record_count": 503228
+    },
+    "raw_api": {
+      "runs": 1,
+      "latest": {
+        "run_id": "20261128T180202Z-869caacb",
+        "status": "success",
+        "finished_at": "2026-11-28T18:02:04+00:00",
+        "record_count": 392,
+        "unique_complaint_ids": 392
+      }
+    },
+    "staging": {
+      "staging_prefix": "staging/full_load_scoped/option=2/ingest_date=2026-11-28/",
+      "staged_at": "2026-11-28T18:29:00.257305+00:00",
+      "rows_read_total": 19514116,
+      "rows_in_scope": 503228,
+      "parquet_rows": 503228
+    },
+    "curated": {
+      "published": true,
+      "curation_run_id": "20261128T195616Z-b1749446",
+      "published_at": "2026-11-28T19:58:18.674820+00:00",
+      "quality_status": "warn",
+      "mapping_version": "1.0.0",
+      "declared_rows": 503228,
+      "parquet_rows": 503228,
+      "aggregate_rows": {
+        "agg_monthly_cube": 167403,
+        "agg_issue_monthly": 11776,
+        "agg_company_monthly": 42629,
+        "agg_state_summary": 880
+      }
+    }
+  },
+  "mongo": {
+    "complaints": 503228,
+    "aggregates": {
+      "agg_monthly_cube": {
+        "documents": 167403,
+        "complaints": 503228
+      },
+      "agg_issue_monthly": {
+        "documents": 11776,
+        "complaints": 503228
+      },
+      "agg_company_monthly": {
+        "documents": 42629,
+        "complaints": 503228
+      },
+      "agg_state_summary": {
+        "documents": 880,
+        "complaints": 503228
+      }
+    },
+    "latest_runs": {
+      "ingestion_historical": {
+        "run_id": "20261128T175505Z-570f4238",
+        "status": "ingested",
+        "started_at": "2026-11-28T17:55:05.985000+00:00",
+        "duration_seconds": 335.834
+      },
+      "ingestion_incremental": {
+        "run_id": "20261128T180202Z-869caacb",
+        "status": "success",
+        "started_at": "2026-11-28T18:02:02.446000+00:00",
+        "duration_seconds": 1.756
+      },
+      "pipeline_load": {
+        "run_id": "20261128T201100Z-7880ad10",
+        "status": "success",
+        "started_at": "2026-11-28T20:11:00.372000+00:00",
+        "duration_seconds": 25.389
+      },
+      "serving_load": {
+        "run_id": "20261128T201100Z-5970d81c",
+        "status": "success",
+        "started_at": "2026-11-28T20:11:00.501000+00:00",
+        "duration_seconds": 25.257
+      }
+    }
+  },
+  "mongo_error": null
+}
