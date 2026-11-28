@@ -1,0 +1,249 @@
+{
+  "generated_at": "2026-11-28T21:42:17+00:00",
+  "database": "cfpb",
+  "curated_rows": 503228,
+  "curation_run_id": "20261128T195616Z-b1749446",
+  "repeat": 5,
+  "target_ms_per_query": 1000,
+  "company_profile_measured": "the label with the most complaints",
+  "scenarios": {
+    "whole dataset (no filter)": {
+      "sidebar (every page)": {
+        "queries": 4,
+        "uncached_total_ms_median": 384.7,
+        "uncached_total_ms_max": 392.3,
+        "slowest_query_ms_max": {
+          "filter options: categories": 151.5,
+          "filter options: months": 140.5,
+          "filter options: states": 120.3,
+          "freshness document": 2.3
+        },
+        "cached_total_ms": 4.22,
+        "served_from_cache": 3
+      },
+      "overview": {
+        "queries": 1,
+        "uncached_total_ms_median": 192.5,
+        "uncached_total_ms_max": 220.8,
+        "slowest_query_ms_max": {
+          "overview: month x sub-product": 220.8
+        },
+        "cached_total_ms": 1.76,
+        "served_from_cache": 1
+      },
+      "issues": {
+        "queries": 5,
+        "uncached_total_ms_median": 215.5,
+        "uncached_total_ms_max": 238.5,
+        "slowest_query_ms_max": {
+          "era x issue group in mixed months": 42.0,
+          "issue groups per month": 179.1,
+          "issues: source labels by era": 17.6,
+          "taxonomy eras per month": 42.4
+        },
+        "cached_total_ms": 4.86,
+        "served_from_cache": 5
+      },
+      "geography": {
+        "queries": 2,
+        "uncached_total_ms_median": 213.8,
+        "uncached_total_ms_max": 233.1,
+        "slowest_query_ms_max": {
+          "geography: month x state": 223.5,
+          "state population": 9.6
+        },
+        "cached_total_ms": 10.44,
+        "served_from_cache": 2
+      },
+      "companies-responses": {
+        "queries": 4,
+        "uncached_total_ms_median": 287.9,
+        "uncached_total_ms_max": 296.1,
+        "slowest_query_ms_max": {
+          "companies: volume per label": 47.5,
+          "company aggregate fields": 2.9,
+          "company profile": 13.6,
+          "responses: month x category": 239.9
+        },
+        "cached_total_ms": 4.65,
+        "served_from_cache": 4
+      },
+      "data-quality": {
+        "queries": 8,
+        "uncached_total_ms_median": 115.3,
+        "uncached_total_ms_max": 134.8,
+        "slowest_query_ms_max": {
+          "high-water mark": 2.9,
+          "latest pipeline runs": 3.4,
+          "latest quality report": 6.9,
+          "reconciliation: agg_company_monthly": 26.2,
+          "reconciliation: agg_issue_monthly": 9.4,
+          "reconciliation: agg_monthly_cube": 88.4,
+          "reconciliation: agg_state_summary": 3.3,
+          "reconciliation: complaints (metadata count)": 2.1
+        },
+        "cached_total_ms": 5.51,
+        "served_from_cache": 5
+      }
+    },
+    "from 2012-04 (index scan over almost every month)": {
+      "sidebar (every page)": {
+        "queries": 4,
+        "uncached_total_ms_median": 359.9,
+        "uncached_total_ms_max": 374.9,
+        "slowest_query_ms_max": {
+          "filter options: categories": 145.1,
+          "filter options: months": 118.8,
+          "filter options: states": 122.7,
+          "freshness document": 2.4
+        },
+        "cached_total_ms": 3.73,
+        "served_from_cache": 3
+      },
+      "overview": {
+        "queries": 1,
+        "uncached_total_ms_median": 420.6,
+        "uncached_total_ms_max": 472.7,
+        "slowest_query_ms_max": {
+          "overview: month x sub-product": 472.7
+        },
+        "cached_total_ms": 1.68,
+        "served_from_cache": 1
+      },
+      "issues": {
+        "queries": 5,
+        "uncached_total_ms_median": 418.6,
+        "uncached_total_ms_max": 429.4,
+        "slowest_query_ms_max": {
+          "era x issue group in mixed months": 9.1,
+          "issue groups per month": 368.2,
+          "issues: source labels by era": 28.1,
+          "taxonomy eras per month": 27.9
+        },
+        "cached_total_ms": 5.41,
+        "served_from_cache": 5
+      },
+      "geography": {
+        "queries": 2,
+        "uncached_total_ms_median": 386.1,
+        "uncached_total_ms_max": 390.9,
+        "slowest_query_ms_max": {
+          "geography: month x state": 384.7,
+          "state population": 7.1
+        },
+        "cached_total_ms": 11.15,
+        "served_from_cache": 2
+      },
+      "companies-responses": {
+        "queries": 4,
+        "uncached_total_ms_median": 539.5,
+        "uncached_total_ms_max": 601.6,
+        "slowest_query_ms_max": {
+          "companies: volume per label": 115.9,
+          "company aggregate fields": 2.8,
+          "company profile": 16.1,
+          "responses: month x category": 484.9
+        },
+        "cached_total_ms": 4.43,
+        "served_from_cache": 4
+      },
+      "data-quality": {
+        "queries": 8,
+        "uncached_total_ms_median": 118.7,
+        "uncached_total_ms_max": 125.2,
+        "slowest_query_ms_max": {
+          "high-water mark": 1.8,
+          "latest pipeline runs": 1.8,
+          "latest quality report": 3.5,
+          "reconciliation: agg_company_monthly": 21.2,
+          "reconciliation: agg_issue_monthly": 9.9,
+          "reconciliation: agg_monthly_cube": 86.2,
+          "reconciliation: agg_state_summary": 3.7,
+          "reconciliation: complaints (metadata count)": 1.5
+        },
+        "cached_total_ms": 5.12,
+        "served_from_cache": 5
+      }
+    },
+    "2025, state CA, channel Web": {
+      "sidebar (every page)": {
+        "queries": 4,
+        "uncached_total_ms_median": 370.2,
+        "uncached_total_ms_max": 388.5,
+        "slowest_query_ms_max": {
+          "filter options: categories": 153.1,
+          "filter options: months": 118.8,
+          "filter options: states": 129.4,
+          "freshness document": 2.3
+        },
+        "cached_total_ms": 3.36,
+        "served_from_cache": 3
+      },
+      "overview": {
+        "queries": 1,
+        "uncached_total_ms_median": 7.5,
+        "uncached_total_ms_max": 9.6,
+        "slowest_query_ms_max": {
+          "overview: month x sub-product": 9.6
+        },
+        "cached_total_ms": 0.64,
+        "served_from_cache": 1
+      },
+      "issues": {
+        "queries": 4,
+        "uncached_total_ms_median": 20.1,
+        "uncached_total_ms_max": 24.4,
+        "slowest_query_ms_max": {
+          "issue groups per month": 11.3,
+          "issues: source labels by era": 7.0,
+          "taxonomy eras per month": 12.0
+        },
+        "cached_total_ms": 2.67,
+        "served_from_cache": 4
+      },
+      "geography": {
+        "queries": 2,
+        "uncached_total_ms_median": 15.2,
+        "uncached_total_ms_max": 16.0,
+        "slowest_query_ms_max": {
+          "geography: month x state": 8.2,
+          "state population": 8.9
+        },
+        "cached_total_ms": 2.38,
+        "served_from_cache": 2
+      },
+      "companies-responses": {
+        "queries": 4,
+        "uncached_total_ms_median": 29.5,
+        "uncached_total_ms_max": 32.3,
+        "slowest_query_ms_max": {
+          "companies: volume per label": 17.7,
+          "company aggregate fields": 2.7,
+          "company profile": 3.8,
+          "responses: month x category": 8.0
+        },
+        "cached_total_ms": 2.35,
+        "served_from_cache": 4
+      },
+      "data-quality": {
+        "queries": 8,
+        "uncached_total_ms_median": 119.3,
+        "uncached_total_ms_max": 136.0,
+        "slowest_query_ms_max": {
+          "high-water mark": 1.9,
+          "latest pipeline runs": 1.9,
+          "latest quality report": 3.8,
+          "reconciliation: agg_company_monthly": 27.2,
+          "reconciliation: agg_issue_monthly": 8.9,
+          "reconciliation: agg_monthly_cube": 90.0,
+          "reconciliation: agg_state_summary": 3.8,
+          "reconciliation: complaints (metadata count)": 1.1
+        },
+        "cached_total_ms": 6.11,
+        "served_from_cache": 5
+      }
+    }
+  },
+  "slowest_query_ms": 484.9,
+  "within_target": true
+}

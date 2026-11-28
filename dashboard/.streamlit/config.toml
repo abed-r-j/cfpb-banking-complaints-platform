@@ -1,0 +1,30 @@
+# Streamlit configuration of the dashboard.
+# Streamlit reads the .streamlit/config.toml that sits next to the main script,
+# so `streamlit run dashboard/app.py` started from the repository root (what the
+# dashboard Compose service does) picks this file up. Command-line flags of the
+# Compose service (address, port) take precedence.
+
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#fcfcfb"
+secondaryBackgroundColor = "#f1f0ea"
+textColor = "#0b0b0b"
+font = "sans serif"
+
+[runner]
+# Bare expressions in the scripts are never written to the page.
+magicEnabled = false
+
+[server]
+headless = true
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+# A fixed address: Streamlit then never looks up the machine's external IP.
+serverAddress = "localhost"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
