@@ -1,0 +1,61 @@
+name: Task
+description: A piece of planned work (feature, analysis, documentation, test, operations).
+title: "[task] "
+labels: ["task"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - ingestion
+        - processing
+        - database
+        - analytics
+        - dashboard
+        - configuration, Docker, CI
+        - documentation
+        - demonstration
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must be true when this is done, and which requirement of the brief it serves (see `docs/requirements-traceability.md`).
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: Concrete, checkable outcomes.
+      value: |
+        - [ ] Code or document merged
+        - [ ] Tests added or updated, passing
+        - [ ] `ruff check .` and `ruff format --check .` pass
+        - [ ] Platform contract updated if an interface changed
+        - [ ] Generated documentation refreshed (`python -m scripts.build_docs`) if needed
+        - [ ] Evidence saved under `docs/evidence/` if a real run is quoted
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: The member accountable for this task (see `docs/team/roles.md`).
+  - type: input
+    id: due
+    attributes:
+      label: Due date
+      placeholder: YYYY-MM-DD
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Other issues, decisions or data this task waits for.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Constraints, links, things deliberately out of scope.

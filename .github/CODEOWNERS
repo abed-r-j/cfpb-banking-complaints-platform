@@ -1,0 +1,43 @@
+# Review owners per path (see docs/team/roles.md, section 2).
+# The last matching pattern wins. Only GitHub handles that are on record are
+# used; where a lead has no handle here yet, the repository owner is listed
+# until the handle is added (docs/team/roles.md, section 5).
+
+# Default: visualisation and delivery lead (repository owner).
+*                               @abed-r-j
+
+# Data acquisition lead: Ghandi Mahmoud.
+/ingestion/                     @Ghandiiii
+/tests/unit/ingestion/          @Ghandiiii
+/tests/integration/ingestion/   @Ghandiiii
+
+# Data engineering lead: Ghadi El Basha.
+/processing/                    @ghadielbasha
+/tests/unit/processing/         @ghadielbasha
+/tests/integration/processing/  @ghadielbasha
+/config/taxonomy_mapping.yaml   @ghadielbasha
+/config/quality_thresholds.yaml @ghadielbasha
+/config/scope.yaml              @ghadielbasha
+
+# Database lead: Wassim Youssef (handle to be added).
+/database/                      @abed-r-j
+/tests/unit/database/           @abed-r-j
+/tests/integration/database/    @abed-r-j
+
+# Analytics lead: Noura Chamas (handle to be added).
+/analytics/                     @abed-r-j
+/docs/analysis/                 @abed-r-j
+
+# Visualisation and delivery lead: Abed El Rahmane Jaafir.
+/dashboard/                     @abed-r-j
+/docker/                        @abed-r-j
+/docker-compose.yml             @abed-r-j
+/scripts/                       @abed-r-j
+/docs/                          @abed-r-j
+/.github/                       @abed-r-j
+
+# Shared files: a change needs every lead whose module reads them.
+/docs/design/platform-contract.md  @abed-r-j @Ghandiiii @ghadielbasha
+/config/settings.py                @abed-r-j @Ghandiiii @ghadielbasha
+/tests/conftest.py                 @abed-r-j @Ghandiiii @ghadielbasha
+/requirements/                     @abed-r-j @Ghandiiii @ghadielbasha

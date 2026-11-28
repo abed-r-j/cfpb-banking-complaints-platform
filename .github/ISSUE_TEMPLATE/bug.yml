@@ -1,0 +1,75 @@
+name: Bug or data defect
+description: Something behaves differently from the platform contract, a test fails, or a number does not reconcile.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste credentials or the content of `.env`. Complaint data is public, but paste only the rows needed.
+        A confirmed defect is also recorded in `docs/defects-log.md` when it is fixed.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - ingestion (historical load, API collector, scheduler)
+        - processing (Spark, quality gate, taxonomy mapping)
+        - database (MongoDB load, indexes, queries, orchestrator)
+        - analytics
+        - dashboard
+        - configuration, Docker, CI
+        - documentation
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: What you observed, with the exact message or the numbers that do not match.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should have happened, with the section of `docs/design/platform-contract.md` if one applies.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, from a known state (for example after `scripts.pipeline historical --sample`).
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: run_id
+    attributes:
+      label: Run ID
+      description: The `run_id` from the JSON log line, `pipeline_runs` or the manifest, if there is one.
+      placeholder: 20261128T180202Z-869caacb
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - test (cfpb-lake-test, cfpb_test)
+        - development (cfpb-lake, cfpb)
+        - CI
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Log lines, the output of `python -m scripts.pipeline status --pretty`, the relevant part of a quality report.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: No other Spark job or test run was in progress when this happened (two at once crash on the 8 GB Docker setup).
+        - label: I searched the existing issues and `docs/defects-log.md`.

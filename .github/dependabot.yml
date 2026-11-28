@@ -1,0 +1,50 @@
+# Monthly dependency update proposals. Every pin in this repository is exact,
+# so each proposal is a reviewable pull request that CI tests.
+#
+# PySpark, hadoop-aws and the AWS SDK bundle must move together (see
+# docker/Dockerfile): a PySpark update needs the matching jar versions, so its
+# pull requests are never merged without rebuilding the Spark image locally.
+
+version: 2
+
+updates:
+  - package-ecosystem: pip
+    directory: /requirements
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      dev-tools:
+        patterns: ["pytest*", "ruff", "responses"]
+      data-stack:
+        patterns: ["pandas", "numpy", "pyarrow"]
+
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+    commit-message:
+      prefix: chore(ci)

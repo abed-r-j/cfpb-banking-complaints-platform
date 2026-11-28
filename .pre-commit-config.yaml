@@ -1,0 +1,27 @@
+# Optional local hooks: the same ruff checks that CI runs.
+#
+#   pip install pre-commit && pre-commit install
+#
+# The ruff version here must equal the pin in requirements/dev.txt
+# (checked by tests/unit/test_docs_generated.py).
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+        exclude: ^data/sample/
+      - id: mixed-line-ending
+        args: ["--fix=no"]
+      - id: detect-private-key

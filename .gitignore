@@ -42,3 +42,6 @@ analytics/outputs/**/*.pkl
 *.swp
 .DS_Store
 Thumbs.db
+
+# Browser automation scratch output
+.playwright-mcp/

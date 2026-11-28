@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" width="1240" height="600" role="img" aria-labelledby="title desc" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Public Banking Complaints Data Platform: architecture overview</title>
+  <desc id="desc">The CFPB bulk archive and the CFPB API are collected by the Python ingestion module into the raw layer of a MinIO bucket. PySpark stages and curates the records, applies a quality gate and publishes curated Parquet and aggregates back to the bucket. A pymongo load copies the published dataset into MongoDB, which serves the Streamlit dashboard and the analysis.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937"/>
+    </marker>
+    <style>
+      .frame { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .src { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; }
+      .code { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.5; }
+      .store { fill: #fef3c7; stroke: #b45309; stroke-width: 1.5; }
+      .ui { fill: #dcfce7; stroke: #15803d; stroke-width: 1.5; }
+      .h { font-size: 15px; font-weight: 600; fill: #0f172a; }
+      .t { font-size: 12.5px; fill: #1f2937; }
+      .m { font-size: 12px; fill: #1f2937; font-family: Consolas, Menlo, monospace; }
+      .l { font-size: 11.5px; fill: #334155; }
+      .g { font-size: 13px; font-weight: 600; fill: #475569; letter-spacing: 0.5px; }
+      .a { stroke: #1f2937; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .d { stroke: #1f2937; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="600" fill="#ffffff"/>
+  <text x="20" y="30" class="h" font-size="18">Public Banking Complaints Data Platform (option 2: checking and savings accounts)</text>
+
+  <!-- frames -->
+  <rect x="15" y="50" width="220" height="535" rx="8" class="frame"/>
+  <text x="27" y="72" class="g">PUBLIC SOURCES</text>
+  <rect x="255" y="50" width="760" height="535" rx="8" class="frame"/>
+  <text x="267" y="72" class="g">PLATFORM (Docker Compose project cfpb)</text>
+  <rect x="1035" y="50" width="190" height="535" rx="8" class="frame"/>
+  <text x="1047" y="72" class="g">USERS</text>
+
+  <!-- sources -->
+  <rect x="30" y="100" width="190" height="80" rx="6" class="src"/>
+  <text x="42" y="124" class="h">CFPB bulk archive</text>
+  <text x="42" y="144" class="m">complaints.csv.zip</text>
+  <text x="42" y="163" class="t">19,514,116 rows, daily</text>
+
+  <rect x="30" y="230" width="190" height="80" rx="6" class="src"/>
+  <text x="42" y="254" class="h">CFPB complaint API</text>
+  <text x="42" y="274" class="m">search/api/v1</text>
+  <text x="42" y="293" class="t">bounded date windows</text>
+
+  <rect x="30" y="450" width="190" height="80" rx="6" class="src"/>
+  <text x="42" y="474" class="h">US Census Bureau</text>
+  <text x="42" y="494" class="t">state population</text>
+  <text x="42" y="513" class="t">2012-2025 (residents)</text>
+
+  <!-- ingestion -->
+  <rect x="275" y="150" width="170" height="130" rx="6" class="code"/>
+  <text x="287" y="174" class="h">ingestion/</text>
+  <text x="287" y="195" class="t">Python collector</text>
+  <text x="287" y="213" class="t">historical load</text>
+  <text x="287" y="231" class="t">incremental + HWM</text>
+  <text x="287" y="249" class="t">scheduler (12 h)</text>
+  <text x="287" y="267" class="t">manifests, retries</text>
+
+  <!-- lake -->
+  <rect x="500" y="90" width="230" height="250" rx="6" class="store"/>
+  <text x="512" y="114" class="h">MinIO bucket cfpb-lake</text>
+  <text x="512" y="140" class="m">raw/cfpb/full_load/</text>
+  <text x="512" y="160" class="m">raw/cfpb/api/</text>
+  <text x="512" y="180" class="m">state/ (high-water mark)</text>
+  <line x1="512" y1="192" x2="718" y2="192" stroke="#b45309" stroke-width="1"/>
+  <text x="512" y="212" class="m">staging/full_load_scoped/</text>
+  <text x="512" y="232" class="m">quality/run_id=.../</text>
+  <line x1="512" y1="244" x2="718" y2="244" stroke="#b45309" stroke-width="1"/>
+  <text x="512" y="264" class="m">curated/complaints/</text>
+  <text x="512" y="284" class="m">curated/aggregates/</text>
+  <text x="512" y="304" class="m">_CURRENT.json (pointer)</text>
+  <text x="512" y="326" class="l">raw is never overwritten</text>
+
+  <!-- spark -->
+  <rect x="500" y="420" width="230" height="130" rx="6" class="code"/>
+  <text x="512" y="444" class="h">processing/ (PySpark)</text>
+  <text x="512" y="465" class="t">stage: scope filter</text>
+  <text x="512" y="483" class="t">curate: validate, harmonise,</text>
+  <text x="512" y="501" class="t">deduplicate by complaint ID</text>
+  <text x="512" y="519" class="t">quality gate, 4 aggregates</text>
+  <text x="512" y="537" class="l">503,228 curated complaints</text>
+
+  <!-- load -->
+  <rect x="790" y="90" width="205" height="100" rx="6" class="code"/>
+  <text x="802" y="114" class="h">database/load</text>
+  <text x="802" y="135" class="t">pymongo + pyarrow</text>
+  <text x="802" y="153" class="t">diff upserts on _id</text>
+  <text x="802" y="171" class="t">atomic aggregate swap</text>
+
+  <!-- mongo -->
+  <rect x="790" y="250" width="205" height="150" rx="6" class="store"/>
+  <text x="802" y="274" class="h">MongoDB database cfpb</text>
+  <text x="802" y="296" class="m">complaints</text>
+  <text x="802" y="315" class="m">agg_monthly_cube</text>
+  <text x="802" y="334" class="m">agg_issue_monthly</text>
+  <text x="802" y="353" class="m">agg_company_monthly</text>
+  <text x="802" y="372" class="m">agg_state_summary</text>
+  <text x="802" y="391" class="l">run log, quality, freshness</text>
+
+  <!-- analytics -->
+  <rect x="790" y="450" width="205" height="100" rx="6" class="code"/>
+  <text x="802" y="474" class="h">analytics/</text>
+  <text x="802" y="495" class="t">reproducible analysis</text>
+  <text x="802" y="513" class="t">counts and shares,</text>
+  <text x="802" y="531" class="t">saved outputs</text>
+
+  <!-- dashboard -->
+  <rect x="1050" y="250" width="160" height="150" rx="6" class="ui"/>
+  <text x="1062" y="274" class="h">dashboard/</text>
+  <text x="1062" y="295" class="t">Streamlit</text>
+  <text x="1062" y="313" class="t">aggregates only</text>
+  <text x="1062" y="331" class="t">freshness indicator</text>
+  <text x="1062" y="349" class="t">limitations note</text>
+  <text x="1062" y="385" class="l">reads MongoDB only</text>
+
+  <!-- user -->
+  <rect x="1050" y="100" width="160" height="80" rx="40" class="ui"/>
+  <text x="1130" y="135" class="h" text-anchor="middle">Policy analyst,</text>
+  <text x="1130" y="155" class="h" text-anchor="middle">operations manager</text>
+
+  <!-- arrows -->
+  <path class="a" d="M 220 140 L 275 185"/>
+  <text x="225" y="128" class="l">streaming GET</text>
+  <path class="a" d="M 220 270 L 275 245"/>
+  <text x="222" y="300" class="l">search_after</text>
+
+  <path class="a" d="M 445 200 L 500 160"/>
+  <text x="415" y="142" class="l">original bytes</text>
+
+  <path class="a" d="M 580 340 L 580 420"/>
+  <text x="470" y="385" class="l">raw CSV and JSON</text>
+  <path class="a" d="M 660 420 L 660 340"/>
+  <text x="668" y="378" class="l">Parquet +</text>
+  <text x="668" y="393" class="l">quality report</text>
+
+  <path class="d" d="M 220 490 L 500 490"/>
+  <text x="290" y="482" class="l">config/reference CSV</text>
+
+  <path class="a" d="M 730 270 L 760 270 L 760 140 L 790 140"/>
+  <text x="737" y="215" class="l" transform="rotate(-90 752 215)">published only</text>
+
+  <path class="a" d="M 892 190 L 892 250"/>
+  <path class="a" d="M 892 400 L 892 450"/>
+  <path class="a" d="M 995 325 L 1050 325"/>
+  <path class="a" d="M 1130 250 L 1130 180"/>
+
+  <!-- legend -->
+  <rect x="275" y="330" width="14" height="14" class="code"/>
+  <text x="295" y="342" class="l">code (containers)</text>
+  <rect x="275" y="352" width="14" height="14" class="store"/>
+  <text x="295" y="364" class="l">storage</text>
+  <rect x="275" y="374" width="14" height="14" class="src"/>
+  <text x="295" y="386" class="l">external source</text>
+  <rect x="275" y="396" width="14" height="14" class="ui"/>
+  <text x="295" y="408" class="l">presentation</text>
+</svg>

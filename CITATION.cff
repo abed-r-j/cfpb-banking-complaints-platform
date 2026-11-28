@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Public Banking Complaints Data Platform: CFPB checking and savings account complaints"
+abstract: >-
+  A reproducible data platform built for the course 020IABDM2 Big Data Frameworks at Saint Joseph University
+  of Beirut (USJ), Group 11, project option 2. It loads the public CFPB Consumer Complaint Database archive,
+  collects updates from the CFPB API on a schedule, preserves the source data in MinIO, validates,
+  harmonises and deduplicates the records with Apache Spark, serves curated records and aggregates through
+  MongoDB and presents them in a Streamlit dashboard, with a documented quality gate and count
+  reconciliation at every stage.
+authors:
+  - family-names: Mahmoud
+    given-names: Ghandi
+    affiliation: "Saint Joseph University of Beirut (USJ)"
+  - family-names: Chamas
+    given-names: Noura
+    affiliation: "Saint Joseph University of Beirut (USJ)"
+  - family-names: "El Basha"
+    given-names: Ghadi
+    affiliation: "Saint Joseph University of Beirut (USJ)"
+  - family-names: Youssef
+    given-names: Wassim
+    affiliation: "Saint Joseph University of Beirut (USJ)"
+  - family-names: Jaafir
+    given-names: "Abed El Rahmane"
+    affiliation: "Saint Joseph University of Beirut (USJ)"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/abed-r-j/cfpb-banking-complaints-platform"
+keywords:
+  - data engineering
+  - Apache Spark
+  - MongoDB
+  - MinIO
+  - Streamlit
+  - consumer complaints
+  - CFPB
+  - data quality
+references:
+  - type: data
+    title: "Consumer Complaint Database"
+    authors:
+      - name: "Consumer Financial Protection Bureau"
+    url: "https://www.consumerfinance.gov/data-research/consumer-complaints/"
+    notes: "Public domain. Archive of 2026-11-28, 19,514,116 records, SHA-256 3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe."
+  - type: data
+    title: "State Population Totals: Population Estimates Program, Vintage 2020 and Vintage 2025"
+    authors:
+      - name: "United States Census Bureau"
+    url: "https://www.census.gov/programs-surveys/popest.html"
+    notes: "Public domain. Retrieved 2026-11-28; see config/reference/SOURCE.md."

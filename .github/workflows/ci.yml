@@ -1,0 +1,205 @@
+# Continuous integration: lint, unit tests with coverage, integration tests
+# against MinIO and MongoDB. Free-tier runners only; no secret is needed.
+#
+# Not run here: the integration tests that need Spark with the S3A jars
+# (tests/integration/processing, tests/integration/test_stack_smoke.py). They
+# need the cfpb-platform-spark image and are run locally with
+# `docker compose run --rm tests` (see docs/testing.md).
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# A newer commit on the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    # A pull request from a branch of this repository is already covered by its push event.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install the ruff version pinned in requirements/dev.txt
+        run: python -m pip install "$(grep -E '^ruff==' requirements/dev.txt)"
+
+      - name: ruff check
+        run: ruff check --output-format=github .
+
+      - name: ruff format --check
+        run: ruff format --check .
+
+  unit:
+    name: Unit tests (Python 3.12, Java 17)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYSPARK_PYTHON: python
+      PYSPARK_DRIVER_PYTHON: python
+      MPLBACKEND: Agg
+      TZ: UTC
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 17 (Temurin) for PySpark
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python with a pip cache
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Install the pinned requirements
+        run: >-
+          python -m pip install
+          -r requirements/base.txt -r requirements/dev.txt
+          -r requirements/spark.txt -r requirements/analytics.txt
+
+      # The unit tests build a local Spark session without any object-store
+      # configuration (processing.spark_session.get_spark(local_test=True)), so
+      # the S3A jars of the Docker image are not needed here.
+      - name: Unit tests with coverage
+        run: >-
+          python -m pytest -m unit
+          --cov=config --cov=ingestion --cov=processing --cov=database
+          --cov=analytics --cov=dashboard --cov=scripts
+          --cov-report=term --cov-report=xml
+          --junitxml=unit-results.xml
+
+      - name: Generated documentation is up to date
+        run: python -m scripts.build_docs --check
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f .coverage ]; then
+            {
+              echo "### Unit test coverage"
+              echo
+              python -m coverage report --format=markdown
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No coverage data was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the coverage and test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            coverage.xml
+            unit-results.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  integration:
+    name: Integration tests (MinIO, MongoDB)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Create .env from the example configuration
+        run: cp .env.example .env
+
+      - name: Start MinIO and MongoDB, create the buckets
+        run: |
+          docker compose up -d --wait minio mongo
+          docker compose up minio-init
+
+      - name: Set up Python with a pip cache
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements/base.txt
+            requirements/dev.txt
+            requirements/analytics.txt
+
+      - name: Install the pinned requirements (no PySpark)
+        run: python -m pip install -r requirements/base.txt -r requirements/dev.txt -r requirements/analytics.txt
+
+      # The published ports are bound to 127.0.0.1 on the runner. The
+      # credentials are the placeholders of .env.example, which the MinIO
+      # container was started with. tests/conftest.py forces the test bucket
+      # and the test database. The two ignored paths need Spark with the S3A
+      # jars (the cfpb-platform-spark image) and are run locally.
+      - name: Integration tests that need no Spark image
+        env:
+          MPLBACKEND: Agg
+        run: |
+          set -a
+          . <(grep -E '^(MINIO_ROOT_USER|MINIO_ROOT_PASSWORD)=' .env)
+          set +a
+          export MINIO_ENDPOINT=http://127.0.0.1:9000
+          export MONGO_URI=mongodb://127.0.0.1:27017
+          python -m pytest -m integration tests/integration \
+            --ignore=tests/integration/processing \
+            --ignore=tests/integration/test_stack_smoke.py \
+            -rs --junitxml=integration-results.xml
+
+      # Service tests are skipped, not failed, when MinIO or MongoDB cannot be
+      # reached (tests/conftest.py). In CI a skip would hide a broken stack.
+      - name: Fail if any integration test was skipped
+        run: |
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("integration-results.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else list(root)
+          tests = sum(int(suite.get("tests", 0)) for suite in suites)
+          skipped = sum(int(suite.get("skipped", 0)) for suite in suites)
+          print(f"integration tests: {tests}, skipped: {skipped}")
+          sys.exit(1 if skipped or not tests else 0)
+          PY
+
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200 minio minio-init mongo
+
+      - name: Upload the test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-report
+          path: integration-results.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
