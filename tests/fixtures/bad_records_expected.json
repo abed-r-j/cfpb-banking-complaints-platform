@@ -1,0 +1,30 @@
+{
+  "description": "Expected outcome of curating tests/fixtures/bad_records.csv on its own (platform contract, section 6).",
+  "data_rows": 17,
+  "out_of_scope_rows": 1,
+  "in_scope_rows": 16,
+  "rejected_rows": 6,
+  "exact_duplicates_removed": 1,
+  "conflicting_duplicates_removed": 1,
+  "curated_rows": 8,
+  "curated_complaint_ids": [9000000001, 9000000002, 9000000008, 9000000009, 9000000010, 9000000011, 9000000013, 9000000015],
+  "out_of_scope_complaint_ids": ["9000000012"],
+  "rejected": [
+    {"case": "BR-03", "complaint_id": "9000000003", "reason": "unparseable date_received"},
+    {"case": "BR-04", "complaint_id": "9000000004", "reason": "missing date_received"},
+    {"case": "BR-05", "complaint_id": "ABC123", "reason": "non-numeric complaint_id"},
+    {"case": "BR-06", "complaint_id": null, "reason": "missing complaint_id"},
+    {"case": "BR-07", "complaint_id": "9000000007", "reason": "date_received in the future"},
+    {"case": "BR-14", "complaint_id": "9000000014", "reason": "date_received before 2011-07-21"}
+  ],
+  "flags": {
+    "negative_interval_ids": [9000000008],
+    "invalid_timely_ids": [9000000009],
+    "invalid_state_ids": [9000000010],
+    "normalised_state": {"9000000011": "CA"},
+    "unmapped_sub_product_ids": [9000000013],
+    "unparseable_date_sent_ids": [9000000015],
+    "ambiguous_legacy_ids": [9000000015],
+    "timely_true_after_case_folding_ids": [9000000015]
+  }
+}

@@ -1,0 +1,18 @@
+Date received,Product,Sub-product,Issue,Sub-issue,Company public response,Company,State,ZIP code,Tags,Submitted via,Date sent to company,Company response to consumer,Timely response?,Complaint ID
+2024-03-04,Checking or savings account,Checking account,Managing an account,Deposits and withdrawals,,"EXAMPLE BANK, N.A.",NY,10001,,Web,2024-03-04,Closed with explanation,Yes,9000000001
+2024-03-04,Checking or savings account,Checking account,Managing an account,Deposits and withdrawals,,"EXAMPLE BANK, N.A.",NY,10001,,Web,2024-03-04,Closed with explanation,Yes,9000000001
+2026-10-20,Checking or savings account,Savings account,Closing an account,Company closed your account,,"EXAMPLE BANK, N.A.",TX,750XX,Older American,Phone,2026-10-21,In progress,Yes,9000000002
+2026-10-20,Checking or savings account,Savings account,Closing an account,Company closed your account,Company believes it acted appropriately as authorized by contract or law,"EXAMPLE BANK, N.A.",TX,750XX,Older American,Phone,2026-10-21,Closed with explanation,Yes,9000000002
+2026-13-45,Checking or savings account,Checking account,Opening an account,Unable to open an account,,"EXAMPLE BANK, N.A.",FL,33101,,Web,2026-11-02,Closed with explanation,Yes,9000000003
+,Checking or savings account,Checking account,Opening an account,Unable to open an account,,"EXAMPLE BANK, N.A.",FL,33101,,Web,2025-06-02,Closed with explanation,Yes,9000000004
+2025-06-01,Checking or savings account,Checking account,Managing an account,Banking errors,,"EXAMPLE BANK, N.A.",GA,30301,,Referral,2025-06-03,Closed with monetary relief,Yes,ABC123
+2025-06-01,Checking or savings account,Checking account,Managing an account,Banking errors,,"EXAMPLE BANK, N.A.",GA,30301,,Referral,2025-06-03,Closed with monetary relief,Yes,
+2099-01-01,Checking or savings account,CD (Certificate of Deposit),Managing an account,Problem with renewal,,"EXAMPLE BANK, N.A.",IL,60601,,Web,2099-01-02,In progress,Yes,9000000007
+2024-05-10,Checking or savings account,Checking account,Problem caused by your funds being low,Overdrafts and overdraft fees,,"EXAMPLE BANK, N.A.",OH,43004,Servicemember,Web,2024-05-01,Closed with non-monetary relief,Yes,9000000008
+2023-09-15,Checking or savings account,Other banking product or service,Managing an account,Fee problem,,"EXAMPLE BANK, N.A.",WA,98101,,Postal mail,2023-09-18,Closed with explanation,Maybe,9000000009
+2022-02-11,Checking or savings account,Checking account,Managing an account,Problem using a debit or ATM card,,"EXAMPLE BANK, N.A.",ZZ,XXXXX,,Web,2022-02-11,Closed with explanation,Yes,9000000010
+2021-07-30,Checking or savings account,Savings account,Managing an account,Problem accessing account,,"EXAMPLE BANK, N.A.", ca ,90001,,Fax,2021-08-02,Closed with explanation,No,9000000011
+2024-01-22,Mortgage,Conventional home mortgage,Trouble during payment process,Escrow problem,,"EXAMPLE BANK, N.A.",NJ,07305,,Web,2024-01-22,Closed with explanation,Yes,9000000012
+2025-04-08,Checking or savings account,Money market account,Managing an account,Deposits and withdrawals,,"EXAMPLE BANK, N.A.",CO,80201,,Web,2025-04-09,Closed with explanation,Yes,9000000013
+2011-07-20,Bank account or service,Checking account,Deposits and withdrawals,,,"EXAMPLE BANK, N.A.",PA,19019,,Web,2011-07-21,Closed without relief,Yes,9000000014
+2016-08-19,Bank account or service,Cashing a check without an account,"Making/receiving payments, sending money",,,"EXAMPLE BANK, N.A.",PR,00901,"Older American, Servicemember",Phone,not-a-date,Closed with relief,yes,9000000015

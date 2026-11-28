@@ -1,0 +1,43 @@
+{
+  "generated_by": "python -m scripts.fetch_api_fixtures",
+  "fixtures": [
+    {
+      "file": "api_page_sample.json",
+      "request_url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?product=Checking+or+savings+account&sort=created_date_asc&size=5&no_aggs=true&date_received_min=2019-06-03&date_received_max=2019-06-05",
+      "params": {
+        "product": "Checking or savings account",
+        "sort": "created_date_asc",
+        "size": "5",
+        "no_aggs": "true",
+        "date_received_min": "2019-06-03",
+        "date_received_max": "2019-06-05"
+      },
+      "retrieved_at": "2026-11-28T17:19:14+00:00",
+      "http_status": 200,
+      "user_agent": "python-requests/2.34.2",
+      "size_bytes": 4704,
+      "sha256": "5cad01a9ea64ab73a3ed379f3d3bca59dc42476e4e1fce7803697e5f747e4f97",
+      "hits_total": 257,
+      "hits_returned": 5
+    },
+    {
+      "file": "api_empty_response.json",
+      "request_url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?product=Checking+or+savings+account&sort=created_date_asc&size=5&no_aggs=true&date_received_min=2011-01-01&date_received_max=2011-01-02",
+      "params": {
+        "product": "Checking or savings account",
+        "sort": "created_date_asc",
+        "size": "5",
+        "no_aggs": "true",
+        "date_received_min": "2011-01-01",
+        "date_received_max": "2011-01-02"
+      },
+      "retrieved_at": "2026-11-28T17:19:16+00:00",
+      "http_status": 200,
+      "user_agent": "python-requests/2.34.2",
+      "size_bytes": 366,
+      "sha256": "931e63ab531b8a3b9e973189410a8fdafd395405b047c7d930487e4b0e2ac0a6",
+      "hits_total": 0,
+      "hits_returned": 0
+    }
+  ]
+}

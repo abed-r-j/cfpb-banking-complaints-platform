@@ -1,0 +1,1754 @@
+{
+  "generated_at": "2026-11-28T17:24:22+00:00",
+  "generated_by": "python -m scripts.make_sample",
+  "archive": {
+    "file_name": "complaints.csv.zip",
+    "size_bytes": 373082280,
+    "sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+    "member_name": "complaints.csv",
+    "member_uncompressed_bytes": 5922091985,
+    "member_compressed_bytes": 373082114,
+    "member_crc32": "8f082601",
+    "member_modified": "2026-11-28T10:16:02"
+  },
+  "csv_header": [
+    "Date received",
+    "Product",
+    "Sub-product",
+    "Issue",
+    "Sub-issue",
+    "Company public response",
+    "Company",
+    "State",
+    "ZIP code",
+    "Tags",
+    "Submitted via",
+    "Date sent to company",
+    "Company response to consumer",
+    "Timely response?",
+    "Complaint ID"
+  ],
+  "csv_header_matches_contract": true,
+  "line_terminator": "LF",
+  "total_data_rows": 19514116,
+  "physical_lines_excluding_header": 19514116,
+  "rows_with_embedded_newlines": 0,
+  "spark_multiline_required": false,
+  "rows_with_unexpected_field_count": 0,
+  "rows_with_malformed_date_received": 0,
+  "date_received_min": "2011-12-01",
+  "date_received_max": "2026-11-28",
+  "distinct_products": 21,
+  "rows_per_product": {
+    "Credit reporting or other personal consumer reports": 13817178,
+    "Credit reporting, credit repair services, or other personal consumer reports": 2163768,
+    "Debt collection": 1248220,
+    "Mortgage": 468609,
+    "Checking or savings account": 417030,
+    "Credit card": 366831,
+    "Credit card or prepaid card": 206356,
+    "Money transfer, virtual currency, or money service": 200388,
+    "Credit reporting": 140426,
+    "Student loan": 137185,
+    "Vehicle loan or lease": 108942,
+    "Bank account or service": 86198,
+    "Payday loan, title loan, personal loan, or advance loan": 43039,
+    "Consumer Loan": 31559,
+    "Payday loan, title loan, or personal loan": 30614,
+    "Prepaid card": 24688,
+    "Debt or credit management": 11129,
+    "Payday loan": 5528,
+    "Money transfers": 5354,
+    "Other financial service": 1056,
+    "Virtual currency": 18
+  },
+  "in_scope": {
+    "rule": "Product IN ('Checking or savings account', 'Bank account or service')",
+    "total_rows": 503228,
+    "share_of_archive": 0.025788,
+    "rows_per_product_label": {
+      "Checking or savings account": 417030,
+      "Bank account or service": 86198
+    },
+    "date_received_range_per_product_label": {
+      "Bank account or service": {
+        "min": "2012-03-01",
+        "max": "2017-04-22"
+      },
+      "Checking or savings account": {
+        "min": "2017-04-21",
+        "max": "2026-11-27"
+      }
+    },
+    "distinct_complaint_ids": 503228,
+    "rows_with_repeated_complaint_id": 0,
+    "rows_per_year": {
+      "2012": {
+        "Checking or savings account": 0,
+        "Bank account or service": 12210
+      },
+      "2013": {
+        "Checking or savings account": 0,
+        "Bank account or service": 13388
+      },
+      "2014": {
+        "Checking or savings account": 0,
+        "Bank account or service": 14662
+      },
+      "2015": {
+        "Checking or savings account": 0,
+        "Bank account or service": 17137
+      },
+      "2016": {
+        "Checking or savings account": 0,
+        "Bank account or service": 21846
+      },
+      "2017": {
+        "Checking or savings account": 12763,
+        "Bank account or service": 6955
+      },
+      "2018": {
+        "Checking or savings account": 21207,
+        "Bank account or service": 0
+      },
+      "2019": {
+        "Checking or savings account": 21734,
+        "Bank account or service": 0
+      },
+      "2020": {
+        "Checking or savings account": 24238,
+        "Bank account or service": 0
+      },
+      "2021": {
+        "Checking or savings account": 29556,
+        "Bank account or service": 0
+      },
+      "2022": {
+        "Checking or savings account": 37582,
+        "Bank account or service": 0
+      },
+      "2023": {
+        "Checking or savings account": 49873,
+        "Bank account or service": 0
+      },
+      "2024": {
+        "Checking or savings account": 52821,
+        "Bank account or service": 0
+      },
+      "2025": {
+        "Checking or savings account": 84195,
+        "Bank account or service": 0
+      },
+      "2026": {
+        "Checking or savings account": 83061,
+        "Bank account or service": 0
+      }
+    },
+    "label_combinations": [
+      {
+        "product": "Bank account or service",
+        "sub_product": "(CD) Certificate of deposit",
+        "issue": "Account opening, closing, or management",
+        "sub_issue": "",
+        "rows": 2489
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "(CD) Certificate of deposit",
+        "issue": "Deposits and withdrawals",
+        "sub_issue": "",
+        "rows": 774
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "(CD) Certificate of deposit",
+        "issue": "Making/receiving payments, sending money",
+        "sub_issue": "",
+        "rows": 125
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "(CD) Certificate of deposit",
+        "issue": "Problems caused by my funds being low",
+        "sub_issue": "",
+        "rows": 22
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "(CD) Certificate of deposit",
+        "issue": "Using a debit or ATM card",
+        "sub_issue": "",
+        "rows": 6
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Cashing a check without an account",
+        "issue": "Account opening, closing, or management",
+        "sub_issue": "",
+        "rows": 168
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Cashing a check without an account",
+        "issue": "Deposits and withdrawals",
+        "sub_issue": "",
+        "rows": 269
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Cashing a check without an account",
+        "issue": "Making/receiving payments, sending money",
+        "sub_issue": "",
+        "rows": 160
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Cashing a check without an account",
+        "issue": "Problems caused by my funds being low",
+        "sub_issue": "",
+        "rows": 11
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Cashing a check without an account",
+        "issue": "Using a debit or ATM card",
+        "sub_issue": "",
+        "rows": 17
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Checking account",
+        "issue": "Account opening, closing, or management",
+        "sub_issue": "",
+        "rows": 22260
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Checking account",
+        "issue": "Deposits and withdrawals",
+        "sub_issue": "",
+        "rows": 17176
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Checking account",
+        "issue": "Making/receiving payments, sending money",
+        "sub_issue": "",
+        "rows": 4086
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Checking account",
+        "issue": "Problems caused by my funds being low",
+        "sub_issue": "",
+        "rows": 10737
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Checking account",
+        "issue": "Using a debit or ATM card",
+        "sub_issue": "",
+        "rows": 4782
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Other bank product/service",
+        "issue": "Account opening, closing, or management",
+        "sub_issue": "",
+        "rows": 10005
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Other bank product/service",
+        "issue": "Deposits and withdrawals",
+        "sub_issue": "",
+        "rows": 2972
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Other bank product/service",
+        "issue": "Making/receiving payments, sending money",
+        "sub_issue": "",
+        "rows": 2816
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Other bank product/service",
+        "issue": "Problems caused by my funds being low",
+        "sub_issue": "",
+        "rows": 836
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Other bank product/service",
+        "issue": "Using a debit or ATM card",
+        "sub_issue": "",
+        "rows": 1193
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Savings account",
+        "issue": "Account opening, closing, or management",
+        "sub_issue": "",
+        "rows": 3037
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Savings account",
+        "issue": "Deposits and withdrawals",
+        "sub_issue": "",
+        "rows": 1659
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Savings account",
+        "issue": "Making/receiving payments, sending money",
+        "sub_issue": "",
+        "rows": 214
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Savings account",
+        "issue": "Problems caused by my funds being low",
+        "sub_issue": "",
+        "rows": 238
+      },
+      {
+        "product": "Bank account or service",
+        "sub_product": "Savings account",
+        "issue": "Using a debit or ATM card",
+        "sub_issue": "",
+        "rows": 146
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "",
+        "sub_issue": "",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Billing dispute for services",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Received unwanted marketing or advertising",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Getting a line of credit",
+        "sub_issue": "",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Improper use of your report",
+        "sub_issue": "Credit inquiries on your report that you don't recognize",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 6
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "rows": 14
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "rows": 26
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information belongs to someone else",
+        "rows": 22
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Personal information incorrect",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Was not notified of investigation status or results",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with credit report or credit score",
+        "sub_issue": "Incorrect information on your report",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Problem with fraud alerts or security freezes",
+        "sub_issue": "",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Other problem getting your report or credit score",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Closing an account",
+        "sub_issue": "Can't close your account",
+        "rows": 683
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Closing an account",
+        "sub_issue": "Company closed your account",
+        "rows": 192
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Closing an account",
+        "sub_issue": "Fees charged for closing account",
+        "rows": 358
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Closing an account",
+        "sub_issue": "Funds not received from closed account",
+        "rows": 871
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Billing dispute for services",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem canceling credit monitoring or identify theft protection service",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem with product or service terms changing",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Debanking",
+        "sub_issue": "",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information belongs to someone else",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Old information reappears or never goes away",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Banking errors",
+        "rows": 1107
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Deposits or withdrawals",
+        "rows": 1619
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Funds not handled or disbursed as instructed",
+        "rows": 1231
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Problem accessing account",
+        "rows": 586
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Problem with fees or penalties",
+        "rows": 394
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Managing an account",
+        "sub_issue": "Problem with renewal",
+        "rows": 459
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened as a result of fraud",
+        "rows": 26
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened without my consent or knowledge",
+        "rows": 56
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Opening an account",
+        "sub_issue": "Confusing or missing disclosures",
+        "rows": 107
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Opening an account",
+        "sub_issue": "Didn't receive terms that were advertised",
+        "rows": 222
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Opening an account",
+        "sub_issue": "Unable to open an account",
+        "rows": 287
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Problem with fraud alerts or security freezes",
+        "sub_issue": "",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Other problem getting your report or credit score",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "CD (Certificate of Deposit)",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Problem getting your free annual credit report",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Closing an account",
+        "sub_issue": "Can't close your account",
+        "rows": 6420
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Closing an account",
+        "sub_issue": "Company closed your account",
+        "rows": 20235
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Closing an account",
+        "sub_issue": "Fees charged for closing account",
+        "rows": 1072
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Closing an account",
+        "sub_issue": "Funds not received from closed account",
+        "rows": 13332
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Billing dispute for services",
+        "rows": 40
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Didn't receive services that were advertised",
+        "rows": 19
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem canceling credit monitoring or identify theft protection service",
+        "rows": 37
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem with product or service terms changing",
+        "rows": 8
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Received unwanted marketing or advertising",
+        "rows": 8
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Debanking",
+        "sub_issue": "",
+        "rows": 16
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Credit inquiries on your report that you don't recognize",
+        "rows": 63
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Received unsolicited financial product or insurance offers after opting out",
+        "rows": 10
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Report provided to employer without your written authorization",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 135
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "rows": 204
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "rows": 252
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information belongs to someone else",
+        "rows": 366
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information is missing that should be on the report",
+        "rows": 13
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Old information reappears or never goes away",
+        "rows": 31
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Personal information incorrect",
+        "rows": 37
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Public record information inaccurate",
+        "rows": 23
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Banking errors",
+        "rows": 16566
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Cashing a check",
+        "rows": 5889
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Deposits and withdrawals",
+        "rows": 71543
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Fee problem",
+        "rows": 8138
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Funds not handled or disbursed as instructed",
+        "rows": 18856
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem accessing account",
+        "rows": 13333
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem making or receiving payments",
+        "rows": 11914
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem using a debit or ATM card",
+        "rows": 48772
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened as a result of fraud",
+        "rows": 5560
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened without my consent or knowledge",
+        "rows": 5973
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Opening an account",
+        "sub_issue": "Confusing or missing disclosures",
+        "rows": 1126
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Opening an account",
+        "sub_issue": "Didn't receive terms that were advertised",
+        "rows": 7892
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Opening an account",
+        "sub_issue": "Unable to open an account",
+        "rows": 9723
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Bounced checks or returned payments",
+        "rows": 1844
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Late or other fees",
+        "rows": 1588
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Non-sufficient funds and associated fees",
+        "rows": 4858
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Overdrafts and overdraft fees",
+        "rows": 20965
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 67
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 33
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 68
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 218
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Was not notified of investigation status or results",
+        "rows": 42
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 13
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 9
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 25
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Was not notified of investigation status or results",
+        "rows": 11
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Can't stop withdrawals from your account",
+        "rows": 2543
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Money was taken from your account on the wrong day or for the wrong amount",
+        "rows": 4766
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Transaction was not authorized",
+        "rows": 33941
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with credit report or credit score",
+        "sub_issue": "Incorrect information on your report",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Problem with fraud alerts or security freezes",
+        "sub_issue": "",
+        "rows": 180
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Other problem getting your report or credit score",
+        "rows": 22
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Checking account",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Problem getting your free annual credit report",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Credit reporting",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Closing an account",
+        "sub_issue": "Can't close your account",
+        "rows": 1361
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Closing an account",
+        "sub_issue": "Company closed your account",
+        "rows": 2003
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Closing an account",
+        "sub_issue": "Fees charged for closing account",
+        "rows": 220
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Closing an account",
+        "sub_issue": "Funds not received from closed account",
+        "rows": 1392
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Billing dispute for services",
+        "rows": 8
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Didn't receive services that were advertised",
+        "rows": 6
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem canceling credit monitoring or identify theft protection service",
+        "rows": 9
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Problem with product or service terms changing",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Received unwanted marketing or advertising",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Debanking",
+        "sub_issue": "",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Improper use of your report",
+        "sub_issue": "Credit inquiries on your report that you don't recognize",
+        "rows": 61
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Improper use of your report",
+        "sub_issue": "Received unsolicited financial product or insurance offers after opting out",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Improper use of your report",
+        "sub_issue": "Report provided to employer without your written authorization",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 54
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "rows": 84
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "rows": 80
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information belongs to someone else",
+        "rows": 97
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information is missing that should be on the report",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Old information reappears or never goes away",
+        "rows": 11
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Personal information incorrect",
+        "rows": 16
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Public record information inaccurate",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Banking errors",
+        "rows": 3254
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Cashing a check",
+        "rows": 847
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Deposits and withdrawals",
+        "rows": 7172
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Fee problem",
+        "rows": 789
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Funds not handled or disbursed as instructed",
+        "rows": 4401
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Problem accessing account",
+        "rows": 3423
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Problem making or receiving payments",
+        "rows": 2287
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Managing an account",
+        "sub_issue": "Problem using a debit or ATM card",
+        "rows": 2239
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened as a result of fraud",
+        "rows": 695
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened without my consent or knowledge",
+        "rows": 605
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Opening an account",
+        "sub_issue": "Confusing or missing disclosures",
+        "rows": 322
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Opening an account",
+        "sub_issue": "Didn't receive terms that were advertised",
+        "rows": 702
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Opening an account",
+        "sub_issue": "Unable to open an account",
+        "rows": 1173
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Bounced checks or returned payments",
+        "rows": 131
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Late or other fees",
+        "rows": 191
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Non-sufficient funds and associated fees",
+        "rows": 326
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Overdrafts and overdraft fees",
+        "rows": 671
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 17
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 11
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 51
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Was not notified of investigation status or results",
+        "rows": 10
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 28
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Can't stop withdrawals from your account",
+        "rows": 322
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Money was taken from your account on the wrong day or for the wrong amount",
+        "rows": 596
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Transaction was not authorized",
+        "rows": 2959
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Problem with fraud alerts or security freezes",
+        "sub_issue": "",
+        "rows": 31
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Other problem getting your report or credit score",
+        "rows": 16
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Other banking product or service",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Problem getting your free annual credit report",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Closing an account",
+        "sub_issue": "Can't close your account",
+        "rows": 1542
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Closing an account",
+        "sub_issue": "Company closed your account",
+        "rows": 1607
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Closing an account",
+        "sub_issue": "Fees charged for closing account",
+        "rows": 157
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Closing an account",
+        "sub_issue": "Funds not received from closed account",
+        "rows": 2350
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Billing dispute for services",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Didn't receive services that were advertised",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Credit monitoring or identity theft protection services",
+        "sub_issue": "Received unwanted marketing or advertising",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Debanking",
+        "sub_issue": "",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Credit inquiries on your report that you don't recognize",
+        "rows": 7
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Report provided to employer without your written authorization",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Improper use of your report",
+        "sub_issue": "Reporting company used your report improperly",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "rows": 17
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Information belongs to someone else",
+        "rows": 12
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Old information reappears or never goes away",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Incorrect information on your report",
+        "sub_issue": "Personal information incorrect",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Banking errors",
+        "rows": 3394
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Cashing a check",
+        "rows": 188
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Deposits and withdrawals",
+        "rows": 8266
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Fee problem",
+        "rows": 737
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Funds not handled or disbursed as instructed",
+        "rows": 2572
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem accessing account",
+        "rows": 2140
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem making or receiving payments",
+        "rows": 721
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Managing an account",
+        "sub_issue": "Problem using a debit or ATM card",
+        "rows": 1084
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened as a result of fraud",
+        "rows": 392
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Opening an account",
+        "sub_issue": "Account opened without my consent or knowledge",
+        "rows": 422
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Opening an account",
+        "sub_issue": "Confusing or missing disclosures",
+        "rows": 252
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Opening an account",
+        "sub_issue": "Didn't receive terms that were advertised",
+        "rows": 1511
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Opening an account",
+        "sub_issue": "Unable to open an account",
+        "rows": 856
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Bounced checks or returned payments",
+        "rows": 72
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Late or other fees",
+        "rows": 227
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Non-sufficient funds and associated fees",
+        "rows": 335
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem caused by your funds being low",
+        "sub_issue": "Overdrafts and overdraft fees",
+        "rows": 238
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+        "rows": 4
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Investigation took more than 30 days",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 8
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a company's investigation into an existing problem",
+        "sub_issue": "Was not notified of investigation status or results",
+        "rows": 5
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Problem with personal statement of dispute",
+        "rows": 1
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a credit reporting company's investigation into an existing problem",
+        "sub_issue": "Their investigation did not fix an error on your report",
+        "rows": 3
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Can't stop withdrawals from your account",
+        "rows": 153
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Money was taken from your account on the wrong day or for the wrong amount",
+        "rows": 225
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with a lender or other company charging your account",
+        "sub_issue": "Transaction was not authorized",
+        "rows": 1620
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Problem with fraud alerts or security freezes",
+        "sub_issue": "",
+        "rows": 11
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Other problem getting your report or credit score",
+        "rows": 2
+      },
+      {
+        "product": "Checking or savings account",
+        "sub_product": "Savings account",
+        "issue": "Unable to get your credit report or credit score",
+        "sub_issue": "Problem getting your free annual credit report",
+        "rows": 2
+      }
+    ]
+  },
+  "elapsed_seconds": 385.3
+}
