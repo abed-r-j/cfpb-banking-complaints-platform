@@ -1,0 +1,58 @@
+{
+  "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+  "csv_reader": {
+    "archive_profile_confirms_single_line_rows": true,
+    "multi_line": false,
+    "verified_against_manifest_record_count": true
+  },
+  "duration_seconds": 138.9,
+  "ingest_date": "2026-11-28",
+  "ingest_run_id": "20261128T175505Z-570f4238",
+  "rows_expected_from_manifest": 19514116,
+  "rows_in_scope": 503228,
+  "rows_in_scope_per_product": {
+    "Bank account or service": 86198,
+    "Checking or savings account": 417030
+  },
+  "rows_malformed": 0,
+  "rows_out_of_scope": 19010888,
+  "rows_per_product": {
+    "Bank account or service": 86198,
+    "Checking or savings account": 417030,
+    "Consumer Loan": 31559,
+    "Credit card": 366831,
+    "Credit card or prepaid card": 206356,
+    "Credit reporting": 140426,
+    "Credit reporting or other personal consumer reports": 13817178,
+    "Credit reporting, credit repair services, or other personal consumer reports": 2163768,
+    "Debt collection": 1248220,
+    "Debt or credit management": 11129,
+    "Money transfer, virtual currency, or money service": 200388,
+    "Money transfers": 5354,
+    "Mortgage": 468609,
+    "Other financial service": 1056,
+    "Payday loan": 5528,
+    "Payday loan, title loan, or personal loan": 30614,
+    "Payday loan, title loan, personal loan, or advance loan": 43039,
+    "Prepaid card": 24688,
+    "Student loan": 137185,
+    "Vehicle loan or lease": 108942,
+    "Virtual currency": 18
+  },
+  "rows_read_total": 19514116,
+  "scan_seconds": 95.0,
+  "scope_rule": {
+    "column": "Product",
+    "labels": [
+      "Checking or savings account",
+      "Bank account or service"
+    ]
+  },
+  "source_manifest": "raw/cfpb/full_load/ingest_date=2026-11-28/manifest.json",
+  "source_object": "raw/cfpb/full_load/ingest_date=2026-11-28/extracted/complaints.csv",
+  "spark_version": "4.0.5",
+  "stage_run_id": "20261128T182623Z-5755e726",
+  "staged_at": "2026-11-28T18:29:00.257305+00:00",
+  "staged_rows": 503228,
+  "staging_prefix": "staging/full_load_scoped/option=2/ingest_date=2026-11-28/"
+}

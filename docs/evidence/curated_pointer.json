@@ -1,0 +1,102 @@
+{
+  "aggregates_prefix": "curated/aggregates/option=2/",
+  "as_of_date": "2026-11-28",
+  "columns": [
+    "complaint_id",
+    "date_received",
+    "date_sent_to_company",
+    "year",
+    "month",
+    "year_month",
+    "product_src",
+    "sub_product_src",
+    "issue_src",
+    "sub_issue_src",
+    "product_std",
+    "sub_product_std",
+    "issue_group_std",
+    "taxonomy_era",
+    "taxonomy_anomaly",
+    "ambiguous_legacy",
+    "company",
+    "company_public_response",
+    "company_response_src",
+    "company_response_std",
+    "timely_response",
+    "timely_src",
+    "state",
+    "state_src",
+    "state_category",
+    "zip_code",
+    "zip_quality",
+    "zip3",
+    "tags_src",
+    "tag_older_american",
+    "tag_servicemember",
+    "submitted_via",
+    "days_to_referral",
+    "referral_interval_flag",
+    "source_system",
+    "source_object",
+    "ingest_run_id",
+    "ingested_at",
+    "record_hash",
+    "curation_run_id",
+    "curated_at"
+  ],
+  "counts": {
+    "aggregates": {
+      "agg_company_monthly": 42629,
+      "agg_issue_monthly": 11776,
+      "agg_monthly_cube": 167403,
+      "agg_state_summary": 880
+    },
+    "curated_rows": 503228,
+    "partitions": 177
+  },
+  "curated_at": "2026-11-28T19:56:16.393085+00:00",
+  "curated_prefix": "curated/complaints/option=2/",
+  "curation_run_id": "20261128T195616Z-b1749446",
+  "input_fingerprint": "51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a",
+  "inputs": {
+    "api_pages_included": 1,
+    "api_runs": [
+      {
+        "included": true,
+        "ingest_date": "2026-11-28",
+        "pages": 1,
+        "prefix": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180202Z-869caacb/",
+        "records_in_manifest": 392,
+        "records_parsed": 392,
+        "run_id": "20261128T180202Z-869caacb",
+        "status": "success"
+      }
+    ],
+    "api_runs_included": 1,
+    "api_runs_skipped": 0,
+    "fingerprint": "51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a",
+    "full_load": {
+      "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+      "extracted_object": "raw/cfpb/full_load/ingest_date=2026-11-28/extracted/complaints.csv",
+      "ingest_date": "2026-11-28",
+      "ingest_run_id": "20261128T175505Z-570f4238",
+      "ingested_at": "2026-11-28T17:55:05+00:00",
+      "manifest": "raw/cfpb/full_load/ingest_date=2026-11-28/manifest.json",
+      "record_count": 19514116,
+      "source_etag": "\"89804b719a698da22a74411b54ca22c5-45\"",
+      "source_last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+      "staged_rows": 503228,
+      "staging_prefix": "staging/full_load_scoped/option=2/ingest_date=2026-11-28/"
+    }
+  },
+  "latest_date_received": "2026-11-27",
+  "latest_ingested_at": "2026-11-28T18:02:02+00:00",
+  "mapping_version": "1.0.0",
+  "partition_columns": [
+    "year",
+    "month"
+  ],
+  "published_at": "2026-11-28T19:58:18.674820+00:00",
+  "quality_report": "quality/run_id=20261128T195616Z-b1749446/quality_report.json",
+  "quality_status": "warn"
+}

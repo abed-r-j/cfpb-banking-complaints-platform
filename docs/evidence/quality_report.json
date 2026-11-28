@@ -1,0 +1,690 @@
+{
+  "checks": [
+    {
+      "description": "Complaint IDs that occur more than once in the curated dataset.",
+      "dimension": "uniqueness",
+      "name": "duplicate_curated_ids",
+      "observed": 0,
+      "operator": ">",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0,
+      "unit": "rows"
+    },
+    {
+      "description": "Curated rows with a null complaint_id.",
+      "dimension": "completeness",
+      "name": "null_complaint_id",
+      "observed": 0,
+      "operator": ">",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0,
+      "unit": "rows"
+    },
+    {
+      "description": "Curated rows with a null date_received.",
+      "dimension": "completeness",
+      "name": "null_date_received",
+      "observed": 0,
+      "operator": ">",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0,
+      "unit": "rows"
+    },
+    {
+      "description": "in_scope_inputs - rejected - duplicates_removed must equal curated_rows.",
+      "dimension": "consistency",
+      "name": "reconciliation_not_balanced",
+      "observed": 0,
+      "operator": ">",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0,
+      "unit": "rows"
+    },
+    {
+      "description": "Share of in-scope input rows sent to quarantine.",
+      "dimension": "validity",
+      "name": "rejected_share",
+      "observed": 0.0,
+      "operator": ">",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0.005,
+      "unit": "share"
+    },
+    {
+      "description": "The curated dataset must not be empty.",
+      "dimension": "completeness",
+      "name": "curated_rows_zero",
+      "observed": 503228,
+      "operator": "==",
+      "severity": "fail",
+      "status": "pass",
+      "threshold": 0,
+      "unit": "rows"
+    },
+    {
+      "description": "Share of curated rows without a source state.",
+      "dimension": "completeness",
+      "name": "missing_state_share",
+      "observed": 0.020883,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 0.05,
+      "unit": "share"
+    },
+    {
+      "description": "Share of curated rows without a ZIP code.",
+      "dimension": "completeness",
+      "name": "missing_zip_share",
+      "observed": 0.001389,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 0.1,
+      "unit": "share"
+    },
+    {
+      "description": "Share of curated rows whose timely value is neither Yes nor No.",
+      "dimension": "validity",
+      "name": "invalid_timely_share",
+      "observed": 0.0,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 0.001,
+      "unit": "share"
+    },
+    {
+      "description": "Share of curated rows sent to the company before they were received.",
+      "dimension": "validity",
+      "name": "negative_interval_share",
+      "observed": 0.000795,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 0.001,
+      "unit": "share"
+    },
+    {
+      "description": "Distinct source label combinations absent from config/taxonomy_mapping.yaml.",
+      "dimension": "consistency",
+      "name": "unmapped_labels",
+      "observed": 1,
+      "operator": ">",
+      "severity": "warn",
+      "status": "warn",
+      "threshold": 0,
+      "unit": "label combinations"
+    },
+    {
+      "description": "Age in days of the latest date_received in the curated dataset.",
+      "dimension": "freshness",
+      "name": "freshness_days",
+      "observed": 1,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 7,
+      "unit": "days"
+    },
+    {
+      "description": "Share of curated rows flagged taxonomy_anomaly.",
+      "dimension": "consistency",
+      "name": "taxonomy_anomaly_share",
+      "observed": 0.005578,
+      "operator": ">",
+      "severity": "warn",
+      "status": "pass",
+      "threshold": 0.01,
+      "unit": "share"
+    }
+  ],
+  "completeness": {
+    "company": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "company_public_response": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "note": "optional by design: a company may choose not to publish a response",
+      "null_count": 271531,
+      "null_pct": 53.9578
+    },
+    "company_response_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "complaint_id": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "date_received": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "date_sent_to_company": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "issue_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 5,
+      "null_pct": 0.001
+    },
+    "product_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "state_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 10509,
+      "null_pct": 2.0883
+    },
+    "sub_issue_src": {
+      "applicable_rows": 416774,
+      "not_applicable": 86454,
+      "note": "not_applicable = null sub-issue on a legacy complaint or on a current issue that has no sub-issue by design",
+      "null_count": 10,
+      "null_pct": 0.0024
+    },
+    "sub_product_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 99,
+      "null_pct": 0.0197
+    },
+    "submitted_via": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "note": "counted on the curated value: null in the source is stored as the unknown label",
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "tags_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "note": "optional by design: null means that no tag applies",
+      "null_count": 424388,
+      "null_pct": 84.3331
+    },
+    "timely_src": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "zip_code": {
+      "applicable_rows": 503228,
+      "not_applicable": 0,
+      "null_count": 699,
+      "null_pct": 0.1389
+    }
+  },
+  "consistency": {
+    "ambiguous_legacy_rows": 625,
+    "rows_with_unmapped_issue": 5,
+    "rows_with_unmapped_sub_product": 0,
+    "taxonomy_anomalies_by_issue": [
+      {
+        "issue_src": "Incorrect information on your report",
+        "rows": 926,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Problem with a company's investigation into an existing problem",
+        "rows": 428,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Incorrect information on your report",
+        "rows": 298,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 211,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Problem with fraud alerts or security freezes",
+        "rows": 180,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 123,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Credit monitoring or identity theft protection services",
+        "rows": 112,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Problem with a company's investigation into an existing problem",
+        "rows": 94,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Incorrect information on your report",
+        "rows": 66,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Problem with a credit reporting company's investigation into an existing problem",
+        "rows": 65,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Incorrect information on your report",
+        "rows": 36,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Credit monitoring or identity theft protection services",
+        "rows": 31,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Problem with fraud alerts or security freezes",
+        "rows": 31,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Unable to get your credit report or credit score",
+        "rows": 29,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Problem with a credit reporting company's investigation into an existing problem",
+        "rows": 28,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Problem with a company's investigation into an existing problem",
+        "rows": 24,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Unable to get your credit report or credit score",
+        "rows": 18,
+        "sub_product_src": "Other banking product or service"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 13,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Problem with a credit reporting company's investigation into an existing problem",
+        "rows": 11,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Problem with fraud alerts or security freezes",
+        "rows": 11,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Credit monitoring or identity theft protection services",
+        "rows": 10,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 10,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Incorrect information on your report",
+        "rows": 10,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Problem with a company's investigation into an existing problem",
+        "rows": 8,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Problem with fraud alerts or security freezes",
+        "rows": 7,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Credit monitoring or identity theft protection services",
+        "rows": 4,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Problem with a credit reporting company's investigation into an existing problem",
+        "rows": 4,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Unable to get your credit report or credit score",
+        "rows": 4,
+        "sub_product_src": "Savings account"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 3,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Credit monitoring or identity theft protection services",
+        "rows": 2,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Getting a line of credit",
+        "rows": 2,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Unable to get your credit report or credit score",
+        "rows": 2,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Improper use of your report",
+        "rows": 1,
+        "sub_product_src": "Credit reporting"
+      },
+      {
+        "issue_src": "Problem with a credit reporting company's investigation into an existing problem",
+        "rows": 1,
+        "sub_product_src": "CD (Certificate of Deposit)"
+      },
+      {
+        "issue_src": "Problem with credit report or credit score",
+        "rows": 1,
+        "sub_product_src": "Checking account"
+      },
+      {
+        "issue_src": "Problem with credit report or credit score",
+        "rows": 1,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Problem with fraud alerts or security freezes",
+        "rows": 1,
+        "sub_product_src": null
+      },
+      {
+        "issue_src": "Unable to get your credit report or credit score",
+        "rows": 1,
+        "sub_product_src": null
+      }
+    ],
+    "taxonomy_anomaly_rows": 2807,
+    "unmapped_issue_combinations": [
+      {
+        "issue_src": null,
+        "product_src": "Checking or savings account",
+        "rows": 5,
+        "sub_issue_src": null
+      }
+    ],
+    "unmapped_label_combinations": 1,
+    "unmapped_sub_product_pairs": []
+  },
+  "distribution": {
+    "rows_by_issue_group": {
+      "Account opening, closing, or management": 211065,
+      "Credit reporting / other (anomaly)": 2807,
+      "Debit or ATM card": 58239,
+      "Deposits and withdrawals": 118374,
+      "Low funds / overdraft": 43290,
+      "Payments and third-party charges": 69448,
+      "Unmapped": 5
+    },
+    "rows_by_source_system": {
+      "api": 392,
+      "full_csv": 502836
+    },
+    "rows_by_taxonomy_era": {
+      "current": 417030,
+      "legacy_pre_2017-04": 86198
+    }
+  },
+  "freshness": {
+    "age_days": 1,
+    "as_of_date": "2026-11-28",
+    "earliest_date_received": "2012-03-01",
+    "latest_date_received": "2026-11-27",
+    "latest_ingested_at": "2026-11-28T18:02:02+00:00"
+  },
+  "generated_at": "2026-11-28T19:56:16.393085+00:00",
+  "inputs": {
+    "api_pages_included": 1,
+    "api_runs": [
+      {
+        "included": true,
+        "ingest_date": "2026-11-28",
+        "pages": 1,
+        "prefix": "raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T180202Z-869caacb/",
+        "records_in_manifest": 392,
+        "records_parsed": 392,
+        "run_id": "20261128T180202Z-869caacb",
+        "status": "success"
+      }
+    ],
+    "api_runs_included": 1,
+    "api_runs_skipped": 0,
+    "fingerprint": "51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a",
+    "full_load": {
+      "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
+      "extracted_object": "raw/cfpb/full_load/ingest_date=2026-11-28/extracted/complaints.csv",
+      "ingest_date": "2026-11-28",
+      "ingest_run_id": "20261128T175505Z-570f4238",
+      "ingested_at": "2026-11-28T17:55:05+00:00",
+      "manifest": "raw/cfpb/full_load/ingest_date=2026-11-28/manifest.json",
+      "record_count": 19514116,
+      "source_etag": "\"89804b719a698da22a74411b54ca22c5-45\"",
+      "source_last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+      "staged_rows": 503228,
+      "staging_prefix": "staging/full_load_scoped/option=2/ingest_date=2026-11-28/"
+    }
+  },
+  "mapping_version": "1.0.0",
+  "reconciliation": {
+    "balanced": true,
+    "conflicting_duplicates_removed": 0,
+    "curated_rows": 503228,
+    "difference": 0,
+    "duplicates_removed": 392,
+    "exact_duplicates_removed": 392,
+    "in_scope_inputs": 503620,
+    "out_of_scope": 19010888,
+    "raw_api_rows": 392,
+    "raw_api_rows_in_scope": 392,
+    "raw_full_rows_in_scope": 503228,
+    "raw_full_rows_total": 19514116,
+    "rejected": 0
+  },
+  "run_id": "20261128T195616Z-b1749446",
+  "status": "warn",
+  "thresholds_version": "1.0.0",
+  "uniqueness": {
+    "complaint_ids_with_several_versions": 392,
+    "conflicting_duplicates_removed": 0,
+    "conflicting_versions_by_differing_field": {},
+    "curated_rows": 503228,
+    "distinct_complaint_ids": 503228,
+    "duplicate_curated_ids": 0,
+    "exact_duplicates_removed": 392
+  },
+  "validity": {
+    "date_received_before_cfpb_opened": {
+      "count": 0,
+      "description": "date_received before 2011-07-21",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "date_received_in_future": {
+      "count": 0,
+      "description": "date_received in the future",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "invalid_state": {
+      "count": 43,
+      "examples": [
+        {
+          "complaint_id": "3032511",
+          "state_src": "UNITED STATES MINOR OUTLYING ISLANDS"
+        },
+        {
+          "complaint_id": "3128985",
+          "state_src": "UNITED STATES MINOR OUTLYING ISLANDS"
+        },
+        {
+          "complaint_id": "3136974",
+          "state_src": "UNITED STATES MINOR OUTLYING ISLANDS"
+        },
+        {
+          "complaint_id": "3145107",
+          "state_src": "UNITED STATES MINOR OUTLYING ISLANDS"
+        },
+        {
+          "complaint_id": "3255265",
+          "state_src": "UNITED STATES MINOR OUTLYING ISLANDS"
+        }
+      ],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 8.5e-05
+    },
+    "invalid_timely_response": {
+      "count": 0,
+      "examples": [],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 0.0
+    },
+    "invalid_zip_code": {
+      "count": 7,
+      "examples": [
+        {
+          "complaint_id": "278667",
+          "zip_code": "202-0"
+        },
+        {
+          "complaint_id": "364590",
+          "zip_code": "89!01"
+        },
+        {
+          "complaint_id": "427472",
+          "zip_code": "4310-"
+        },
+        {
+          "complaint_id": "578902",
+          "zip_code": "*0104"
+        },
+        {
+          "complaint_id": "1025930",
+          "zip_code": "3250-"
+        }
+      ],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 1.4e-05
+    },
+    "missing_complaint_id": {
+      "count": 0,
+      "description": "missing complaint_id",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "missing_date_received": {
+      "count": 0,
+      "description": "missing date_received",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "missing_date_sent_to_company": {
+      "count": 0,
+      "examples": [],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 0.0
+    },
+    "negative_referral_interval": {
+      "count": 400,
+      "examples": [
+        {
+          "complaint_id": "363807",
+          "date_received": "2013-03-23",
+          "date_sent_to_company": "2013-03-22",
+          "days_to_referral": "-1"
+        },
+        {
+          "complaint_id": "569522",
+          "date_received": "2013-10-24",
+          "date_sent_to_company": "2013-10-23",
+          "days_to_referral": "-1"
+        },
+        {
+          "complaint_id": "569601",
+          "date_received": "2013-10-24",
+          "date_sent_to_company": "2013-10-23",
+          "days_to_referral": "-1"
+        },
+        {
+          "complaint_id": "569602",
+          "date_received": "2013-10-24",
+          "date_sent_to_company": "2013-10-23",
+          "days_to_referral": "-1"
+        },
+        {
+          "complaint_id": "569610",
+          "date_received": "2013-10-24",
+          "date_sent_to_company": "2013-10-23",
+          "days_to_referral": "-1"
+        }
+      ],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 0.000795
+    },
+    "non_numeric_complaint_id": {
+      "count": 0,
+      "description": "non-numeric complaint_id",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "unparseable_date_received": {
+      "count": 0,
+      "description": "unparseable date_received",
+      "examples": [],
+      "outcome": "rejected",
+      "share_of_in_scope_inputs": 0.0
+    },
+    "unparseable_date_sent_to_company": {
+      "count": 0,
+      "examples": [],
+      "outcome": "kept_and_flagged",
+      "share_of_curated_rows": 0.0
+    }
+  }
+}
