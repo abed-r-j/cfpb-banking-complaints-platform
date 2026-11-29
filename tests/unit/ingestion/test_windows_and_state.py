@@ -8,7 +8,13 @@ from itertools import pairwise
 import pytest
 
 from config.settings import LakeLayout
-from ingestion.incremental import DateWindow, resolve_window, scheduled_window, split_windows
+from ingestion.incremental import (
+    DateWindow,
+    ScheduledWindowTooLongError,
+    resolve_window,
+    scheduled_window,
+    split_windows,
+)
 from ingestion.state import (
     HighWaterMark,
     advance_high_water_mark,
@@ -189,3 +195,31 @@ def test_initial_mark_without_any_full_load_is_yesterday() -> None:
 
     assert initial.date_received == date(2026, 11, 27)
     assert initial.updated_by_run == "initial:no_full_load"
+
+
+# ----------------------------------------------------------------- bounds added after the review
+
+
+def test_scheduled_window_is_bounded() -> None:
+    today = date(2026, 11, 28)
+    recent = mark("2026-11-27", 1)
+
+    assert scheduled_window(recent, today, 60, max_days=180) == DateWindow(date(2026, 9, 28), today)
+    assert scheduled_window(mark("2026-08-01", 1), today, 60, max_days=180).days == 180
+    with pytest.raises(ScheduledWindowTooLongError, match="spans 181 days"):
+        scheduled_window(mark("2026-07-31", 1), today, 60, max_days=180)
+    assert scheduled_window(mark("2020-01-01", 1), today, 60).days > 180, "no limit unless one is given"
+    assert resolve_window(date(2011, 1, 1), date(2011, 12, 31), recent, today, 60, 180).days == 365
+
+
+def test_candidate_not_later_than_the_floor_is_not_stored_on_an_empty_lake() -> None:
+    storage = InMemoryStorage()
+    floor = mark("2026-11-27", 0, run="initial:full_load_last_modified:x")
+
+    assert advance_high_water_mark(storage, LAYOUT, mark("2025-01-07", 5), floor=floor) is None
+    assert read_high_water_mark(storage, LAYOUT) is None
+
+    later = mark("2026-11-27", 31000004)
+    assert advance_high_water_mark(storage, LAYOUT, later, floor=floor) == later
+    assert read_high_water_mark(storage, LAYOUT) == later
+    assert advance_high_water_mark(storage, LAYOUT, mark("2026-11-20", 9), floor=floor) == later

@@ -208,6 +208,7 @@ class Settings(BaseSettings):
 
     overlap_days: int = Field(default=60, ge=0)
     max_window_days: int = Field(default=31, ge=1)
+    max_scheduled_window_days: int = Field(default=180, ge=1)
     collect_every_hours: int = Field(default=12, ge=1)
 
     spark_driver_memory: str = Field(default="4g", pattern=r"^[1-9][0-9]*[mg]$")

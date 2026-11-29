@@ -1,13 +1,21 @@
 """Periodic execution of the incremental pipeline (``python -m ingestion.scheduler``).
 
-One job runs every ``COLLECT_EVERY_HOURS`` hours. ``max_instances=1`` keeps
-two collections from overlapping and ``coalesce=True`` folds missed runs into
-one, so a laptop that slept does not fire a burst of requests on wake-up.
+One job runs every ``COLLECT_EVERY_HOURS`` hours, counted from the start of
+this process (the schedule is kept in memory, not persisted). ``max_instances=1``
+keeps two collections from overlapping. ``coalesce=True`` with no misfire
+limit folds the runs missed while the host slept into one, which runs as soon
+as the process wakes up: a laptop that slept neither fires a burst of requests
+nor skips the cycle.
+
+Because the interval restarts with the process, a container that is restarted
+more often than every ``COLLECT_EVERY_HOURS`` hours never reaches its first
+cycle: set ``RUN_ON_START=true`` to run one cycle immediately at every start.
 
 Each cycle collects from the API and then hands over to
 ``scripts.pipeline.run_post_ingestion`` (curation and serving-layer load) when
-that function is available. Set ``RUN_ON_START=true`` to run a first cycle
-immediately instead of waiting for the first interval.
+that function is available. That step takes the pipeline lock, so a cycle that
+fires while a manual command is running stops after its collection and leaves
+curation and the load to the next command or cycle.
 """
 
 from __future__ import annotations
@@ -32,7 +40,8 @@ from ingestion.incremental import IncrementalResult
 
 JOB_ID = "incremental_pipeline"
 RUN_ON_START_VARIABLE = "RUN_ON_START"
-MISFIRE_GRACE_SECONDS = 3600
+MISFIRE_GRACE_SECONDS: int | None = None
+"""No limit: a cycle whose time passed while the host slept still runs once on wake-up."""
 POST_INGESTION_MODULE = "scripts.pipeline"
 POST_INGESTION_FUNCTION = "run_post_ingestion"
 _TRUE_VALUES = frozenset({"1", "true", "yes", "on"})

@@ -157,6 +157,42 @@ def test_deduplication_is_deterministic_under_reordering(
         assert kept[complaint_id]["source_system"] == expected["source_system"]
 
 
+def test_conflict_in_a_field_the_rules_overwrite_is_reported_under_that_field(
+    make_source: Callable[..., DataFrame], rules: CurationRules
+) -> None:
+    """Versions are compared on the hashed text, not on the validated value.
+
+    ``ca`` and ``CA`` both validate to ``CA``, a missing channel becomes
+    ``Unknown`` and an unparseable date becomes null: compared after the rules,
+    these conflicting versions would show no differing field at all.
+    """
+    frame = make_source(
+        {"complaint_id": "30", "ingested_at": OLD, "state": "ca", "source_object": "a"},
+        {"complaint_id": "30", "ingested_at": NEW, "state": "CA", "source_object": "b"},
+        {"complaint_id": "31", "ingested_at": OLD, "submitted_via": None, "source_object": "a"},
+        {
+            "complaint_id": "31",
+            "ingested_at": NEW,
+            "submitted_via": rules.unknown_submitted_via,
+            "source_object": "b",
+        },
+        {
+            "complaint_id": "32",
+            "ingested_at": OLD,
+            "date_sent_to_company": "not-a-date",
+            "source_object": "a",
+        },
+        {"complaint_id": "32", "ingested_at": NEW, "date_sent_to_company": None, "source_object": "b"},
+    )
+    metrics = collect_duplicates(deduplicate(apply_curation_rules(frame, rules, as_of=AS_OF)))
+    assert metrics["conflicting_duplicates_removed"] == 3
+    assert metrics["conflicting_versions_by_differing_field"] == {
+        "state": 1,
+        "submitted_via": 1,
+        "date_sent_to_company": 1,
+    }
+
+
 def test_rejected_versions_never_compete(make_source: Callable[..., DataFrame], rules: CurationRules) -> None:
     frame = make_source(
         {"complaint_id": "20", "ingested_at": OLD, "source_object": "valid"},

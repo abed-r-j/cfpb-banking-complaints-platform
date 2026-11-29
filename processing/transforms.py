@@ -84,6 +84,15 @@ DEDUP_REJECTED = "rejected"
 _HASH_FIELD_SEPARATOR = "\x1f"
 _HASH_NULL_MARKER = "\x00"
 
+HASHED_VALUE_SUFFIX = "_hashed"
+RETYPED_SOURCE_FIELDS: tuple[str, ...] = ("date_received", "date_sent_to_company", "state", "submitted_via")
+"""Source fields that a later rule retypes or overwrites (``complaint_id`` is the join key, not compared).
+
+Their normalised text, the value that entered ``record_hash``, is kept in a
+``<field>_hashed`` helper column so that two versions of a complaint are
+compared on what was hashed, not on the validated value.
+"""
+
 
 def reject_reason_description(reason: str, rules: CurationRules) -> str:
     """Return the human-readable form of a rejection reason code."""
@@ -213,6 +222,14 @@ def with_record_hash(frame: DataFrame) -> DataFrame:
     """
     parts = [F.coalesce(F.col(name), F.lit(_HASH_NULL_MARKER)) for name in SOURCE_FIELDS]
     return frame.withColumn("record_hash", F.sha2(F.concat_ws(_HASH_FIELD_SEPARATOR, *parts), 256))
+
+
+def with_hashed_values(frame: DataFrame) -> DataFrame:
+    """Keep the hashed text of the fields in ``RETYPED_SOURCE_FIELDS`` as ``<field>_hashed``.
+
+    Must run right after :func:`with_record_hash`, before any field is retyped.
+    """
+    return frame.withColumns({f"{name}{HASHED_VALUE_SUFFIX}": F.col(name) for name in RETYPED_SOURCE_FIELDS})
 
 
 # ----------------------------------------------------------------------- typed fields
@@ -492,6 +509,7 @@ def apply_curation_rules(source: DataFrame, rules: CurationRules, *, as_of: date
     """
     frame = normalise_source_fields(source, rules.null_tokens)
     frame = with_record_hash(frame)
+    frame = with_hashed_values(frame)
     frame = with_parsed_complaint_id(frame)
     frame = with_parsed_dates(frame)
     frame = with_rejection_reasons(frame, as_of=as_of, earliest_valid=rules.earliest_valid_date_received)
@@ -553,14 +571,23 @@ def conflicting_field_counts(deduplicated: DataFrame) -> DataFrame:
     """Count, per source field, how often a removed conflicting version differs from the kept one.
 
     Returns one row per field (``field``, ``differing_versions``); a version
-    that differs in several fields is counted once for each.
+    that differs in several fields is counted once for each. Fields that the
+    rules retype or overwrite (``state`` becomes the validated code, a missing
+    ``submitted_via`` becomes ``Unknown``, dates are parsed) are compared on
+    their ``<field>_hashed`` text, the value that entered ``record_hash``, so a
+    version counted as conflicting always shows at least one differing field.
     """
     fields = [name for name in SOURCE_FIELDS if name != "complaint_id"]
+
+    def hashed(name: str) -> Column:
+        helper = f"{name}{HASHED_VALUE_SUFFIX}"
+        return F.col(helper if helper in deduplicated.columns else name).cast("string")
+
     kept = deduplicated.where(F.col("dedup_status") == DEDUP_KEPT).select(
-        "complaint_id", *[F.col(name).cast("string").alias(f"kept_{name}") for name in fields]
+        "complaint_id", *[hashed(name).alias(f"kept_{name}") for name in fields]
     )
     removed = deduplicated.where(F.col("dedup_status") == DEDUP_CONFLICTING).select(
-        "complaint_id", *[F.col(name).cast("string").alias(name) for name in fields]
+        "complaint_id", *[hashed(name).alias(name) for name in fields]
     )
     compared = removed.join(kept, "complaint_id")
     differs = [

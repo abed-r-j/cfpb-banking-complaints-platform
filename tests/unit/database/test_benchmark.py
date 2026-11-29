@@ -227,3 +227,110 @@ def test_markdown_report_has_one_row_per_query_and_phase() -> None:
     assert "latest `date_received` 2026-11-27" in markdown
     assert "`ix_state_date` 4.0 MB" in markdown
     assert "| `complaints` | 500,000 | 400.0 MB | 50.0 MB | 4.2 s |" in markdown
+
+
+# ------------------------------------------- dashboard pipelines and index restoration
+def test_dashboard_pipeline_is_wrapped_unchanged() -> None:
+    from database import benchmark_indexes
+    from database.queries import QuerySpec, dashboard_month_by_state
+
+    spec = dashboard_month_by_state("2024-12", "2026-11", ["CA", "FL"])
+    query = benchmark_indexes.dashboard_query("dashboard_month_by_state", "d", "e", spec)
+    assert query.collection == "agg_monthly_cube"
+    assert query.pipeline == spec.pipeline
+    assert query.criteria["state"] == {"$in": ["CA", "FL"]}
+
+    with pytest.raises(ValueError, match=r"\[\$match, \$group\]"):
+        benchmark_indexes.dashboard_query(
+            "unfiltered", "d", "e", QuerySpec("agg_monthly_cube", [{"$group": {}}])
+        )
+
+
+class _Collection:
+    def __init__(self, documents: list[dict[str, Any]]) -> None:
+        self._documents = documents
+
+    def find_one(self, *args: Any, **kwargs: Any) -> dict[str, Any] | None:
+        return self._documents[0] if self._documents else None
+
+    def aggregate(self, pipeline: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        limit = next((stage["$limit"] for stage in pipeline if "$limit" in stage), 1)
+        return self._documents[:limit]
+
+
+class _Database:
+    """Just enough of a database for ``build_queries``: a freshness document and top values."""
+
+    def __init__(self) -> None:
+        self._freshness = _Collection([{"latest_date_received": datetime(2026, 11, 27, tzinfo=UTC)}])
+        self._values = _Collection([{"_id": "CA", "complaints": 9}, {"_id": "FL", "complaints": 5}])
+
+    def __getitem__(self, name: str) -> _Collection:
+        return self._freshness if name == "platform_meta" else self._values
+
+
+def test_benchmark_measures_the_dashboard_pipelines_on_every_aggregate_it_filters() -> None:
+    from database import benchmark_indexes
+
+    queries = benchmark_indexes.build_queries(_Database())  # type: ignore[arg-type]
+    by_name = {query.name: query for query in queries}
+    dashboard = [name for name in by_name if name.startswith("dashboard_")]
+    assert dashboard == [
+        "dashboard_month_by_state",
+        "dashboard_issue_labels",
+        "dashboard_company_volumes",
+        "dashboard_company_profile",
+        "dashboard_mixed_month_eras",
+    ]
+    assert {by_name[name].collection for name in dashboard} == {
+        "agg_monthly_cube",
+        "agg_issue_monthly",
+        "agg_company_monthly",
+        "complaints",
+    }
+    by_state = by_name["dashboard_month_by_state"]
+    assert by_state.criteria == {
+        "year_month": {"$gte": "2024-12", "$lte": "2026-11"},
+        "state": {"$in": ["CA", "FL"]},
+    }
+    assert "Geography page" in by_state.description
+    assert by_name["dashboard_mixed_month_eras"].criteria["date_received"] == _period("2017-04", "2017-04")
+    drill_down = [query for name, query in by_name.items() if not name.startswith("dashboard_")]
+    assert len(drill_down) == 7
+    assert all("not a dashboard view" in query.description for query in drill_down[:-1])
+
+
+@pytest.mark.parametrize("interruption", [KeyboardInterrupt, SystemExit, RuntimeError])
+def test_indexes_are_restored_when_the_benchmark_is_interrupted(
+    monkeypatch: pytest.MonkeyPatch, interruption: type[BaseException]
+) -> None:
+    """Ctrl+C, ``docker stop`` (SIGTERM becomes SystemExit) or a failed query: the indexes come back."""
+    from database import benchmark_indexes
+
+    events: list[str] = []
+
+    def interrupted(db: Any, query: BenchmarkQuery, runs: int) -> dict[str, Any]:
+        events.append(f"measure {query.name}")
+        raise interruption()
+
+    monkeypatch.setattr(benchmark_indexes, "build_queries", lambda db: [_query()])
+    monkeypatch.setattr(
+        benchmark_indexes, "drop_secondary_indexes", lambda db, name: events.append(f"drop {name}") or []
+    )
+    monkeypatch.setattr(benchmark_indexes, "measure", interrupted)
+    monkeypatch.setattr(benchmark_indexes, "ensure_indexes", lambda db: events.append("restore") or {})
+
+    with pytest.raises(interruption):
+        benchmark_indexes.run_benchmark(object())  # type: ignore[arg-type]
+
+    assert events == ["drop complaints", "measure q", "restore"]
+
+
+def test_sigterm_leaves_through_the_finally_block() -> None:
+    import signal
+
+    from database import benchmark_indexes
+
+    with pytest.raises(SystemExit) as stop:
+        benchmark_indexes._exit_on_sigterm(signal.SIGTERM, None)
+    assert stop.value.code == 143

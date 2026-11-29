@@ -16,7 +16,7 @@ from config.run_ids import is_valid_run_id
 from config.settings import Settings
 from ingestion import incremental
 from ingestion.api_client import CFPBClient
-from ingestion.incremental import IncrementalResult
+from ingestion.incremental import IncrementalResult, ScheduledWindowTooLongError
 from ingestion.state import HighWaterMark, read_high_water_mark, write_high_water_mark
 from ingestion.storage import sha256_hex
 from tests.unit.ingestion.conftest import API_BASE, InMemoryStorage, cursor_of, make_body, make_hit
@@ -375,6 +375,104 @@ def test_replay_of_an_older_window_does_not_move_the_mark_backwards(
     assert result.record_count == 1
     assert result.high_water_mark_after == stored.to_document()
     assert read_high_water_mark(storage, incremental.get_settings().lake) == stored
+
+
+ARCHIVE_MANIFEST = {
+    "run_id": "20261128T170000Z-dddddddd",
+    "ingest_started_at": "2026-11-28T17:00:00+00:00",
+    "last_modified": "Sat, 28 Nov 2026 10:17:55 GMT",
+}
+
+
+@responses.activate(registry=OrderedRegistry)
+def test_replay_older_than_the_initial_mark_stores_no_mark(
+    collect: Collector, storage: InMemoryStorage, unit_settings: Settings
+) -> None:
+    """On a lake with an archive but no stored mark, an old replay must not become the mark.
+
+    Otherwise the next scheduled run would start 60 days before the replayed
+    window and request years of data.
+    """
+    storage.put_json(unit_settings.lake.full_load_manifest("2026-11-28"), ARCHIVE_MANIFEST)
+    responses.get(API_BASE, body=make_body([make_hit(21000000, "2025-01-05T10:00:00.000Z")], total=1))
+    responses.get(API_BASE, body=make_body([], total=0))
+    responses.get(API_BASE, body=make_body([], total=0))
+
+    replay = collect(date_from=date(2025, 1, 1), date_to=date(2025, 1, 7))
+
+    assert (replay.status, replay.record_count) == ("success", 1)
+    assert replay.high_water_mark_before["updated_by_run"].startswith("initial:full_load_last_modified")
+    assert replay.high_water_mark_after is None
+    assert read_high_water_mark(storage, unit_settings.lake) is None
+
+    scheduled = collect()
+
+    sent = [dict(parse_qsl(urlsplit(call.request.url).query)) for call in responses.calls[1:]]
+    assert sent[0]["date_received_min"] == "2026-09-28", "initial mark 2026-11-27 minus 60 days"
+    assert sent[-1]["date_received_max"] == "2026-11-28"
+    assert scheduled.status == "success_empty"
+
+
+@responses.activate
+def test_recent_replay_without_a_stored_mark_still_advances_it(
+    collect: Collector, storage: InMemoryStorage, unit_settings: Settings
+) -> None:
+    storage.put_json(unit_settings.lake.full_load_manifest("2026-11-28"), ARCHIVE_MANIFEST)
+    responses.get(API_BASE, body=make_body(HITS[4:5], total=1))
+
+    result = collect(date_from=D1, date_to=D2)
+
+    assert read_high_water_mark(storage, unit_settings.lake) == HighWaterMark(
+        date(2026, 11, 27), 31000004, result.run_id, NOW
+    )
+
+
+class ManifestWriteFails(InMemoryStorage):
+    """An object store that fails when the run manifest is written."""
+
+    def put_bytes(self, key: str, data: bytes, **options: Any) -> Any:
+        if key.endswith("/run_manifest.json"):
+            raise OSError("object store unavailable")
+        return super().put_bytes(key, data, **options)
+
+
+@responses.activate
+def test_mark_is_not_advanced_when_the_run_manifest_cannot_be_written(
+    unit_settings: Settings, sleeps: list[float]
+) -> None:
+    """The manifest makes the pages eligible for curation, so the mark must never be written before it."""
+    storage = ManifestWriteFails()
+    stored = HighWaterMark(date(2026, 11, 19), 30999999, "20261119T000000Z-bbbbbbbb", NOW)
+    write_high_water_mark(storage, unit_settings.lake, stored)
+    responses.get(API_BASE, body=make_body(HITS[4:5], total=1))
+    client = CFPBClient.from_settings(unit_settings, sleep=sleeps.append, jitter=lambda: 0.0)
+
+    with pytest.raises(OSError, match="object store unavailable"):
+        incremental.run(unit_settings, date_from=D1, date_to=D2, storage=storage, client=client, now=NOW)
+
+    assert read_high_water_mark(storage, unit_settings.lake) == stored
+    assert len(raw_keys(storage)) == 1
+
+
+@responses.activate
+def test_scheduled_window_longer_than_the_limit_is_refused_before_any_request(
+    collect: Collector, storage: InMemoryStorage, make_settings: Callable[..., Settings]
+) -> None:
+    settings = make_settings(MAX_SCHEDULED_WINDOW_DAYS="180")
+    old = HighWaterMark(date(2025, 1, 7), 21000000, "20250107T000000Z-eeeeeeee", NOW)
+    write_high_water_mark(storage, settings.lake, old)
+
+    with pytest.raises(ScheduledWindowTooLongError, match="MAX_SCHEDULED_WINDOW_DAYS=180") as refusal:
+        collect(settings=settings)
+
+    assert "2024-11-08..2026-11-28" in str(refusal.value)
+    assert len(responses.calls) == 0
+    assert raw_keys(storage) == []
+    assert read_high_water_mark(storage, settings.lake) == old
+
+    responses.get(API_BASE, body=make_body([], total=0))
+    bounded = collect(settings=settings, date_from=date(2025, 1, 8), date_to=date(2025, 1, 20))
+    assert bounded.status == "success_empty", "a bounded replay is never refused"
 
 
 @responses.activate

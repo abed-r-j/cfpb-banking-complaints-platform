@@ -1,10 +1,11 @@
 """Pipeline orchestrator: one command per end-to-end flow.
 
-    python -m scripts.pipeline historical [--cache-file PATH | --sample]
+    python -m scripts.pipeline historical [--cache-file PATH | --sample [--replace-full-dataset]]
     python -m scripts.pipeline incremental [--from YYYY-MM-DD --to YYYY-MM-DD]
     python -m scripts.pipeline curate
     python -m scripts.pipeline load [--full-refresh]
     python -m scripts.pipeline status [--pretty]
+    python -m scripts.pipeline demo-bad-records
 
 ``historical`` ingests the bulk archive into the raw layer, stages its in-scope
 rows, curates and loads MongoDB. ``incremental`` collects from the API, curates
@@ -13,12 +14,29 @@ and loads; the scheduler runs the same steps through
 command. Every step is timed, the run is stored in ``pipeline_runs``
 (``run_type`` ``pipeline_<command>``) and a one-line JSON summary is printed.
 
+``historical --sample`` is refused when the raw layer already holds a real
+archive (the sample would replace the full dataset in every layer) unless
+``--replace-full-dataset`` is given.
+
+One command at a time: a command takes a lock document in MongoDB
+(``pipeline_locks``) before its first step and releases it at the end. A second
+command, or a scheduler cycle, started meanwhile stops before Spark starts with
+"another pipeline run is in progress". The lock expires after
+``database.run_log.LOCK_TTL``; ``--break-lock`` takes it over after a crash.
+A command that holds the lock marks older ``running`` run documents as
+``abandoned``: their process was killed before it could write a final status.
+
 Exit codes: 0 success, 1 failure, 2 the quality gate refused to publish (the
 previously published dataset and the serving layer are untouched).
 
 ``status`` is read-only and records nothing: it prints the freshness, the
 high-water mark and the row counts of every layer side by side (raw manifest,
 staging, curated Parquet, MongoDB), which is the count-reconciliation view.
+
+``demo-bad-records`` is a demonstration, not a pipeline flow: it curates
+``tests/fixtures/bad_records.csv`` in a temporary local directory
+(``scripts.demo_bad_records``) and prints the rejected rows with their reasons.
+It reads and writes neither the lake nor MongoDB.
 
 The stage modules are imported lazily, inside the step that needs them, so
 ``load`` and ``status`` start without importing Spark.
@@ -64,8 +82,11 @@ from database.run_log import (
     STATUS_FAILED,
     STATUS_RUNNING,
     STATUS_SUCCESS,
+    acquire_pipeline_lock,
     build_run_document,
+    mark_abandoned_runs,
     record_run,
+    release_pipeline_lock,
     utc_now,
 )
 
@@ -117,6 +138,10 @@ class QualityGateError(PipelineError):
     exit_code = EXIT_QUALITY_GATE
 
 
+class PipelineLockedError(PipelineError):
+    """Another pipeline command holds the lock; nothing was started."""
+
+
 @dataclass(frozen=True)
 class Step:
     """A named unit of work that returns a JSON-serialisable summary."""
@@ -147,11 +172,20 @@ class StepRecord:
 
 
 # --------------------------------------------------------------------- steps
-def ingest_historical(cache_file: Path | None = None, sample: bool = False) -> dict[str, Any]:
-    """Ingest the bulk archive (download, cached file or committed sample) into the raw layer."""
+def ingest_historical(
+    cache_file: Path | None = None, sample: bool = False, replace_full_dataset: bool = False
+) -> dict[str, Any]:
+    """Ingest the bulk archive (download, cached file or committed sample) into the raw layer.
+
+    The sample is refused when the raw layer already holds a real archive,
+    unless ``replace_full_dataset`` is true; the refusal fails the command
+    before anything is written.
+    """
     from ingestion import historical_load
 
-    return historical_load.run(cache_file=cache_file, sample=sample).summary()
+    return historical_load.run(
+        cache_file=cache_file, sample=sample, replace_full_dataset=replace_full_dataset
+    ).summary()
 
 
 def collect_incremental(date_from: date | None = None, date_to: date | None = None) -> dict[str, Any]:
@@ -208,8 +242,9 @@ def steps_for(command: str, arguments: argparse.Namespace) -> list[Step]:
     full_refresh = bool(getattr(arguments, "full_refresh", False))
     load_step = Step("load", lambda: load_serving_layer(full_refresh))
     if command == "historical":
+        replace_full = bool(getattr(arguments, "replace_full_dataset", False))
         return [
-            Step("ingest", lambda: ingest_historical(arguments.cache_file, arguments.sample)),
+            Step("ingest", lambda: ingest_historical(arguments.cache_file, arguments.sample, replace_full)),
             Step("stage", stage_full_load),
             Step("curate", curate),
             load_step,
@@ -273,6 +308,41 @@ def _record(settings: Settings, document: dict[str, Any]) -> bool:
     return True
 
 
+def _take_lock(settings: Settings, run_id: str, command: str, break_lock: bool) -> bool:
+    """Take the pipeline lock and tidy the run log; return True when this run holds the lock.
+
+    Raises :class:`PipelineLockedError` when another command holds a lock that
+    has not expired. A MongoDB outage is logged and does not stop the command
+    (the run log is best effort; the lake manifests remain the source of truth).
+    """
+    try:
+        with mongo_database(settings) as db:
+            holder = acquire_pipeline_lock(db, run_id, command, utc_now(), break_lock=break_lock)
+            if holder is not None:
+                raise PipelineLockedError(
+                    f"another pipeline run is in progress: {holder.get('command')} "
+                    f"(run {holder.get('holder')}, started {_iso(holder.get('acquired_at'))}, lock expires "
+                    f"{_iso(holder.get('expires_at'))}). Wait for it to finish; if that run was killed, "
+                    "repeat this command with --break-lock."
+                )
+            abandoned = mark_abandoned_runs(db, run_id)
+            if abandoned:
+                log.warning("older runs without a final status marked abandoned", extra={"runs": abandoned})
+    except PyMongoError as exc:
+        log.warning("pipeline lock not taken", extra={"error": f"{type(exc).__name__}: {exc}"})
+        return False
+    return True
+
+
+def _release_lock(settings: Settings, run_id: str) -> None:
+    """Release the pipeline lock of ``run_id``; a MongoDB outage is logged only."""
+    try:
+        with mongo_database(settings) as db:
+            release_pipeline_lock(db, run_id)
+    except PyMongoError as exc:
+        log.warning("pipeline lock not released", extra={"error": f"{type(exc).__name__}: {exc}"})
+
+
 def one_line_summary(
     command: str, run_id: str, status: str, seconds: float, records: list[StepRecord], error: str | None
 ) -> dict[str, Any]:
@@ -309,12 +379,15 @@ def run_command(
     settings: Settings | None = None,
     arguments: dict[str, Any] | None = None,
     completed: list[StepRecord] | None = None,
+    break_lock: bool = False,
 ) -> dict[str, Any]:
     """Run the steps of ``command``, store the run and return its one-line summary.
 
     ``completed`` holds steps that already ran outside this call (the
     scheduler's collection); they are recorded with the run. Raises
-    :class:`PipelineError` after the run document is written when a step failed.
+    :class:`PipelineError` after the run document is written when a step failed,
+    and :class:`PipelineLockedError` before anything runs when another command
+    holds the pipeline lock (``break_lock`` takes the lock over).
     """
     resolved = settings or get_settings()
     run_id = new_run_id()
@@ -341,17 +414,22 @@ def run_command(
 
     with run_context(run_id):
         log.info("pipeline command started", extra={"command": command, "arguments": arguments or {}})
-        _record(resolved, document(STATUS_RUNNING, list(completed or []), None))
+        locked = _take_lock(resolved, run_id, command, break_lock)
         try:
-            records, failure = execute_steps(steps)
+            _record(resolved, document(STATUS_RUNNING, list(completed or []), None))
+            try:
+                records, failure = execute_steps(steps)
+            finally:
+                stop_spark()
+            records = [*(completed or []), *records]
+            status = STATUS_SUCCESS if failure is None else STATUS_FAILED
+            error = None if failure is None else str(failure)
+            seconds = round(time.perf_counter() - clock, 3)
+            summary = one_line_summary(command, run_id, status, seconds, records, error)
+            _record(resolved, document(status, records, error))
         finally:
-            stop_spark()
-        records = [*(completed or []), *records]
-        status = STATUS_SUCCESS if failure is None else STATUS_FAILED
-        error = None if failure is None else str(failure)
-        seconds = round(time.perf_counter() - clock, 3)
-        summary = one_line_summary(command, run_id, status, seconds, records, error)
-        _record(resolved, document(status, records, error))
+            if locked:
+                _release_lock(resolved, run_id)
         log.info("pipeline command finished", extra=summary)
     if failure is not None:
         failure.summary = summary
@@ -539,6 +617,11 @@ def build_parser() -> argparse.ArgumentParser:
     source = historical.add_mutually_exclusive_group()
     source.add_argument("--cache-file", type=Path, help="reuse an archive that is already on disk")
     source.add_argument("--sample", action="store_true", help="ingest the committed sample archive")
+    historical.add_argument(
+        "--replace-full-dataset",
+        action="store_true",
+        help="with --sample: replace a full dataset by the sample on purpose (refused otherwise)",
+    )
 
     incremental = commands.add_parser("incremental", help="collect from the API, curate, load")
     incremental.add_argument(
@@ -546,13 +629,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     incremental.add_argument("--to", dest="date_to", type=date.fromisoformat, help="last day, YYYY-MM-DD")
 
-    commands.add_parser("curate", help="rebuild the curated dataset and aggregates from the raw layer")
+    curate_parser = commands.add_parser(
+        "curate", help="rebuild the curated dataset and aggregates from the raw layer"
+    )
 
     load = commands.add_parser("load", help="load the curated dataset into MongoDB")
     load.add_argument("--full-refresh", action="store_true", help="rewrite every document")
 
+    for flow in (historical, incremental, curate_parser, load):
+        flow.add_argument(
+            "--break-lock",
+            action="store_true",
+            help="take over the pipeline lock left by a run that was killed",
+        )
+
     status_parser = commands.add_parser("status", help="freshness, high-water mark, counts per layer")
     status_parser.add_argument("--pretty", action="store_true", help="indent the JSON output")
+
+    commands.add_parser(
+        "demo-bad-records",
+        help="curate tests/fixtures/bad_records.csv locally and print the rejected rows (lake untouched)",
+    )
     return parser
 
 
@@ -560,6 +657,8 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse and validate the command line."""
     parser = build_parser()
     arguments = parser.parse_args(argv)
+    if arguments.command == "historical" and arguments.replace_full_dataset and not arguments.sample:
+        parser.error("--replace-full-dataset only applies to --sample")
     if arguments.command == "incremental":
         if (arguments.date_from is None) != (arguments.date_to is None):
             parser.error("--from and --to must be given together")
@@ -571,6 +670,11 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point; returns the process exit code."""
     arguments = parse_arguments(argv)
+    if arguments.command == "demo-bad-records":
+        # Not a pipeline flow: no run log, no lock, and no job logging between the printed tables.
+        from scripts import demo_bad_records
+
+        return demo_bad_records.main([])
     setup_logging()
     if arguments.command == "status":
         print(json.dumps(status(), indent=2 if arguments.pretty else None, default=str))
@@ -582,7 +686,10 @@ def main(argv: list[str] | None = None) -> int:
     }
     try:
         summary = run_command(
-            arguments.command, steps_for(arguments.command, arguments), arguments=public_arguments
+            arguments.command,
+            steps_for(arguments.command, arguments),
+            arguments=public_arguments,
+            break_lock=bool(getattr(arguments, "break_lock", False)),
         )
     except PipelineError as failure:
         fallback = {"command": arguments.command, "status": STATUS_FAILED, "error": str(failure)}

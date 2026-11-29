@@ -13,6 +13,12 @@ Period parameters are ``YYYY-MM`` strings (both bounds inclusive). Most
 queries read the small aggregate collections; the two that need
 complaint-level fields (taxonomy era of a response, the day-level interval)
 read ``complaints``.
+
+The ``dashboard_*`` builders at the end (``DASHBOARD_QUERIES``) are not
+analytical questions: they are the exact pipelines the Streamlit pages send
+(``dashboard/data_access.py``, multi-select filters as ``$in``), written here
+so that the index benchmark measures what the dashboard really runs. A unit
+test compares each of them with the pipeline the dashboard builds.
 """
 
 from __future__ import annotations
@@ -21,7 +27,7 @@ import argparse
 import inspect
 import json
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -472,6 +478,114 @@ def tag_segments(date_from: str | None = None, date_to: str | None = None) -> Qu
         {"$sort": {"year": 1}},
     ]
     return QuerySpec(AGG_MONTHLY_CUBE, pipeline)
+
+
+# ------------------------------------------------- the dashboard's own queries
+def _roll_up(
+    match: dict[str, Any], dimensions: Sequence[str], measures: Sequence[str] = ("complaints",)
+) -> Pipeline:
+    """Return ``[$match, $group]`` summing ``measures`` per combination of ``dimensions``.
+
+    The same shape as ``dashboard.data_access.group_pipeline``: the ``$match``
+    stage is left out when there is no filter.
+    """
+    group: dict[str, Any] = {"_id": {name: f"${name}" for name in dimensions}}
+    group.update({name: {"$sum": f"${name}"} for name in measures})
+    return [*([{"$match": match}] if match else []), {"$group": group}]
+
+
+def _month_bounds(date_from: str | None, date_to: str | None) -> dict[str, Any]:
+    """Return the ``year_month`` condition of an inclusive period (empty when unbounded)."""
+    stages = _period_match(date_from, date_to)
+    return dict(stages[0]["$match"]) if stages else {}
+
+
+def dashboard_month_by_state(
+    date_from: str | None = None, date_to: str | None = None, states: Sequence[str | None] = ()
+) -> QuerySpec:
+    """Geography page: complaints per month and state under the period and the state filter.
+
+    Read from ``agg_monthly_cube``; the period bounds and the multi-select
+    state filter (``$in``) are the two keys of ``ix_month_state``.
+    """
+    match = _month_bounds(date_from, date_to)
+    if states:
+        match["state"] = {"$in": list(states)}
+    return QuerySpec(AGG_MONTHLY_CUBE, _roll_up(match, ("year_month", "state")))
+
+
+def dashboard_issue_labels(
+    date_from: str | None = None, date_to: str | None = None, sub_products: Sequence[str] = ()
+) -> QuerySpec:
+    """Issues page: the CFPB's issue and sub-issue labels per taxonomy era for a period.
+
+    Read from ``agg_issue_monthly``; the period and the sub-product filter are
+    the keys of ``ix_month_subproduct``.
+    """
+    match = _month_bounds(date_from, date_to)
+    if sub_products:
+        match["sub_product_std"] = {"$in": list(sub_products)}
+    return QuerySpec(AGG_ISSUE_MONTHLY, _roll_up(match, ("taxonomy_era", "issue_src", "sub_issue_src")))
+
+
+def dashboard_company_volumes(
+    date_from: str | None = None, date_to: str | None = None, sub_products: Sequence[str] = ()
+) -> QuerySpec:
+    """Companies page: complaint volume of every company label in a period.
+
+    Read from ``agg_company_monthly``; with no company chosen the period
+    leads, which is what ``ix_month_company`` is for.
+    """
+    match = _month_bounds(date_from, date_to)
+    if sub_products:
+        match["sub_product_std"] = {"$in": list(sub_products)}
+    return QuerySpec(AGG_COMPANY_MONTHLY, _roll_up(match, ("company",)))
+
+
+def dashboard_company_profile(
+    company: str, date_from: str | None = None, date_to: str | None = None
+) -> QuerySpec:
+    """Companies page: the monthly volume and timely counts of one company.
+
+    Read from ``agg_company_monthly``: an equality on ``company`` followed by
+    the period range, the key order of ``ix_company_month``.
+    """
+    match: dict[str, Any] = {"company": company, **_month_bounds(date_from, date_to)}
+    measures = ("complaints", "timely_yes", "timely_no", "timely_invalid")
+    return QuerySpec(AGG_COMPANY_MONTHLY, _roll_up(match, ("year_month",), measures))
+
+
+def dashboard_mixed_month_eras(months: Sequence[str], states: Sequence[str | None] = ()) -> QuerySpec:
+    """Issues page: complaints per taxonomy era and issue group in months where both taxonomies occur.
+
+    The only dashboard read of ``complaints`` (the era is not a dimension of
+    the cube). Each month is a half-open ``date_received`` range; with a state
+    filter the planner can also use ``ix_state_date`` instead of ``ix_date_received``.
+    """
+    if not months:
+        raise ValueError("at least one month is required")
+    ranges = [
+        {"date_received": {"$gte": month_start(month), "$lt": month_start(next_month(month))}}
+        for month in sorted(set(months))
+    ]
+    match: dict[str, Any] = dict(ranges[0]) if len(ranges) == 1 else {"$or": ranges}
+    if states:
+        match["state"] = {"$in": list(states)}
+    group = {
+        "_id": {"taxonomy_era": "$taxonomy_era", "issue_group_std": "$issue_group_std"},
+        "complaints": {"$sum": 1},
+    }
+    return QuerySpec(COMPLAINTS, [{"$match": match}, {"$group": group}])
+
+
+DASHBOARD_QUERIES: dict[str, Callable[..., QuerySpec]] = {
+    "dashboard_month_by_state": dashboard_month_by_state,
+    "dashboard_issue_labels": dashboard_issue_labels,
+    "dashboard_company_volumes": dashboard_company_volumes,
+    "dashboard_company_profile": dashboard_company_profile,
+    "dashboard_mixed_month_eras": dashboard_mixed_month_eras,
+}
+"""The pipelines the dashboard pages send, by name (measured by ``database.benchmark_indexes``)."""
 
 
 QUERIES: dict[str, Callable[..., QuerySpec]] = {

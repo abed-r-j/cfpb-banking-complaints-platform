@@ -477,6 +477,9 @@ from the files in this directory when they were written.
 - `{zip_name}`: the same file zipped with member name `{member_name}`, so the historical
   load can run on it exactly as on the real archive.
 - `{manifest_name}`: the counts below in machine-readable form.
+- `curated_sample.csv`: 200 curated rows (all columns of the curated schema) obtained by running the
+  curation rules on `{csv_name}`. It is written by `python -m scripts.make_curated_sample`, not by this
+  script; rebuild it after this one.
 
 ## Source
 

@@ -33,7 +33,10 @@ SORT_ORDER = "created_date_asc"
 RETRYABLE_STATUS_CODES = frozenset({424, 429})
 BACKOFF_BASE_SECONDS = 2.0
 BACKOFF_CAP_SECONDS = 120.0
-RETRY_AFTER_CAP_SECONDS = 600.0
+RETRY_AFTER_CAP_SECONDS = 120.0
+"""Longest ``Retry-After`` honoured: a server asking for more makes the run fail instead of hang."""
+CONNECT_TIMEOUT_SECONDS = 10.0
+"""Time allowed to open the connection; ``API_TIMEOUT_SECONDS`` bounds the wait for the response."""
 
 log = get_logger(__name__)
 
@@ -318,7 +321,9 @@ class CFPBClient:
         self._last_request_at = started
         self.request_count += 1
         try:
-            response = self.session.get(self.base_url, params=params, timeout=self.timeout_seconds)
+            # (connect, read): an unreachable host fails in seconds, a slow answer may take longer.
+            timeout = (min(CONNECT_TIMEOUT_SECONDS, self.timeout_seconds), self.timeout_seconds)
+            response = self.session.get(self.base_url, params=params, timeout=timeout)
             body = response.content
         except (
             requests.Timeout,

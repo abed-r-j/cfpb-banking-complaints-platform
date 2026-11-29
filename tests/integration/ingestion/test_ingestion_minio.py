@@ -1,9 +1,11 @@
 """Integration tests of the ingestion package against MinIO and MongoDB.
 
 Everything is written to the test bucket and the test database. Each test
-works under a prefix of its own (a random, clearly artificial ingest date or
-a fresh run identifier) and removes its objects afterwards, so tests of other
-modules that share the bucket are not disturbed.
+works under a prefix of its own (a fresh run identifier) and removes its
+objects afterwards, so tests of other modules that share the bucket are not
+disturbed. The historical load is the exception: whether an archive is
+"already ingested" depends on every archive in the bucket, so that test
+creates and removes a bucket of its own.
 """
 
 from __future__ import annotations
@@ -22,10 +24,10 @@ from pymongo import MongoClient
 from responses.registries import OrderedRegistry
 
 from config.run_ids import new_run_id
-from config.settings import Settings
+from config.settings import Settings, get_settings
 from ingestion import historical_load, incremental, run_log
 from ingestion.api_client import CFPBClient
-from ingestion.state import read_high_water_mark
+from ingestion.state import HighWaterMark, read_high_water_mark, write_high_water_mark
 from ingestion.storage import MIN_PART_SIZE_BYTES, LakeStorage, ObjectExistsError, ObjectNotFoundError
 from tests.unit.ingestion.conftest import make_body, make_hit
 
@@ -55,12 +57,21 @@ def scratch_prefix(lake: LakeStorage) -> Iterator[str]:
 
 
 @pytest.fixture
-def artificial_day(lake: LakeStorage, settings: Settings) -> Iterator[date]:
-    """An ingest date no real run can have; its full-load prefix is emptied after the test."""
-    day = date(1990, 1, 1) + timedelta(days=secrets.randbelow(3650))
-    delete_prefix(lake, settings.lake.full_load_prefix(day))
-    yield day
-    delete_prefix(lake, settings.lake.full_load_prefix(day))
+def private_lake() -> Iterator[tuple[Settings, LakeStorage]]:
+    """Settings and storage bound to an empty bucket that exists only for one test."""
+    patch = pytest.MonkeyPatch()
+    patch.setenv("LAKE_BUCKET", f"cfpb-lake-it-{secrets.token_hex(4)}-test")
+    get_settings.cache_clear()
+    settings = get_settings()
+    storage = LakeStorage.from_settings(settings)
+    storage.client.create_bucket(Bucket=storage.bucket)
+    try:
+        yield settings, storage
+    finally:
+        delete_prefix(storage, "")
+        storage.client.delete_bucket(Bucket=storage.bucket)
+        patch.undo()
+        get_settings.cache_clear()
 
 
 # ----------------------------------------------------------------- storage
@@ -150,13 +161,13 @@ def test_failed_upload_is_aborted_and_leaves_no_object(lake: LakeStorage, scratc
 
 
 def test_historical_load_of_the_sample_archive(
-    settings: Settings,
-    lake: LakeStorage,
-    artificial_day: date,
+    private_lake: tuple[Settings, LakeStorage],
     sample_zip_path: Path,
     sample_manifest: dict[str, Any],
 ) -> None:
+    settings, lake = private_lake
     layout = settings.lake
+    artificial_day = date(1990, 1, 1) + timedelta(days=secrets.randbelow(3650))
 
     first = historical_load.run(settings, sample=True, storage=lake, ingest_date=artificial_day)
 
@@ -174,17 +185,28 @@ def test_historical_load_of_the_sample_archive(
     assert manifest["extracted_sha256"] == sample_manifest["csv_sha256"]
     assert lake.sha256_of(manifest["extracted_object"]) == sample_manifest["csv_sha256"]
     assert lake.sha256_of(manifest["archive_object"]) == manifest["archive_sha256"]
-    assert manifest["bucket"] == "cfpb-lake-test"
+    assert manifest["bucket"] == settings.lake_bucket
+    assert manifest["bucket"].endswith("-test")
 
     second = historical_load.run(settings, sample=True, storage=lake, ingest_date=artificial_day)
 
     assert second.status == "already_ingested"
     assert second.manifest["run_id"] == first.run_id
     assert len(lake.list_keys(layout.full_load_prefix(artificial_day))) == 3
+
+    another_day = artificial_day + timedelta(days=7)
+    third = historical_load.run(settings, sample=True, storage=lake, ingest_date=another_day)
+
+    assert third.status == "already_ingested", "the same archive is not stored again on a later day"
+    assert third.manifest_object == first.manifest_object
+    assert lake.list_keys(layout.full_load_root_prefix()) == lake.list_keys(
+        layout.full_load_prefix(artificial_day)
+    )
     with MongoClient(settings.mongo_uri) as client:
         runs = client[settings.mongo_db][run_log.COLLECTION]
         assert runs.find_one({"_id": first.run_id})["run_type"] == "ingestion_historical"
         assert runs.find_one({"_id": second.run_id}) is None
+        assert runs.find_one({"_id": third.run_id}) is None
         runs.delete_one({"_id": first.run_id})
 
 
@@ -210,6 +232,10 @@ def test_incremental_run_end_to_end_with_mocked_api(settings: Settings, lake: La
     )
     result = None
     try:
+        # A replay advances the mark only past the mark in force, so the test sets one that is
+        # older than the replayed window (whatever was stored is put back afterwards).
+        earlier = HighWaterMark(date(2019, 6, 1), 1, "20190601T000000Z-00000000", datetime.now(UTC))
+        write_high_water_mark(lake, layout, earlier)
         result = incremental.run(
             settings, date_from=date(2019, 6, 3), date_to=date(2019, 6, 5), storage=lake, client=client
         )
@@ -231,7 +257,8 @@ def test_incremental_run_end_to_end_with_mocked_api(settings: Settings, lake: La
         ]
         mark = read_high_water_mark(lake, layout)
         assert mark is not None
-        assert mark.position >= (date(2019, 6, 5), 3262048)
+        assert mark.position == (date(2019, 6, 5), 3262048)
+        assert mark.updated_by_run == result.run_id
         with MongoClient(settings.mongo_uri) as mongo:
             document = mongo[settings.mongo_db][run_log.COLLECTION].find_one({"_id": result.run_id})
             assert document["status"] == "success"

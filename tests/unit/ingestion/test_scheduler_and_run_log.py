@@ -58,6 +58,7 @@ def test_job_cannot_overlap_and_coalesces_missed_runs() -> None:
     assert job.func is scheduler.run_cycle
     assert job.max_instances == 1
     assert job.coalesce is True
+    assert job.misfire_grace_time is None, "a cycle missed while the host slept must still run once"
     assert isinstance(job.trigger, IntervalTrigger)
     assert job.trigger.interval == timedelta(hours=12)
     assert not hasattr(job, "next_run_time")

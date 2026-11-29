@@ -8,11 +8,17 @@ Usage::
 
 A scheduled run collects ``[high-water mark - OVERLAP_DAYS, today (UTC)]``,
 because the API has no "updated since" filter and records keep changing for
-weeks. The window is cut into consecutive sub-windows of at most
+weeks. A scheduled window longer than ``MAX_SCHEDULED_WINDOW_DAYS`` is refused
+before any request (:class:`ScheduledWindowTooLongError`): it means the mark is
+far too old, and the answer is a set of bounded replays, not one huge
+collection. The window is cut into consecutive sub-windows of at most
 ``MAX_WINDOW_DAYS`` days that never share a boundary day (both API bounds are
-inclusive). Every response body is stored verbatim before it is parsed, a
-``run_manifest.json`` is written whatever the outcome, and the high-water
-mark advances only when the run ends as ``success`` or ``success_empty``.
+inclusive). Every response body is stored verbatim before it is parsed and a
+``run_manifest.json`` is written whatever the outcome of the collection. The
+high-water mark advances only when the run ends as ``success`` or
+``success_empty``, only after the manifest is stored (the manifest is what
+makes the pages eligible for curation), and never to a position at or before
+the mark in force, stored or initial.
 """
 
 from __future__ import annotations
@@ -51,6 +57,10 @@ log = get_logger(__name__)
 
 class ValidationError(Exception):
     """The records collected for a sub-window do not match what the API announced."""
+
+
+class ScheduledWindowTooLongError(ValueError):
+    """The scheduled window is longer than ``MAX_SCHEDULED_WINDOW_DAYS``; nothing was requested."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,21 +167,40 @@ def split_windows(start: date, end: date, max_days: int) -> list[DateWindow]:
     return windows
 
 
-def scheduled_window(mark: HighWaterMark, today: date, overlap_days: int) -> DateWindow:
-    """Return the window of a scheduled run: from ``overlap_days`` before the mark until today."""
+def scheduled_window(
+    mark: HighWaterMark, today: date, overlap_days: int, max_days: int | None = None
+) -> DateWindow:
+    """Return the window of a scheduled run: from ``overlap_days`` before the mark until today.
+
+    Raises :class:`ScheduledWindowTooLongError` when the window would span more
+    than ``max_days`` days (no limit when ``max_days`` is None).
+    """
     start = min(mark.date_received - timedelta(days=overlap_days), today)
-    return DateWindow(start, today)
+    window = DateWindow(start, today)
+    if max_days is not None and window.days > max_days:
+        raise ScheduledWindowTooLongError(
+            f"the scheduled window {window.start}..{window.end} spans {window.days} days, more than "
+            f"MAX_SCHEDULED_WINDOW_DAYS={max_days}: the high-water mark ({mark.date_received}, set by "
+            f"{mark.updated_by_run}) is too old. Catch up with bounded runs (--from/--to, oldest first; "
+            "each one advances the mark), or raise MAX_SCHEDULED_WINDOW_DAYS for one run."
+        )
+    return window
 
 
 def resolve_window(
-    date_from: date | None, date_to: date | None, mark: HighWaterMark, today: date, overlap_days: int
+    date_from: date | None,
+    date_to: date | None,
+    mark: HighWaterMark,
+    today: date,
+    overlap_days: int,
+    max_scheduled_days: int | None = None,
 ) -> DateWindow:
-    """Return the manual window when both bounds are given, else the scheduled window."""
+    """Return the manual window when both bounds are given, else the (bounded) scheduled window."""
     if (date_from is None) != (date_to is None):
         raise ValueError("--from and --to must be given together")
     if date_from is not None and date_to is not None:
         return DateWindow(date_from, date_to)
-    return scheduled_window(mark, today, overlap_days)
+    return scheduled_window(mark, today, overlap_days, max_scheduled_days)
 
 
 def record_position(hit: dict[str, Any]) -> tuple[date, int]:
@@ -338,19 +367,22 @@ def _final_status(collection: _Collection) -> str:
     return STATUS_SUCCESS if collection.record_count else STATUS_SUCCESS_EMPTY
 
 
-def _advance(
-    collection: _Collection, run_id: str, finished_at: datetime, stored: HighWaterMark | None
+def _candidate_mark(
+    collection: _Collection, run_id: str, finished_at: datetime, in_force: HighWaterMark
 ) -> HighWaterMark | None:
-    """Move the high-water mark to the latest record collected; never backwards."""
-    if collection.latest is None:
-        return stored
-    candidate = HighWaterMark(
+    """Return the mark this run may set, or None when it collected nothing later than ``in_force``.
+
+    ``in_force`` is the stored mark, or the initial mark when none is stored,
+    so a replay of an old window never produces a candidate. Nothing is written here.
+    """
+    if collection.latest is None or collection.latest <= in_force.position:
+        return None
+    return HighWaterMark(
         date_received=collection.latest[0],
         complaint_id=collection.latest[1],
         updated_by_run=run_id,
         updated_at=finished_at,
     )
-    return advance_high_water_mark(collection.storage, collection.layout, candidate)
 
 
 def run(
@@ -382,7 +414,14 @@ def run(
         mark_before = stored_mark or initial_high_water_mark(
             latest_full_load_manifest(storage, layout), started_at
         )
-        window = resolve_window(date_from, date_to, mark_before, today, settings.overlap_days)
+        window = resolve_window(
+            date_from,
+            date_to,
+            mark_before,
+            today,
+            settings.overlap_days,
+            settings.max_scheduled_window_days,
+        )
         windows = split_windows(window.start, window.end, settings.max_window_days)
         collection = _Collection(storage, settings, run_id, today)
         log.info(
@@ -410,8 +449,10 @@ def run(
                 status, error = STATUS_FAILED, f"{type(failure).__name__}: {failure}"
                 log.exception("incremental run failed unexpectedly", extra={"pages_kept": collection.pages})
         finished_at = datetime.now(UTC) if now is None else now
+        candidate = None
         if status in (STATUS_SUCCESS, STATUS_SUCCESS_EMPTY):
-            mark_after = _advance(collection, run_id, finished_at, stored_mark)
+            candidate = _candidate_mark(collection, run_id, finished_at, mark_before)
+            mark_after = candidate or stored_mark
         manifest = build_run_manifest(
             run_id=run_id,
             started_at=started_at,
@@ -428,6 +469,10 @@ def run(
         manifest_key = None if dry_run else layout.api_run_manifest(today, run_id)
         if manifest_key is not None:
             storage.put_json(manifest_key, manifest)
+        if candidate is not None:
+            # Last write of the run: the manifest above is what makes the pages
+            # eligible for curation, so the mark never runs ahead of the data.
+            advance_high_water_mark(storage, layout, candidate, floor=mark_before)
         result = IncrementalResult(
             run_id=run_id,
             status=status,

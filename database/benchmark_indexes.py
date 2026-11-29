@@ -2,6 +2,16 @@
 
     python -m database.benchmark_indexes [--runs 9] [--output-dir docs/evidence]
 
+The benchmark queries are of two kinds (see :func:`build_queries`):
+
+* the dashboard's own pipelines (``database.queries.DASHBOARD_QUERIES``, the
+  exact ``$match`` and ``$group`` the Streamlit pages send, multi-select
+  filters as ``$in``), one per aggregate collection plus the one complaint-level
+  read, so that every index the dashboard relies on has before/after evidence;
+* complaint-level drill-down queries that no dashboard page runs. They show
+  what the ``complaints`` indexes buy for ad hoc analysis in ``mongosh``,
+  including one case where an index does not pay off.
+
 For every benchmark query the script
 
 1. drops the query-only indexes of the collection (``_id`` and the unique
@@ -14,7 +24,13 @@ and writes ``index_benchmark.json`` (everything measured),
 ``index_benchmark.md`` (a table and a verdict per query) and appends one line
 to ``index_benchmark_history.jsonl`` (medians of every run). The verdicts are
 computed from the measurements, including the cases where an index does not
-help. The indexes are restored even when the benchmark fails.
+help.
+
+The indexes are restored in a ``finally`` block: after a failed query, after
+Ctrl+C and after ``docker stop`` (SIGTERM is turned into a normal exit). Only
+a hard kill or a crash of the machine can leave them dropped; any later load
+or ``python -m database.indexes`` creates them again, and the dashboard stays
+correct without them (only slower).
 
 Wall time is measured in the client (query, network and decoding included)
 after one warm-up run, so both phases read from a warm cache.
@@ -24,12 +40,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import statistics
 import sys
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from types import FrameType
 from typing import Any
 
 from pymongo.database import Database
@@ -50,7 +68,17 @@ from database.indexes import (
     ensure_indexes,
     secondary_specs_for,
 )
-from database.queries import QuerySpec, month_start, next_month, to_mongosh
+from database.queries import (
+    QuerySpec,
+    dashboard_company_profile,
+    dashboard_company_volumes,
+    dashboard_issue_labels,
+    dashboard_mixed_month_eras,
+    dashboard_month_by_state,
+    month_start,
+    next_month,
+    to_mongosh,
+)
 from database.run_log import utc_now
 
 log = get_logger(__name__)
@@ -84,6 +112,10 @@ CACHE_PRESSURE_SHARE = 0.5
 """Share of the cache above which collection scans are expected to cause evictions."""
 MEANINGFUL_SPEEDUP = 1.5
 """A median must improve by this factor before the verdict calls the index a gain."""
+MIXED_TAXONOMY_MONTH = "2017-04"
+"""The month in which both taxonomies were in use: the dashboard reads ``complaints`` for it."""
+DASHBOARD_STATES = 2
+"""States selected in the benchmarked multi-select filter (the largest ones)."""
 
 
 @dataclass(frozen=True)
@@ -117,27 +149,97 @@ def _period(first_month: str, last_month: str) -> dict[str, datetime]:
     return {"$gte": month_start(first_month), "$lt": month_start(next_month(last_month))}
 
 
-def _top_value(db: Database[MongoDocument], collection: str, field: str) -> Any:
-    """Return the non-null value of ``field`` with the most complaints in an aggregate collection."""
+def _top_values(db: Database[MongoDocument], collection: str, field: str, count: int) -> list[Any]:
+    """Return the ``count`` non-null values of ``field`` with the most complaints, largest first."""
     rows = list(
         db[collection].aggregate(
             [
                 {"$match": {field: {"$ne": None}}},
                 {"$group": {"_id": f"${field}", "complaints": {"$sum": "$complaints"}}},
                 {"$sort": {"complaints": -1, "_id": 1}},
-                {"$limit": 1},
+                {"$limit": count},
             ]
         )
     )
     if not rows:
         raise RuntimeError(f"{collection} is empty; load the serving layer before benchmarking")
-    return rows[0]["_id"]
+    return [row["_id"] for row in rows]
+
+
+def _top_value(db: Database[MongoDocument], collection: str, field: str) -> Any:
+    """Return the non-null value of ``field`` with the most complaints in an aggregate collection."""
+    return _top_values(db, collection, field, 1)[0]
+
+
+def dashboard_query(name: str, description: str, expectation: str, spec: QuerySpec) -> BenchmarkQuery:
+    """Wrap one of the dashboard's own pipelines (``[$match, $group]``) as a benchmark query."""
+    operators = [next(iter(stage)) for stage in spec.pipeline]
+    if operators != ["$match", "$group"]:
+        raise ValueError(f"{name}: a filtered dashboard pipeline is [$match, $group], got {operators}")
+    return BenchmarkQuery(
+        name,
+        description,
+        expectation,
+        spec.collection,
+        spec.pipeline[0]["$match"],
+        spec.pipeline[1]["$group"],
+    )
+
+
+def build_dashboard_queries(db: Database[MongoDocument], last_month: str) -> list[BenchmarkQuery]:
+    """Return the pipelines the dashboard pages send, with filter values that exist in the data."""
+    first_24, first_12 = _months_back(last_month, 23), _months_back(last_month, 11)
+    states = _top_values(db, AGG_MONTHLY_CUBE, "state", DASHBOARD_STATES)
+    sub_product = _top_value(db, AGG_MONTHLY_CUBE, "sub_product_std")
+    company = _top_value(db, AGG_COMPANY_MONTHLY, "company")
+    chosen = " and ".join(str(state) for state in states)
+    return [
+        dashboard_query(
+            "dashboard_month_by_state",
+            f"Dashboard, Geography page: complaints per month and state, last 24 months, states {chosen} "
+            "selected in the sidebar (agg_monthly_cube).",
+            "Period range then state $in: both are keys of ix_month_state, so only the cube documents "
+            "of those months and states are read.",
+            dashboard_month_by_state(first_24, last_month, states),
+        ),
+        dashboard_query(
+            "dashboard_issue_labels",
+            f"Dashboard, Issues page: CFPB issue and sub-issue labels per era, last 24 months, "
+            f"sub-product '{sub_product}' selected (agg_issue_monthly).",
+            "Period range then sub-product $in: the keys of ix_month_subproduct.",
+            dashboard_issue_labels(first_24, last_month, [sub_product]),
+        ),
+        dashboard_query(
+            "dashboard_company_volumes",
+            "Dashboard, Companies page: complaint volume of every company, last 12 months "
+            "(agg_company_monthly).",
+            "A period range and no company: ix_month_company bounds the scan to those months.",
+            dashboard_company_volumes(first_12, last_month),
+        ),
+        dashboard_query(
+            "dashboard_company_profile",
+            "Dashboard, Companies page: monthly volume and timely counts of the company with the most "
+            "complaints, last 24 months (agg_company_monthly).",
+            "Equality on company then the period range: the key order of ix_company_month.",
+            dashboard_company_profile(company, first_24, last_month),
+        ),
+        dashboard_query(
+            "dashboard_mixed_month_eras",
+            f"Dashboard, Issues page: complaints per taxonomy era and issue group in {MIXED_TAXONOMY_MONTH} "
+            f"(both taxonomies in use), states {chosen} selected. The dashboard's only read of complaints.",
+            "One month of date_received plus state $in: ix_date_received or ix_state_date bounds the "
+            "scan to that month instead of the whole collection.",
+            dashboard_mixed_month_eras([MIXED_TAXONOMY_MONTH], states),
+        ),
+    ]
 
 
 def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
     """Return the benchmark queries, parameterised with values that exist in the data.
 
-    The periods end at the latest month in the serving layer; the state, the
+    First the dashboard's own pipelines (:func:`build_dashboard_queries`), then
+    the complaint-level drill-down queries, which no dashboard page runs. The
+    periods end at the latest month in the serving layer; the state, the
     company and the response category are the largest ones, which is the
     hardest case for an index (the least selective equality).
     """
@@ -155,9 +257,11 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
     company = _top_value(db, AGG_COMPANY_MONTHLY, "company")
     month_key = {"$dateToString": {"date": "$date_received", "format": "%Y-%m"}}
     return [
+        *build_dashboard_queries(db, last_month),
         BenchmarkQuery(
             "state_monthly_trend",
-            f"Monthly complaints of the largest state ({state}) over the last 24 months.",
+            f"Drill-down, not a dashboard view: monthly complaints of the largest state ({state}) "
+            "over the last 24 months.",
             "Equality on state then a date range: ix_state_date bounds the scan to the matching documents.",
             COMPLAINTS,
             {"state": state, "date_received": last_24},
@@ -165,7 +269,8 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "sub_product_issue_responses",
-            f"Response mix for '{sub_product}' and '{issue_group}' over the last 12 months.",
+            f"Drill-down, not a dashboard view: response mix for '{sub_product}' and '{issue_group}' "
+            "over the last 12 months.",
             "Two equalities then a date range: ix_subproduct_issue_date serves all three predicates.",
             COMPLAINTS,
             {"sub_product_std": sub_product, "issue_group_std": issue_group, "date_received": last_12},
@@ -173,7 +278,8 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "company_profile",
-            "Monthly complaints of the company with the most complaints, whole history.",
+            "Drill-down, not a dashboard view: monthly complaints of the company with the most "
+            "complaints, whole history.",
             "Equality on a high-cardinality field: ix_company_date reads only that company's documents.",
             COMPLAINTS,
             {"company": company},
@@ -181,7 +287,8 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "recent_period_by_channel",
-            "Complaints per submission channel over the last 12 months (no other filter).",
+            "Drill-down, not a dashboard view: complaints per submission channel over the last 12 "
+            "months (no other filter).",
             "A range only: ix_date_received bounds the scan, but every matching document is still fetched.",
             COMPLAINTS,
             {"date_received": last_12},
@@ -189,7 +296,8 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "dominant_response_sub_products",
-            f"Sub-product mix of the most common response ('{response}') over the last 60 months.",
+            f"Drill-down, not a dashboard view: sub-product mix of the most common response "
+            f"('{response}') over the last 60 months.",
             "Low selectivity: the equality keeps most documents and the grouping field is not in the "
             "index, so an index scan plus a fetch per document may cost more than one collection scan.",
             COMPLAINTS,
@@ -198,7 +306,7 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "state_period_count",
-            f"Number of complaints of {state} over the last 24 months (a KPI tile).",
+            f"Drill-down, not a dashboard view: number of complaints of {state} over the last 24 months.",
             "Both predicates are in ix_state_date and no other field is needed: the count can be "
             "answered from the index alone.",
             COMPLAINTS,
@@ -207,7 +315,8 @@ def build_queries(db: Database[MongoDocument]) -> list[BenchmarkQuery]:
         ),
         BenchmarkQuery(
             "cube_state_period",
-            f"The same KPI read from agg_monthly_cube ({state}, last 24 months): the dashboard's path.",
+            f"The same count read from agg_monthly_cube ({state}, last 24 months, one state as an "
+            "equality): the collection the dashboard reads instead of complaints.",
             "The cube is small; ix_month_state narrows it further to the months and the state.",
             AGG_MONTHLY_CUBE,
             {"year_month": {"$gte": _months_back(last_month, 23), "$lte": last_month}, "state": state},
@@ -377,7 +486,9 @@ def run_benchmark(db: Database[MongoDocument], runs: int = DEFAULT_RUNS) -> dict
         for query in queries:
             results[query.name][PHASE_WITH] = measure(db, query, runs)
     finally:
+        # Also reached on Ctrl+C and on SIGTERM (see main): the indexes never stay dropped.
         ensure_indexes(db)
+        log.info("indexes restored", extra={"collections": collections})
     footprint = {name: index_footprint(db, name) for name in collections}
     freshness = db[PLATFORM_META].find_one({"_id": FRESHNESS_DOCUMENT_ID}) or {}
     server = db.client.server_info()
@@ -577,6 +688,11 @@ def history_entry(report: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _exit_on_sigterm(signum: int, frame: FrameType | None) -> None:
+    """Turn ``docker stop`` into a normal interpreter exit, so ``finally`` blocks run."""
+    raise SystemExit(143)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the benchmark against the configured database and write the two reports."""
     parser = argparse.ArgumentParser(description="Benchmark the serving-layer indexes.")
@@ -588,6 +704,8 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.runs < 1:
         parser.error("--runs must be at least 1")
     setup_logging()
+    # docker stop sends SIGTERM: leave through the finally block that restores the indexes.
+    signal.signal(signal.SIGTERM, _exit_on_sigterm)
     started = time.perf_counter()
     with mongo_database() as db:
         report = run_benchmark(db, arguments.runs)

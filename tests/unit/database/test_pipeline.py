@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import inspect
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -12,6 +14,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from pymongo.errors import ServerSelectionTimeoutError
 
 from scripts import pipeline
 from scripts.pipeline import (
@@ -19,6 +22,7 @@ from scripts.pipeline import (
     EXIT_OK,
     EXIT_QUALITY_GATE,
     PipelineError,
+    PipelineLockedError,
     QualityGateError,
     Step,
     execute_steps,
@@ -39,7 +43,22 @@ def recorded(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     documents: list[dict[str, Any]] = []
     monkeypatch.setattr(pipeline, "_record", lambda settings, document: documents.append(document) or True)
     monkeypatch.setattr(pipeline, "stop_spark", lambda: None)
+    monkeypatch.setattr(pipeline, "_take_lock", lambda settings, run_id, command, break_lock: True)
+    monkeypatch.setattr(pipeline, "_release_lock", lambda settings, run_id: None)
     return documents
+
+
+@pytest.fixture
+def lock_calls(recorded: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch) -> list[tuple[Any, ...]]:
+    """Record what happens to the pipeline lock instead of talking to MongoDB."""
+    calls: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(
+        pipeline,
+        "_take_lock",
+        lambda settings, run_id, command, break_lock: calls.append(("take", command, break_lock)) or True,
+    )
+    monkeypatch.setattr(pipeline, "_release_lock", lambda settings, run_id: calls.append(("release", run_id)))
+    return calls
 
 
 def _fail(message: str) -> dict[str, Any]:
@@ -53,6 +72,24 @@ def test_historical_accepts_a_cache_file_or_the_sample_but_not_both() -> None:
     assert parse_arguments(["historical", "--sample"]).sample is True
     with pytest.raises(SystemExit):
         parse_arguments(["historical", "--sample", "--cache-file", "x.zip"])
+
+
+def test_replacing_a_full_dataset_by_the_sample_needs_an_explicit_flag() -> None:
+    assert parse_arguments(["historical", "--sample"]).replace_full_dataset is False
+    assert parse_arguments(["historical", "--sample", "--replace-full-dataset"]).replace_full_dataset is True
+    with pytest.raises(SystemExit):
+        parse_arguments(["historical", "--replace-full-dataset"])
+    with pytest.raises(SystemExit):
+        parse_arguments(["historical", "--cache-file", "x.zip", "--replace-full-dataset"])
+
+
+def test_break_lock_exists_for_the_flows_and_only_for_them() -> None:
+    for argv in (["historical"], ["incremental"], ["curate"], ["load"]):
+        assert parse_arguments(argv).break_lock is False
+        assert parse_arguments([*argv, "--break-lock"]).break_lock is True
+    for argv in (["status"], ["demo-bad-records"]):
+        with pytest.raises(SystemExit):
+            parse_arguments([*argv, "--break-lock"])
 
 
 def test_incremental_needs_both_bounds_in_order() -> None:
@@ -94,7 +131,9 @@ def test_status_has_no_steps() -> None:
 def test_step_arguments_reach_the_stage_functions(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, Any]] = []
     monkeypatch.setattr(
-        pipeline, "ingest_historical", lambda cache, sample: calls.append(("ingest", (cache, sample))) or {}
+        pipeline,
+        "ingest_historical",
+        lambda cache, sample, replace: calls.append(("ingest", (cache, sample, replace))) or {},
     )
     monkeypatch.setattr(
         pipeline, "collect_incremental", lambda start, end: calls.append(("collect", (start, end))) or {}
@@ -105,10 +144,13 @@ def test_step_arguments_reach_the_stage_functions(monkeypatch: pytest.MonkeyPatc
     incremental = parse_arguments(["incremental", "--from", "2026-11-01", "--to", "2026-11-02"])
     steps_for("incremental", incremental)[0].action()
     steps_for("load", parse_arguments(["load", "--full-refresh"]))[0].action()
+    forced = parse_arguments(["historical", "--sample", "--replace-full-dataset"])
+    steps_for("historical", forced)[0].action()
     assert calls == [
-        ("ingest", (Path("a.zip"), False)),
+        ("ingest", (Path("a.zip"), False, False)),
         ("collect", (date(2026, 11, 1), date(2026, 11, 2))),
         ("load", True),
+        ("ingest", (None, True, True)),
     ]
 
 
@@ -214,6 +256,136 @@ def test_quality_gate_failure_has_its_own_exit_code_and_skips_the_load(
     assert printed["steps"]["curate"]["status"] == "failed"
     assert printed["steps"]["load"]["status"] == "skipped"
     assert printed["raw_records"] == 3
+
+
+def test_refused_sample_fails_the_command_before_staging_curation_or_load(
+    recorded: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """``historical --sample`` on a stack that holds a full archive: exit 1, nothing downstream runs."""
+    from ingestion.historical_load import SampleOverFullLoadError
+
+    ran: list[str] = []
+
+    def refuse(cache_file: Any, sample: bool, replace_full_dataset: bool) -> dict[str, Any]:
+        assert (sample, replace_full_dataset) == (True, False)
+        raise SampleOverFullLoadError("refusing to ingest the sample: pass --replace-full-dataset")
+
+    monkeypatch.setattr(pipeline, "ingest_historical", refuse)
+    monkeypatch.setattr(pipeline, "stage_full_load", lambda: ran.append("stage") or {})
+    monkeypatch.setattr(pipeline, "curate", lambda: ran.append("curate") or {})
+    monkeypatch.setattr(pipeline, "load_serving_layer", lambda full_refresh=False: ran.append("load") or {})
+
+    assert pipeline.main(["historical", "--sample"]) == EXIT_FAILED
+
+    assert ran == []
+    printed = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert printed["status"] == "failed"
+    assert "--replace-full-dataset" in printed["error"]
+    assert printed["steps"] == {
+        "ingest": {"status": "failed", "seconds": printed["steps"]["ingest"]["seconds"]},
+        "stage": {"status": "skipped", "seconds": 0.0},
+        "curate": {"status": "skipped", "seconds": 0.0},
+        "load": {"status": "skipped", "seconds": 0.0},
+    }
+
+
+# ---------------------------------------------------------------------- lock
+def test_command_takes_the_lock_first_and_releases_it_even_when_a_step_fails(
+    lock_calls: list[tuple[Any, ...]], recorded: list[dict[str, Any]]
+) -> None:
+    summary = run_command("load", [Step("load", dict)], break_lock=True)
+    assert lock_calls == [("take", "load", True), ("release", summary["run_id"])]
+
+    lock_calls.clear()
+    with pytest.raises(PipelineError):
+        run_command("curate", [Step("curate", lambda: _fail("spark died"))])
+    assert [call[:2] for call in lock_calls] == [("take", "curate"), ("release", recorded[-1]["_id"])]
+
+
+def test_command_stops_before_its_first_step_when_another_run_holds_the_lock(
+    recorded: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    ran: list[str] = []
+    released: list[str] = []
+
+    def held(settings: Any, run_id: str, command: str, break_lock: bool) -> bool:
+        raise PipelineLockedError("another pipeline run is in progress: incremental (run x)")
+
+    monkeypatch.setattr(pipeline, "_take_lock", held)
+    monkeypatch.setattr(pipeline, "_release_lock", lambda settings, run_id: released.append(run_id))
+    monkeypatch.setattr(pipeline, "curate", lambda: ran.append("curate") or {})
+
+    assert pipeline.main(["curate"]) == EXIT_FAILED
+
+    assert ran == [] and recorded == [] and released == []
+    printed = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert printed == {
+        "command": "curate",
+        "status": "failed",
+        "error": "another pipeline run is in progress: incremental (run x)",
+    }
+
+
+@contextmanager
+def _fake_database(settings: Any = None) -> Iterator[str]:
+    yield "db"
+
+
+def test_take_lock_refuses_names_the_holder_and_tidies_the_run_log(monkeypatch: pytest.MonkeyPatch) -> None:
+    holder = {
+        "holder": "20261204T080000Z-0000aaaa",
+        "command": "incremental",
+        "acquired_at": datetime(2026, 12, 4, 8, 0, tzinfo=UTC),
+        "expires_at": datetime(2026, 12, 4, 10, 0, tzinfo=UTC),
+    }
+    asked: list[bool] = []
+    tidied: list[str] = []
+    monkeypatch.setattr(pipeline, "mongo_database", _fake_database)
+    monkeypatch.setattr(pipeline, "mark_abandoned_runs", lambda db, run_id: tidied.append(run_id) or [])
+    monkeypatch.setattr(
+        pipeline,
+        "acquire_pipeline_lock",
+        lambda db, run_id, command, now, break_lock: asked.append(break_lock) or holder,
+    )
+    with pytest.raises(PipelineLockedError) as refused:
+        pipeline._take_lock(None, "20261204T083000Z-0000bbbb", "curate", False)
+    message = str(refused.value)
+    assert "incremental" in message and "20261204T080000Z-0000aaaa" in message
+    assert "2026-12-04T10:00:00+00:00" in message and "--break-lock" in message
+    assert tidied == [], "the run log is tidied only by the run that holds the lock"
+
+    monkeypatch.setattr(
+        pipeline,
+        "acquire_pipeline_lock",
+        lambda db, run_id, command, now, break_lock: asked.append(break_lock),
+    )
+    assert pipeline._take_lock(None, "20261204T083000Z-0000bbbb", "curate", True) is True
+    assert asked == [False, True]
+    assert tidied == ["20261204T083000Z-0000bbbb"]
+
+
+def test_a_mongodb_outage_does_not_block_a_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    @contextmanager
+    def unreachable(settings: Any = None) -> Iterator[str]:
+        raise ServerSelectionTimeoutError("mongo:27017: timed out")
+        yield "db"
+
+    monkeypatch.setattr(pipeline, "mongo_database", unreachable)
+    assert pipeline._take_lock(None, "20261204T083000Z-0000bbbb", "curate", False) is False
+    pipeline._release_lock(None, "20261204T083000Z-0000bbbb")
+
+
+def test_demo_bad_records_is_dispatched_without_lock_or_run_log(
+    recorded: list[dict[str, Any]], lock_calls: list[tuple[Any, ...]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import demo_bad_records
+
+    received: list[list[str]] = []
+    monkeypatch.setattr(demo_bad_records, "main", lambda argv: received.append(argv) or 0)
+
+    assert pipeline.main(["demo-bad-records"]) == EXIT_OK
+    assert received == [[]]
+    assert recorded == [] and lock_calls == []
 
 
 def test_curate_step_raises_when_nothing_was_published(monkeypatch: pytest.MonkeyPatch) -> None:

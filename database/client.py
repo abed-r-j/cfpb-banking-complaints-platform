@@ -25,6 +25,8 @@ AGG_STATE_SUMMARY = "agg_state_summary"
 PIPELINE_RUNS = "pipeline_runs"
 QUALITY_REPORTS = "quality_reports"
 PLATFORM_META = "platform_meta"
+PIPELINE_LOCKS = "pipeline_locks"
+"""One document: the lock that keeps two pipeline commands from running at the same time."""
 
 AGGREGATE_COLLECTIONS: tuple[str, ...] = (
     AGG_MONTHLY_CUBE,

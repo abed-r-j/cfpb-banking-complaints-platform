@@ -10,6 +10,9 @@ from the files in this directory when they were written.
 - `complaints_sample.csv.zip`: the same file zipped with member name `complaints.csv`, so the historical
   load can run on it exactly as on the real archive.
 - `sample_manifest.json`: the counts below in machine-readable form.
+- `curated_sample.csv`: 200 curated rows (all columns of the curated schema) obtained by running the
+  curation rules on `complaints_sample.csv`. It is written by `python -m scripts.make_curated_sample`, not by this
+  script; rebuild it after this one.
 
 ## Source
 

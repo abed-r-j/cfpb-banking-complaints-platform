@@ -1,9 +1,24 @@
 """Index definitions of the serving layer, each with the query it exists for.
 
-Compound indexes follow the ESR rule (Equality, Sort, Range): the field the
-dashboard filters by equality comes first and the ``date_received`` range
-last, so the index bounds cover exactly the documents of the filter.
-``database/benchmark_indexes.py`` measures every decision made here.
+Two key orders are used, for two different access patterns:
+
+* ``complaints``: compound indexes follow the ESR rule (Equality, Sort,
+  Range), the filtered field first and the ``date_received`` range last, so
+  the index bounds cover exactly the documents of the filter. The dashboard
+  reads ``complaints`` in one place only (complaints per taxonomy era and
+  issue group in a month where both taxonomies occur,
+  ``dashboard.data_access.mixed_month_pipeline``); the other uses are ad hoc
+  drill-down queries, and each rationale below says which.
+* the aggregate collections, which every dashboard page reads: the period
+  (``year_month`` or ``year``) leads, because every view bounds the period
+  while the categorical filters are optional multi-selects (``$in``), not
+  single equalities. ``ix_company_month`` is the exception: the company
+  profile filters on one company by equality.
+
+``database/benchmark_indexes.py`` measures the dashboard's own pipelines on
+the aggregate indexes and on ``complaints``, plus drill-down queries on the
+``complaints`` indexes; ``ix_channel_date`` and ``ix_year_state`` are not
+measured separately.
 
 Run ``python -m database.indexes`` to create the indexes, or
 ``python -m database.indexes --markdown`` to print the table used in
@@ -64,67 +79,75 @@ INDEX_SPECS: tuple[IndexSpec, ...] = (
         COMPLAINTS,
         "ix_date_received",
         (("date_received", ASCENDING),),
-        "Period filter with no other filter, latest-date lookup for freshness, sort by date.",
+        "Whole months of date_received: the dashboard's one complaint-level read (era by issue group "
+        "in a mixed-taxonomy month) and period drill-down.",
     ),
     IndexSpec(
         COMPLAINTS,
         "ix_state_date",
         (("state", ASCENDING), ("date_received", ASCENDING)),
-        "State filter (equality) plus period (range): the geographic drill-down.",
+        "State filter plus period (range): the dashboard's mixed-month read under a state filter, and "
+        "the geographic drill-down.",
     ),
     IndexSpec(
         COMPLAINTS,
         "ix_subproduct_issue_date",
         (("sub_product_std", ASCENDING), ("issue_group_std", ASCENDING), ("date_received", ASCENDING)),
-        "Sub-product and issue-group filters (equality) plus period (range): the issue-mix views.",
+        "Sub-product and issue-group filters plus period (range): the dashboard's mixed-month read "
+        "under those filters, and issue drill-down.",
     ),
     IndexSpec(
         COMPLAINTS,
         "ix_company_date",
         (("company", ASCENDING), ("date_received", ASCENDING)),
-        "Company filter (equality, very selective) plus period (range): the company profile.",
+        "Company (equality, very selective) plus period (range): ad hoc drill-down into one company's "
+        "complaints; no dashboard page reads it (the company pages use agg_company_monthly).",
     ),
     IndexSpec(
         COMPLAINTS,
         "ix_channel_date",
         (("submitted_via", ASCENDING), ("date_received", ASCENDING)),
-        "Submission-channel filter (equality) plus period (range): the channel-shift view.",
+        "Submission-channel filter plus period (range): the dashboard's mixed-month read under a "
+        "channel filter, and channel drill-down.",
     ),
     IndexSpec(
         COMPLAINTS,
         "ix_response_date",
         (("company_response_std", ASCENDING), ("date_received", ASCENDING)),
-        "Response-category filter (equality) plus period (range): useful for the rare categories only.",
+        "Response category plus period (range): ad hoc drill-down only, kept as the measured "
+        "counter-example (it pays off for the rare categories, not for the dominant one).",
     ),
     IndexSpec(
         AGG_MONTHLY_CUBE,
         "ix_month_state",
         (("year_month", ASCENDING), ("state", ASCENDING)),
-        "Every dashboard view bounds the period first; the state follows for the map and state filter.",
+        "Every dashboard page bounds the period first; the state follows for the map and the state "
+        "filter (a multi-select, sent as $in).",
     ),
     IndexSpec(
         AGG_ISSUE_MONTHLY,
         "ix_month_subproduct",
         (("year_month", ASCENDING), ("sub_product_std", ASCENDING)),
-        "Issue and sub-issue breakdown for a period, optionally for one sub-product.",
+        "Issues page: issue and sub-issue labels for a period, optionally for selected sub-products.",
     ),
     IndexSpec(
         AGG_COMPANY_MONTHLY,
         "ix_month_company",
         (("year_month", ASCENDING), ("company", ASCENDING)),
-        "Company shares for a period (the top-companies view).",
+        "Companies page: volume of every company for a period (no company chosen, so the period leads).",
     ),
     IndexSpec(
         AGG_COMPANY_MONTHLY,
         "ix_company_month",
         (("company", ASCENDING), ("year_month", ASCENDING)),
-        "Monthly series of one company (equality on company, then the period range).",
+        "Companies page: monthly series of one company (equality on company, then the period range).",
     ),
     IndexSpec(
         AGG_STATE_SUMMARY,
         "ix_year_state",
         (("year", ASCENDING), ("state", ASCENDING)),
-        "Complaints per 100,000 residents for one year (the state map).",
+        "One year of the state summary (named query state_complaints_per_100k); the dashboard reads "
+        "this small collection whole.",
     ),
     IndexSpec(
         PIPELINE_RUNS,

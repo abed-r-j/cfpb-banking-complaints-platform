@@ -15,10 +15,15 @@ What one run does:
 4. counts the data rows with Python's CSV parser on the same stream and checks the header;
 5. writes ``manifest.json`` with sizes, SHA-256 digests and counts.
 
-Idempotency: when today's prefix already holds a manifest for the same archive
-(same HTTP ETag or same SHA-256) nothing is written and the status is
-``already_ingested``. A different archive on the same day goes to a
-``run_id=<run_id>/`` sub-prefix, so no raw object is ever replaced.
+Idempotency: when the newest archive in the raw layer, whatever its ingest
+date, is the same archive (same SHA-256, or same HTTP ETag for a download)
+nothing is written and the status is ``already_ingested``. A different archive
+on the same day goes to a ``run_id=<run_id>/`` sub-prefix, so no raw object is
+ever replaced.
+
+Sample guard: the newest archive is the input of staging and curation, so the
+committed sample is refused (:class:`SampleOverFullLoadError`) when the raw
+layer already holds a real archive, unless ``--replace-full-dataset`` is given.
 """
 
 from __future__ import annotations
@@ -77,8 +82,12 @@ class SourceDownloadError(Exception):
     """The archive could not be downloaded."""
 
 
+class SampleOverFullLoadError(Exception):
+    """The sample would replace a full dataset: the raw layer already holds a real archive."""
+
+
 class ArchiveAlreadyIngestedError(Exception):
-    """The published archive has the ETag of an archive that is already in today's prefix."""
+    """The published archive has the ETag of the newest archive already in the raw layer."""
 
     def __init__(self, etag: str) -> None:
         super().__init__(f"archive with ETag {etag} is already ingested")
@@ -275,7 +284,7 @@ def download_archive(
     """Download ``url`` to ``destination`` with a streaming GET, retrying transient failures.
 
     Raises :class:`ArchiveAlreadyIngestedError` without reading the body when
-    the response ``ETag`` is in ``known_etags`` (the archive was already ingested today).
+    the response ``ETag`` is in ``known_etags`` (the newest archive already in the raw layer).
     """
     attempts_allowed = max_retries + 1
     for attempt in range(1, attempts_allowed + 1):
@@ -336,6 +345,28 @@ def latest_full_load_manifest(storage: ObjectStore, layout: LakeLayout) -> dict[
     """Return the manifest of the most recently ingested archive, or None when there is none."""
     manifests = list_full_load_manifests(storage, layout)
     return manifests[-1] if manifests else None
+
+
+SAMPLE_MODE = "sample"
+
+
+def full_dataset_manifests(manifests: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the manifests of real archives (everything that is not the committed sample)."""
+    return [manifest for manifest in manifests if manifest.get("acquisition_mode") != SAMPLE_MODE]
+
+
+def refuse_sample_over_full_dataset(known: list[dict[str, Any]], bucket: str) -> None:
+    """Raise :class:`SampleOverFullLoadError` when ``known`` holds the manifest of a real archive."""
+    full = full_dataset_manifests(known)
+    if not full:
+        return
+    newest = full[-1]
+    raise SampleOverFullLoadError(
+        f"refusing to ingest the sample: bucket {bucket!r} already holds a full archive "
+        f"({newest['manifest_object']}, {newest.get('record_count')} rows). The sample would become the "
+        "newest archive, and staging, curation and the MongoDB load would replace the full dataset with "
+        "it. Use an empty stack for the sample, or pass --replace-full-dataset to do it on purpose."
+    )
 
 
 def _same_archive(manifest: dict[str, Any], *, sha256: str | None, etag: str | None) -> bool:
@@ -493,6 +524,7 @@ def run(
     source_url: str | None = None,
     sample: bool = False,
     probe: bool = True,
+    replace_full_dataset: bool = False,
     storage: ObjectStore | None = None,
     session: requests.Session | None = None,
     ingest_date: date | None = None,
@@ -504,6 +536,10 @@ def run(
     sample, otherwise ``source_url`` (default ``CFPB_ZIP_URL``) is downloaded.
     ``probe=False`` skips the header request that documents a cached archive.
     ``ingest_date`` defaults to today (UTC); ``sleep`` is the wait used between download retries.
+
+    Raises :class:`SampleOverFullLoadError` when ``sample`` is requested while
+    the raw layer holds a real archive and ``replace_full_dataset`` is false:
+    nothing is written in that case.
     """
     settings = settings or get_settings()
     storage = storage or LakeStorage.from_settings(settings)
@@ -516,8 +552,14 @@ def run(
     url = source_url or settings.cfpb_zip_url
 
     with run_context(run_id):
-        todays = list_full_load_manifests(storage, layout, ingest_date)
-        known_etags = frozenset(manifest["etag"] for manifest in todays if manifest.get("etag"))
+        known = list_full_load_manifests(storage, layout)
+        if sample and not replace_full_dataset:
+            refuse_sample_over_full_dataset(known, settings.lake_bucket)
+        # Only the newest archive counts: it is the one staging and curation read. An
+        # older copy of the same archive does not make this run a no-op, otherwise a
+        # full archive could never be put back in front of a sample.
+        newest = known[-1:]
+        known_etags = frozenset(manifest["etag"] for manifest in newest if manifest.get("etag"))
         log.info(
             "historical load started",
             extra={"ingest_date": ingest_date.isoformat(), "bucket": settings.lake_bucket, "source_url": url},
@@ -533,7 +575,10 @@ def run(
                 known_etags=known_etags,
                 sleep=sleep,
             ) as source:
-                existing = _find_existing(todays, sha256=source.sha256, etag=source.etag)
+                # A file on disk is identified by its content only: the probed ETag
+                # describes the archive published today, not necessarily this file.
+                etag = source.etag if source.mode == "download" else None
+                existing = _find_existing(newest, sha256=source.sha256, etag=etag)
                 if existing is not None:
                     return _already_ingested(existing, run_id, ingest_date, clock_started)
                 day_is_taken = bool(storage.list_keys(layout.full_load_prefix(ingest_date)))
@@ -555,7 +600,7 @@ def run(
                     member_modified=member_modified,
                 )
         except ArchiveAlreadyIngestedError as signal:
-            existing = _find_existing(todays, sha256=None, etag=signal.etag)
+            existing = _find_existing(newest, sha256=None, etag=signal.etag)
             if existing is None:
                 raise
             return _already_ingested(existing, run_id, ingest_date, clock_started)
@@ -587,10 +632,10 @@ def run(
 
 
 def _find_existing(
-    todays: list[dict[str, Any]], *, sha256: str | None, etag: str | None
+    manifests: list[dict[str, Any]], *, sha256: str | None, etag: str | None
 ) -> dict[str, Any] | None:
-    """Return today's manifest of the archive identified by ``sha256`` or ``etag``, if there is one."""
-    return next((m for m in todays if _same_archive(m, sha256=sha256, etag=etag)), None)
+    """Return the manifest of the archive identified by ``sha256`` or ``etag``, if it is in ``manifests``."""
+    return next((m for m in manifests if _same_archive(m, sha256=sha256, etag=etag)), None)
 
 
 def _already_ingested(
@@ -605,7 +650,7 @@ def _already_ingested(
         manifest=manifest,
         duration_seconds=round(time.monotonic() - clock_started, 3),
     )
-    log.info("archive already ingested today, nothing written", extra=result.summary())
+    log.info("archive already ingested, nothing written", extra=result.summary())
     return result
 
 
@@ -623,6 +668,11 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         action="store_true",
         help="with --cache-file: do not request the published archive's headers",
     )
+    parser.add_argument(
+        "--replace-full-dataset",
+        action="store_true",
+        help="with --sample: ingest the sample although the raw layer already holds a full archive",
+    )
     return parser.parse_args(argv)
 
 
@@ -636,7 +686,12 @@ def main(argv: list[str] | None = None) -> int:
             source_url=args.source_url,
             sample=args.sample,
             probe=not args.no_probe,
+            replace_full_dataset=args.replace_full_dataset,
         )
+    except SampleOverFullLoadError as refusal:
+        log.error("historical load refused", extra={"error": str(refusal)})
+        print(json.dumps({"command": "historical_load", "status": "refused", "error": str(refusal)}))
+        return 1
     except Exception:
         log.exception("historical load failed")
         print(json.dumps({"command": "historical_load", "status": "failed"}))

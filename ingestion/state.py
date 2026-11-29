@@ -7,6 +7,9 @@ Format (``state/cfpb_api/high_water_mark.json``)::
 The mark is the latest record successfully collected. It only ever moves
 forward: :func:`advance_high_water_mark` ignores a candidate that is not
 strictly later than the stored mark, so a replay of an old window is harmless.
+When no mark is stored yet, the collector applies the same rule against the
+initial mark (:func:`initial_high_water_mark`, passed as ``floor``): a replay
+of a window older than the archive stores nothing.
 """
 
 from __future__ import annotations
@@ -69,14 +72,20 @@ def write_high_water_mark(storage: ObjectStore, layout: LakeLayout, mark: HighWa
 
 
 def advance_high_water_mark(
-    storage: ObjectStore, layout: LakeLayout, candidate: HighWaterMark
-) -> HighWaterMark:
-    """Store ``candidate`` when it is strictly later than the stored mark; return the mark now in force."""
+    storage: ObjectStore, layout: LakeLayout, candidate: HighWaterMark, floor: HighWaterMark | None = None
+) -> HighWaterMark | None:
+    """Store ``candidate`` when it is strictly later than the mark in force; return the stored mark.
+
+    The mark in force is the stored one, or ``floor`` (the initial mark of a
+    lake without a stored mark) when nothing is stored. Returns None when
+    nothing is stored and the candidate is not later than ``floor``.
+    """
     current = read_high_water_mark(storage, layout)
-    if current is not None and candidate.position <= current.position:
+    in_force = current or floor
+    if in_force is not None and candidate.position <= in_force.position:
         log.info(
             "high-water mark kept (candidate is not later)",
-            extra={"current": current.to_document(), "candidate": candidate.to_document()},
+            extra={"current": in_force.to_document(), "candidate": candidate.to_document()},
         )
         return current
     write_high_water_mark(storage, layout, candidate)

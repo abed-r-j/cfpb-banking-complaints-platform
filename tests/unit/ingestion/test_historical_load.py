@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import zipfile
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ from config.run_ids import is_valid_run_id
 from config.settings import SOURCE_CSV_HEADER, Settings
 from ingestion import historical_load
 from ingestion.historical_load import (
+    SampleOverFullLoadError,
     SourceDownloadError,
     SourceFormatError,
     iter_text_lines,
@@ -227,6 +228,146 @@ def test_different_archive_on_the_same_day_goes_to_a_run_sub_prefix(
     assert third.manifest_object == f"{sub_prefix}manifest.json"
 
 
+# ----------------------------------------------------------------- idempotency across days
+
+
+def test_same_archive_on_a_later_day_is_already_ingested(
+    settings: Settings, storage: InMemoryStorage, other_zip: Path
+) -> None:
+    """The check looks at the newest archive whatever its ingest date, not at today's prefix only."""
+    first = historical_load.run(settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY)
+    objects_after_first = dict(storage.objects)
+
+    week_later = DAY + timedelta(days=6)
+    second = historical_load.run(
+        settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=week_later
+    )
+
+    assert second.status == "already_ingested"
+    assert second.manifest_object == first.manifest_object
+    assert storage.objects == objects_after_first
+    assert storage.list_keys(settings.lake.full_load_prefix(week_later)) == []
+
+
+@responses.activate
+def test_cached_file_is_identified_by_its_content_not_by_the_published_etag(
+    settings: Settings, storage: InMemoryStorage, tmp_path: Path
+) -> None:
+    """A different file of the same size is ingested although the probe attributes the known ETag to it."""
+    first_file, second_file = tmp_path / "first.zip", tmp_path / "second.zip"
+    for path, complaint_id in ((first_file, 1), (second_file, 9)):
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as archive:
+            info = zipfile.ZipInfo("complaints.csv", date_time=(2026, 11, 28, 10, 17, 54))
+            archive.writestr(info, HEADER_LINE + csv_row("Checking or savings account", complaint_id))
+    assert first_file.stat().st_size == second_file.stat().st_size
+    headers = {"ETag": '"abc-45"', "Last-Modified": "Sat, 28 Nov 2026 10:17:55 GMT"}
+    responses.get(ZIP_URL, body=first_file.read_bytes(), headers=headers, auto_calculate_content_length=True)
+    first = historical_load.run(settings, cache_file=first_file, storage=storage, ingest_date=DAY)
+
+    second = historical_load.run(
+        settings, cache_file=second_file, storage=storage, ingest_date=DAY + timedelta(days=1)
+    )
+
+    assert first.manifest["etag"] == second.manifest["etag"] == '"abc-45"'
+    assert second.status == "ingested"
+    assert second.manifest["archive_sha256"] != first.manifest["archive_sha256"]
+
+
+def test_an_older_copy_does_not_hide_a_newer_different_archive(
+    settings: Settings, storage: InMemoryStorage, other_zip: Path, tmp_path: Path
+) -> None:
+    """Only the newest archive makes a run a no-op: re-ingesting an earlier one puts it back in front."""
+    newer = make_zip(tmp_path / "newer.zip", [csv_row("Checking or savings account", 7)])
+    historical_load.run(settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY)
+    historical_load.run(
+        settings, cache_file=newer, probe=False, storage=storage, ingest_date=DAY + timedelta(days=1)
+    )
+
+    again = historical_load.run(
+        settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY + timedelta(days=2)
+    )
+
+    assert again.status == "ingested"
+    assert latest_full_load_manifest(storage, settings.lake)["run_id"] == again.run_id
+
+
+# ----------------------------------------------------------------- sample guard
+
+
+def test_sample_is_refused_when_the_raw_layer_holds_a_full_archive(
+    settings: Settings, storage: InMemoryStorage, other_zip: Path, run_log_calls: list[dict[str, Any]]
+) -> None:
+    """``historical --sample`` must never silently replace a full dataset."""
+    historical_load.run(settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY)
+    objects_before = dict(storage.objects)
+    run_log_calls.clear()
+
+    with pytest.raises(SampleOverFullLoadError, match="--replace-full-dataset") as refusal:
+        historical_load.run(settings, sample=True, storage=storage, ingest_date=DAY + timedelta(days=1))
+
+    assert f"{PREFIX}manifest.json" in str(refusal.value)
+    assert storage.objects == objects_before, "a refused run writes nothing"
+    assert run_log_calls == []
+
+
+def test_sample_replaces_a_full_archive_only_with_the_explicit_flag(
+    settings: Settings, storage: InMemoryStorage, other_zip: Path
+) -> None:
+    historical_load.run(settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY)
+
+    forced = historical_load.run(
+        settings,
+        sample=True,
+        replace_full_dataset=True,
+        storage=storage,
+        ingest_date=DAY + timedelta(days=1),
+    )
+
+    assert forced.status == "ingested"
+    assert latest_full_load_manifest(storage, settings.lake)["acquisition_mode"] == "sample"
+    with pytest.raises(SampleOverFullLoadError):
+        historical_load.run(settings, sample=True, storage=storage, ingest_date=DAY + timedelta(days=2))
+
+
+def test_a_full_archive_can_be_put_back_in_front_of_a_forced_sample(
+    settings: Settings, storage: InMemoryStorage, other_zip: Path
+) -> None:
+    """Recovery path: the same full archive is stored again, because the sample is the newest one."""
+    historical_load.run(settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY)
+    historical_load.run(
+        settings, sample=True, replace_full_dataset=True, storage=storage, ingest_date=DAY + timedelta(days=1)
+    )
+
+    restored = historical_load.run(
+        settings, cache_file=other_zip, probe=False, storage=storage, ingest_date=DAY + timedelta(days=2)
+    )
+
+    assert restored.status == "ingested"
+    assert latest_full_load_manifest(storage, settings.lake)["acquisition_mode"] == "local_cache"
+
+
+def test_sample_runs_on_a_lake_that_only_holds_samples(settings: Settings, storage: InMemoryStorage) -> None:
+    """The quick start and the end-to-end test: an empty lake, then the sample again."""
+    first = historical_load.run(settings, sample=True, storage=storage, ingest_date=DAY)
+    second = historical_load.run(settings, sample=True, storage=storage, ingest_date=DAY + timedelta(days=3))
+
+    assert (first.status, second.status) == ("ingested", "already_ingested")
+
+
+def test_main_reports_a_refused_sample_with_exit_code_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refusing_run(**options: Any) -> None:
+        raise SampleOverFullLoadError("refusing to ingest the sample")
+
+    monkeypatch.setattr(historical_load, "run", refusing_run)
+    monkeypatch.setattr(historical_load, "setup_logging", lambda: None)
+
+    assert historical_load.main(["--sample"]) == 1
+    printed = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert (printed["status"], printed["error"]) == ("refused", "refusing to ingest the sample")
+
+
 def test_bad_header_aborts_the_extract_and_writes_no_manifest(
     settings: Settings, storage: InMemoryStorage, tmp_path: Path
 ) -> None:
@@ -367,7 +508,13 @@ def test_main_prints_a_json_summary(
 
     assert historical_load.main(["--sample"]) == 0
 
-    assert received == {"cache_file": None, "source_url": None, "sample": True, "probe": True}
+    assert received == {
+        "cache_file": None,
+        "source_url": None,
+        "sample": True,
+        "probe": True,
+        "replace_full_dataset": False,
+    }
     summary = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert summary["status"] == "ingested"
     assert summary["record_count"] == sample_manifest["total_rows"]
