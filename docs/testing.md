@@ -3,10 +3,9 @@
 How the platform is tested, how to run the tests, and which test covers each expectation of the brief
 (section 10). Defects found while building are in [defects-log.md](defects-log.md).
 
-State of this page: 2026-11-28. Counts are from `pytest --collect-only` in the `tests` container on that
-date. The dashboard and the end-to-end test are being built after this page was written; their rows say
-so and must be completed by the delivery lead when those tests are merged. Re-run the collection and
-update section 3 whenever tests are added.
+State of this page: 2026-11-29, after the review of that day. Counts are from `pytest --collect-only` in
+the `tests` container on that date; they are stated once, in section 3. Re-run the collection and update
+section 3 whenever tests are added.
 
 ## 1. Strategy
 
@@ -14,7 +13,7 @@ update section 3 whenever tests are added.
 |---|---|---|---|---|
 | Unit | `unit` | nothing (no service, no network) | Each rule on its own: request parameters, retries, window arithmetic, every transform, deduplication, quality arithmetic, document building, query pipelines. Spark tests use a 2-core local session with no object store; whole jobs run against a local directory through `LocalLakeStore`. HTTP is mocked with `responses` | `tests/unit/` |
 | Integration | `integration` | MinIO and MongoDB (`docker compose up -d`) | The real services behave as the code assumes: multipart uploads, S3A Parquet round trip, the jobs through MinIO, bulk upserts, unique index, atomic aggregate swap, index use (`explain`) | `tests/integration/` |
-| End to end | `e2e` | the full stack | The committed sample goes from raw storage through Spark and MongoDB to the dashboard data access, with counts reconciled at each stage | `tests/e2e/` (to be added with the dashboard) |
+| End to end | `e2e` | the full stack | The committed sample goes from raw storage through Spark and MongoDB to the dashboard data access, with counts reconciled at each stage | `tests/e2e/test_pipeline_e2e.py` |
 | Live | `live` | the real CFPB API | Nothing in the default suite: deselected unless `-m live` is given | none committed |
 
 Principles:
@@ -48,7 +47,7 @@ Tests run inside the `tests` container (Python 3.12, JRE 17, PySpark, the pinned
 .\scripts\tasks.ps1 test                            # whole suite
 .\scripts\tasks.ps1 test -m unit                    # unit tests only
 .\scripts\tasks.ps1 test tests/unit/ingestion -q    # one directory
-.\scripts\tasks.ps1 lint                            # ruff check
+.\scripts\tasks.ps1 lint                            # ruff check and ruff format --check
 ```
 
 ```sh
@@ -58,6 +57,9 @@ make test
 make test ARGS="-m unit"
 make lint
 ```
+
+If PowerShell refuses to run the script, see the note on the execution policy in the
+[README](../README.md), "Quick start".
 
 Equivalent raw commands:
 
@@ -82,35 +84,34 @@ D-04).
 
 ## 3. Size of the suite
 
-Collected on 2026-11-28 with
-`docker compose run --rm --no-deps tests python -m pytest --collect-only -q`: **674 tests** (616 unit,
-58 integration).
+Collected on 2026-11-29, after the review fixes, with
+`docker compose run --rm --no-deps tests python -m pytest --collect-only -q`: **821 tests** (721 unit,
+97 integration, 3 end to end).
 
 | Area | Unit | Integration | Files |
 |---|---:|---:|---|
 | Configuration, sample, fixtures | 60 | 3 | `tests/unit/test_config_settings.py` (27), `test_config_runtime.py` (13), `test_sample_and_fixtures.py` (20); `tests/integration/test_stack_smoke.py` (3) |
-| Collector (`ingestion/`) | 126 | 8 | `test_api_client.py` (30), `test_historical_load.py` (23), `test_incremental.py` (21), `test_scheduler_and_run_log.py` (28), `test_windows_and_state.py` (24); `test_ingestion_minio.py` (8) |
-| Spark processing and quality (`processing/`) | 249 | 5 | `test_transforms_fields.py` (115), `test_quality.py` (40), `test_transforms_taxonomy.py` (31), `test_jobs_local.py` (24), `test_dedup_and_aggregates.py` (18), `test_schemas.py` (12), `test_lake_store_and_inputs.py` (9); `test_curate_on_minio.py` (5) |
-| MongoDB and orchestrator (`database/`, `scripts/pipeline.py`) | 114 | 39 | `test_queries_and_indexes.py` (51), `test_pipeline.py` (22), `test_documents.py` (21), `test_lake_and_fixture.py` (9), `test_benchmark.py` (8), `test_docs_in_sync.py` (3); `test_load.py` (16), `test_queries_and_benchmark.py` (21), `test_pipeline_status.py` (2) |
-| Analysis (`analytics/`) | 53 | 3 | `tests/unit/analytics/test_metrics.py` (34), `test_analysis.py` (19); `tests/integration/analytics/test_analysis_on_mongo.py` (3) |
+| Collector (`ingestion/`) | 140 | 8 | `test_api_client.py` (30), `test_historical_load.py` (31), `test_incremental.py` (25), `test_scheduler_and_run_log.py` (28), `test_windows_and_state.py` (26); `test_ingestion_minio.py` (8) |
+| Spark processing and quality (`processing/`) | 257 | 5 | `test_transforms_fields.py` (115), `test_quality.py` (40), `test_transforms_taxonomy.py` (31), `test_jobs_local.py` (24), `test_dedup_and_aggregates.py` (19), `test_schemas.py` (12), `test_lake_store_and_inputs.py` (9), `test_local_demos.py` (7); `test_curate_on_minio.py` (5) |
+| MongoDB and orchestrator (`database/`, `scripts/pipeline.py`) | 128 | 42 | `test_queries_and_indexes.py` (51), `test_pipeline.py` (30), `test_documents.py` (21), `test_benchmark.py` (14), `test_lake_and_fixture.py` (9), `test_docs_in_sync.py` (3); `test_load.py` (16), `test_queries_and_benchmark.py` (21), `test_pipeline_status.py` (5) |
+| Analysis (`analytics/`) | 55 | 3 | `tests/unit/analytics/test_metrics.py` (34), `test_analysis.py` (21); `tests/integration/analytics/test_analysis_on_mongo.py` (3) |
 | Generated documentation | 14 | 0 | `tests/unit/test_docs_generated.py` (14) |
-| Dashboard | to be added | - | `tests/unit/dashboard/` |
-| End to end | - | to be added | `tests/e2e/` |
+| Dashboard (`dashboard/`) | 67 | 36 | `tests/unit/dashboard/test_components.py` (34), `test_data_access.py` (26), `test_app_without_database.py` (7); `tests/integration/dashboard/test_pages.py` (36) |
+| End to end | - | 3 (marker `e2e`) | `tests/e2e/test_pipeline_e2e.py` (3) |
 
-Runs recorded on 2026-11-28 (the whole suite was deliberately not run in one go while other work used
-the machine; the pieces below add up to 666 of the 674 tests):
+Runs of the whole suite (`docker compose run --rm tests`, MinIO and MongoDB up, nothing else running):
+
+| Date | State of the code | Result |
+|---|---|---|
+| 2026-11-29 | before the review fixes of that day | 765 passed in 10 min 55 s |
+| 2026-11-29 | after the review fixes (the 821 tests above) | 821 passed in 9 min 42 s |
+
+Earlier partial runs of 2026-11-28, kept because they show properties that the full run does not:
 
 | Run | Result |
 |---|---|
-| Last full run of the core modules (`docker compose run --rm tests`, 604 tests at that time) | 604 passed in 464 s |
-| Unit tests that need no JVM (`tests/unit` without `tests/unit/processing`), in the `cfpb-platform-base` image, MinIO and MongoDB made unreachable on purpose | 353 passed, 1 skipped (the documentation test, which needs PySpark) in 30 to 35 s |
-| Processing unit tests and the documentation test, in the `cfpb-platform-spark` image, services unreachable | 263 passed in 210 s |
-| Integration tests that need no Spark (`tests/integration` without `processing` and `test_stack_smoke.py`), in the `cfpb-platform-base` image: the same selection as the CI integration job | 50 passed, 0 skipped in 87 s |
-| The 8 integration tests that need Spark and S3A | not re-run for this page; they passed in the last full run of the core |
-
-The second and third rows together are the CI unit job (616 tests) and show that no unit test reaches a
-service.
-
+| Unit tests that need no JVM (`tests/unit` without `tests/unit/processing`), in the `cfpb-platform-base` image, MinIO and MongoDB made unreachable on purpose | passed, 1 skipped (the documentation test, which needs PySpark): no unit test reaches a service |
+| Integration tests that need no Spark, in the `cfpb-platform-base` image (the selection of the CI integration job at that time, before the dashboard pages were added to it) | passed, 0 skipped |
 ## 4. Brief expectations mapped to tests
 
 ### Collector
@@ -154,7 +155,7 @@ service.
 | Freshness | `test_quality.py::test_freshness_is_the_age_of_the_latest_date_received`, `::test_unmapped_labels_and_stale_data_warn_without_failing` |
 | Thresholds: fail versus warn | `test_quality.py::test_rejected_share_fails_above_half_a_percent`, `::test_warn_checks_use_the_configured_thresholds`, `::test_overall_status_is_the_worst_check` |
 | The gate blocks publication | `test_jobs_local.py::test_quality_gate_blocks_publication_and_keeps_the_previous_dataset`; `tests/unit/database/test_pipeline.py::test_quality_gate_failure_has_its_own_exit_code_and_skips_the_load` |
-| Known bad record detected | `test_jobs_local.py` on `tests/fixtures/bad_records.csv` (17 rows: 6 rejected, 1 exact and 1 conflicting duplicate, 8 curated) |
+| Known bad record detected | `test_jobs_local.py` on `tests/fixtures/bad_records.csv` (17 rows: 1 out of scope, 6 rejected, 1 exact and 1 conflicting duplicate removed, 8 curated); `test_local_demos.py::test_demo_reproduces_the_documented_outcome_of_the_bad_records`, `::test_demo_output_lists_every_rejected_row_with_its_reason` for the `bad-records` task that prints the same outcome outside the test suite |
 
 ### MongoDB
 
@@ -171,23 +172,30 @@ service.
 
 ### Dashboard
 
+Unit tests are in `tests/unit/dashboard/`; page tests run every page through Streamlit's `AppTest`
+against a seeded scratch database (`tests/integration/dashboard/test_pages.py`).
+
 | Expectation | Test |
 |---|---|
-| Empty selections | to be added with the dashboard (`tests/unit/dashboard/`) |
-| Invalid date range | to be added |
-| Missing category | to be added |
-| Database unavailable | to be added |
-| Basic layout check | to be added |
+| Empty selections | `test_pages.py::test_empty_selection_gives_a_message_and_no_chart`; `test_components.py::test_state_rates_of_an_empty_selection_is_an_empty_table`; `test_data_access.py::test_assign_eras_of_an_empty_selection_is_empty` |
+| Invalid date range | `test_pages.py::test_reversed_months_are_read_as_a_period`, `::test_short_periods_still_show_a_trend_or_say_why_not`; `test_data_access.py::test_period_match_is_inclusive_and_empty_when_unbounded` |
+| Missing category | `test_components.py::test_undefined_values_are_never_shown_as_zero`, `::test_state_rate_borrows_the_nearest_year_and_leaves_unknown_areas_without_a_rate`; `test_data_access.py::test_frame_from_groups_keeps_null_groups_and_sorts`, `::test_missing_state_of_the_sidebar_is_the_null_group_in_the_benchmarked_query` |
+| Database unavailable | `test_app_without_database.py::test_page_shows_the_start_command_when_mongodb_is_down` (every page), `::test_read_freshness_raises_the_dashboard_error_not_a_driver_error`; `test_pages.py::test_database_without_a_published_dataset_shows_the_load_command` |
+| Basic layout check | `test_pages.py::test_page_renders_on_a_seeded_database` (every page), `::test_overview_and_issues_label_the_pre_declared_questions`, `::test_filters_follow_the_user_across_pages_and_reset`; `test_components.py::test_styled_chart_states_the_measure_and_labels_both_axes` |
+| Figures equal the analysis and the curated count | `test_pages.py::test_overview_kpis_equal_the_analysis_measures`, `::test_data_access_totals_equal_the_curated_row_count`, `::test_era_cross_tab_from_aggregates_equals_a_complaint_level_count` |
+| Freshness and quality shown | `test_pages.py::test_stale_dataset_shows_a_warning_badge_and_the_vintage`, `::test_quality_page_shows_checks_reconciliation_and_lineage`, `::test_quality_page_explains_the_warning_and_shows_field_coverage` |
+| Aggregates only; no company ranking | `test_data_access.py::test_no_pipeline_returns_individual_complaints`, `::test_only_one_function_reads_the_complaints_collection`; `test_pages.py::test_company_section_reports_volume_shares_and_never_a_quality_ranking` |
+| A new load reaches an open session | `test_pages.py::test_an_open_session_follows_a_load_that_adds_a_month`, `::test_a_repeated_query_is_served_from_the_cache_until_the_next_load` |
 
 ### End to end
 
 | Expectation | Test |
 |---|---|
-| A small sample moves from raw storage through Spark and MongoDB into Streamlit, with counts reconciled at each stage | Automated test to be added under `tests/e2e/`. Already run by hand on 2026-11-28 through the orchestrator in the test environment (`cfpb-lake-test`, `cfpb_test`): `python -m scripts.pipeline historical --sample` exited 0 in 172 s with 4,430 raw rows, 3,926 staged, 3,926 curated and 3,926 loaded, reconciliation balanced. The stages below the dashboard are also covered separately by `test_curate_on_minio.py` (raw to curated through MinIO) and `test_load.py::test_load_reads_parquet_from_the_object_store` (curated to MongoDB) |
-
+| A small sample moves from raw storage through Spark and MongoDB into Streamlit, with counts reconciled at each stage | `tests/e2e/test_pipeline_e2e.py`: `test_every_step_succeeds_and_the_layers_reconcile` runs `scripts.pipeline historical --sample` in a scratch bucket and database, `test_dashboard_data_access_returns_the_curated_row_count` and `test_dashboard_pages_show_the_pipeline_result` read the result through the dashboard. First run by hand on 2026-11-28 in the test environment: exit 0 in 172 s with 4,430 raw rows, 3,926 staged, 3,926 curated and 3,926 loaded, reconciliation balanced. The stages below the dashboard are also covered separately by `test_curate_on_minio.py` (raw to curated through MinIO) and `test_load.py::test_load_reads_parquet_from_the_object_store` (curated to MongoDB) |
 ## 5. Coverage notes
 
-Statement coverage measured on 2026-11-28 with pytest-cov, from the runs listed in section 3. The first
+Statement coverage measured on 2026-11-28 with pytest-cov, before the dashboard tests and the review
+fixes of 2026-11-29 (the CI unit job measures the current state on each push, `dashboard/` included). The first
 four packages were measured with their unit tests plus the integration tests that need no Spark; the
 processing package with its unit tests only.
 
@@ -212,12 +220,19 @@ service are much lower (`database/load.py` 31 %, `ingestion/storage.py` 46 %,
   - The real download of the 373 MB archive (mocked HTTP only; the real path was exercised once by hand
     from a local cache with a header probe of the source).
   - Retries against the live API (429, 5xx, timeouts never occurred live; mocked only).
-  - A full scheduled cycle in the scheduler container (the cycle function is unit-tested; the container
-    was started and stopped by hand).
+  - A full scheduled cycle in the scheduler container (the cycle function is unit-tested). One real
+    cycle was run by hand on 2026-11-29 with `RUN_ON_START=true` (`docs/evidence/scheduler_cycle.log`;
+    [requirements-traceability.md](requirements-traceability.md), section 6.2); none has been observed
+    after a real 12-hour wait.
+  - The same window collected twice on the real data through the orchestrator. The tests replay windows
+    on fixtures; on the real data it was done once by hand on 2026-11-29
+    (`docs/evidence/incremental_replay_manifest.json`).
   - Row-level identity of two curations of the full data (verified on the sample and the fixture; on the
     full data only counts, fingerprint and reconciliation were compared).
-  - Conflicting duplicates on real data (none has occurred: 0 of 392).
-  - `make` targets on Linux and macOS (dry-run only).
+  - Conflicting duplicates on real data (none has occurred: 0 of 15,872 removed versions).
+  - `make` targets on Linux and macOS (dry-run only). On Linux the containers run as uid 1000; a host
+    user with another uid must first make the writable directories accessible (README, "Prerequisites").
+  - The backup and restore commands of the operating guide (not part of a recorded run).
 
 ## 6. Continuous integration
 
@@ -225,19 +240,23 @@ service are much lower (`database/load.py` 31 %, `ingestion/storage.py` 46 %,
 
 | Job | What it runs | Services |
 |---|---|---|
-| `lint` | `ruff check .`, `ruff format --check .` with the ruff version pinned in `requirements/dev.txt` | none |
-| `unit` | `pytest -m unit` (616 tests) with coverage on Python 3.12 and Temurin 17, pinned requirements with a pip cache, then `python -m scripts.build_docs --check` | none (the local Spark session of the unit tests has no object-store configuration, so the S3A jars are not needed) |
-| `integration` | `docker compose up` for MinIO and MongoDB with `.env.example`, then `pytest -m integration tests/integration` without the two Spark paths (50 tests) on the runner, with only `requirements/base.txt`, `dev.txt` and `analytics.txt` installed; fails if any test was skipped | MinIO, MongoDB |
+| `lint` | `ruff check .`, `ruff format --check .` with the ruff version pinned in `requirements/dev.txt` (the local `lint` task runs the same two commands) | none |
+| `unit` | `pytest -m unit` (every test under `tests/unit`) with coverage on Python 3.12 and Temurin 17, pinned requirements with a pip cache, then `python -m scripts.build_docs --check` | none (the local Spark session of the unit tests has no object-store configuration, so the S3A jars are not needed) |
+| `integration` | `docker compose up` for MinIO and MongoDB with `.env.example`, then `pytest -m integration tests/integration` without the two Spark paths (the dashboard page tests included) on the runner, with only `requirements/base.txt`, `dev.txt` and `analytics.txt` installed; fails if any test was skipped | MinIO, MongoDB |
 
-Not run in CI: the 8 integration tests that need Spark with the S3A jars
-(`tests/integration/processing`, `tests/integration/test_stack_smoke.py`). They need the 3.3 GB Spark
-image, whose build downloads a 434 MB PySpark source distribution; they are run locally with
+Not run in CI: the integration tests that need Spark with the S3A jars
+(`tests/integration/processing`, `tests/integration/test_stack_smoke.py`) and the end-to-end test
+(`tests/e2e`, marker `e2e`, which also needs the Spark image). They need the 3.3 GB Spark image, whose
+build downloads a 434 MB PySpark source distribution; they are run locally with
 `docker compose run --rm tests`.
 
-**The workflow has not been executed yet.** GitHub Actions cannot be run locally; the workflow will run
-for the first time on the first push. What was checked locally instead: the YAML parses; every path,
-requirement file, marker and Compose service it names exists; the test selection of the integration job
-passes in an image without PySpark (50 passed, 0 skipped); and the unit selection passes with MinIO and
-MongoDB unreachable. Not checkable locally: the action versions, the PySpark installation on the runner
-(source distribution, built once and then cached) and the total duration (target: under 15 minutes).
-Update this section with the result of the first run.
+**First run.** The workflow runs for the first time on the first push to GitHub (2026-11-29). GitHub
+Actions cannot be run locally. What was checked locally before that push: the YAML parses; every path,
+requirement file, marker and Compose service it names exists; `ruff check .` and `ruff format --check .`
+pass in the `app` container; `python -m scripts.build_docs --check` passes. Not checkable locally: the
+action versions, the PySpark installation on the runner (source distribution, built once and then cached)
+and the total duration (target: under 15 minutes).
+
+| Run | Result | Duration |
+|---|---|---|
+| First run on GitHub | to be recorded here by the delivery lead; the badge in the README shows the current state | - |

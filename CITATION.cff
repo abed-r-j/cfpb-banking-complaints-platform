@@ -25,8 +25,11 @@ authors:
   - family-names: Jaafir
     given-names: "Abed El Rahmane"
     affiliation: "Saint Joseph University of Beirut (USJ)"
+# Version of pyproject.toml. The Git tag v1.0.0 is created by the repository
+# owner after the first green CI run; set date-released to the day of that tag
+# if it is not 2026-11-29.
 version: "1.0.0"
-date-released: "2026-11-28"
+date-released: "2026-11-29"
 license: MIT
 repository-code: "https://github.com/abed-r-j/cfpb-banking-complaints-platform"
 keywords:

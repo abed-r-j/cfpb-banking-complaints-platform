@@ -204,12 +204,22 @@ Design points:
 - **Replay.** `--from`/`--to` re-collects a bounded window. It stores new raw pages and a new manifest but
   does not move the mark backwards, and it cannot inflate any count, because curation keeps one row per
   complaint ID. Shown on real data: the 392 records collected on 2026-11-28 for 2026-11-20..28 were all
-  exact duplicates of archive rows, and the curated count stayed 503,228.
+  exact duplicates of archive rows, and the curated count stayed 503,228. The same window was collected a
+  second time on 2026-11-29: 392 records again, 0 documents inserted or updated, 503,228 unchanged
+  (`docs/evidence/incremental_replay_manifest.json`).
 - **Older revisions.** A change to a record older than the overlap is not seen by the collector. The
   reconciliation path is to re-run the historical load: the archive is rebuilt daily at the source and the
-  load is ETag-gated, so a new archive is ingested once and becomes the newest version of every record.
-- **Schedule.** `COLLECT_EVERY_HOURS` (12 by default), one instance at a time, missed runs coalesced. A
-  manual `python -m scripts.pipeline incremental` runs the same collector and the same post-processing.
+  load is gated on the archive identity (ETag, SHA-256), so a new archive is ingested once and becomes the
+  newest version of every record, while the archive that is already the newest one is never stored or
+  staged a second time, whatever the day.
+- **Bounds.** A scheduled window longer than `MAX_SCHEDULED_WINDOW_DAYS` (180) is refused before any
+  request: a mark that old is caught up with bounded replays. A replay on a lake that has no stored mark
+  does not set one unless it collected something later than the initial mark, so an old replay cannot
+  make the next scheduled run ask for years of data. The mark is written after the run manifest, never
+  before.
+- **Schedule.** `COLLECT_EVERY_HOURS` (12 by default), counted from the start of the scheduler process, one
+  instance at a time; runs missed while the host slept are folded into one that runs on wake-up. A manual
+  `python -m scripts.pipeline incremental` runs the same collector and the same post-processing.
 
 ## 4. Publication and load atomicity
 
@@ -260,12 +270,18 @@ sequenceDiagram
   when re-run. Unchanged documents are not rewritten: a repeat load of 503,228 unchanged rows wrote 0
   documents.
 - **Visible in-flight runs.** The load and the orchestrator record `status: "running"` at the start and
-  replace it at the end, so a killed process leaves a trace.
+  replace it at the end, so a killed process leaves a trace. The next orchestrator command sets such a
+  leftover to `abandoned`.
+- **One flow at a time.** An orchestrator command takes a lock document in MongoDB (`pipeline_locks`)
+  before its first step. A second command, or a scheduler cycle, started meanwhile stops with "another
+  pipeline run is in progress" before Spark starts. The lock expires after two hours and `--break-lock`
+  takes it over after a crash.
 
-Known limits, stated plainly: there is no lock, so two curations or two loads at the same time would race
-(the scheduler runs one instance; do not start a manual run while it is running). Between the complaint
-upserts and the aggregate swap, `complaints` is a few seconds ahead of the aggregates. A hard-killed
-process stays `running` in `pipeline_runs` until someone looks.
+Known limits, stated plainly: the lock covers the orchestrator and the scheduler, not a job module started
+directly (`python -m processing.jobs.curate`, `python -m database.load`), and it stops the second run, it
+does not stop a second container from starting. A failure during the lake swap itself leaves the lake
+without a pointer until `curate` is run again (the serving layer is not affected). Between the complaint
+upserts and the aggregate swap, `complaints` is a few seconds ahead of the aggregates.
 
 ## 5. Technology choices
 
@@ -285,7 +301,7 @@ Each row gives the reason tied to this project and the alternative that was reje
 | **Write and verify on local scratch, then upload** | Partitioned writes through S3A were slow (rename emulation per file): the same curation of the sample took about 60 s through S3A and about 25 s through scratch. Scratch also lets the job verify the output before the published copy is touched | Writing straight to the published prefix (readers see half-written data; a failure leaves a mixed dataset); an S3A committer (more configuration for a single-writer job) |
 | **Pointer file `_CURRENT.json`** | Object storage has no atomic directory swap. A pointer written last is the simplest way to tell "complete" from "in progress" | Versioned prefixes with a pointer to the newest (keeps old copies and needs clean-up logic); a table format (see above) |
 | **Deduplication key and order** | `complaint_id` is the stable source identifier. Latest `ingested_at` wins because the newest fetch reflects the latest state at the source; `api` over `full_csv` and then the greatest `record_hash` make ties deterministic | "Last row read wins": depends on file and partition order, so not reproducible |
-| **`record_hash` over the 15 normalised source fields** | One value detects any change of content, makes "exact" and "conflicting" duplicates countable, and lets the MongoDB load skip unchanged documents. An API timestamp is reduced to its date first, so the CSV row and the API hit of the same record hash identically (392 of 392 on real data) | Comparing 15 columns in every join; hashing raw text (CSV and API formats would never match) |
+| **`record_hash` over the 15 normalised source fields** | One value detects any change of content, makes "exact" and "conflicting" duplicates countable, and lets the MongoDB load skip unchanged documents. An API timestamp is reduced to its date first, so the CSV row and the API hit of the same record hash identically (15,872 of 15,872 API rows on real data) | Comparing 15 columns in every join; hashing raw text (CSV and API formats would never match) |
 | **Quality gate before publication** | A `fail` check stops the job before the published dataset and MongoDB are touched, so a bad run cannot reach the dashboard. Thresholds are in a YAML file fixed before results were inspected | Publishing and flagging afterwards: the dashboard would show data known to be wrong |
 | **MongoDB with pre-aggregated collections** | The dashboard shows aggregates only. A cube at the grain of the dashboard filters (167,403 documents) is a third of the documents and a tenth of the bytes of `complaints`; a filtered cube query took a median of about 7 ms. Measures are additive counts and sums, so any filter combination is a sum and rates are computed at read time | Aggregating `complaints` on every interaction (hundreds of milliseconds without an index, and one index per filter combination); embedding complaints in company or month documents (the largest company has 63,921 complaints: about 87 MB, above the 16 MB document limit) |
 | **`_id` = complaint ID, BSON dates at 00:00 UTC** | Every write is an idempotent upsert on the primary key; range filters and date operators work without conversion | ObjectId plus a unique secondary index (a second lookup per write); ISO strings (no date operators, no typed validation) |
@@ -325,11 +341,11 @@ failure, a killed container and a socket error ([defects-log.md](defects-log.md)
 | Historical load (archive from local cache to raw, counted and hashed while streaming) | 373 MB ZIP, 5.9 GB CSV | 335.8 s | `docs/evidence/full_load_manifest.json` |
 | Same command again | same archive | 8.7 s (`already_ingested`, nothing written) | acquisition report |
 | Stage full load | 19,514,116 rows read, 503,228 kept | 138.9 s | `docs/evidence/stage_manifest.json` |
-| Curate | 503,620 in-scope inputs, 503,228 curated | 141.8 s | curation summary, `docs/evidence/quality_report.json` |
+| Curate | 503,620 in-scope inputs (archive plus one API run), 503,228 curated | 141.8 s | curation summary of 2026-11-28. The committed `docs/evidence/quality_report.json` is the report of the latest curation (2026-11-29, three API runs, 519,100 in-scope inputs, 503,228 curated) |
 | MongoDB first load | 503,228 inserts | 142 to 198 s | `database/schema.md` |
-| MongoDB repeat load, nothing changed | 0 writes | 20 to 35 s | `database/schema.md` |
+| MongoDB repeat load, nothing changed | 0 writes | 20 to 51 s | `database/schema.md` |
 | Incremental collection, 9 days | 1 request, 392 records | 1.8 s | `docs/evidence/incremental_run_manifest.json` |
-| Cube query, state and period, indexed | 167,403 documents | 6 to 7 ms median | `docs/evidence/index_benchmark.md` |
+| Cube query, state and period, indexed | 167,403 documents | 6 to 8 ms median (four recorded runs) | `docs/evidence/index_benchmark.md` |
 
 Timings come from one shared laptop and should be read as orders of magnitude.
 

@@ -1,14 +1,45 @@
 {
-  "generated_at": "2026-11-28T20:08:32.208000+00:00",
-  "started_at": "2026-11-28T20:07:29.497000+00:00",
+  "generated_at": "2026-11-29T00:17:22.516000+00:00",
+  "started_at": "2026-11-29T00:16:06.561000+00:00",
   "database": "cfpb",
   "mongodb_version": "8.0.38",
   "runs_per_query": 9,
   "method": "Same data and same pipelines in both phases. Phase 1: query-only indexes dropped. Phase 2: indexes of database/indexes.py created. Each phase: one warm-up run, the median client-side wall time of the timed runs, then explain('executionStats') once.",
   "curated_rows": 503228,
-  "curation_run_id": "20261128T183018Z-ddfb9a49",
+  "curation_run_id": "20261129T001120Z-3e1fc78a",
   "latest_date_received": "2026-11-27T00:00:00+00:00",
   "collections": {
+    "agg_monthly_cube": {
+      "documents": 167403,
+      "data_size_bytes": 71602454,
+      "storage_size_bytes": 10641408,
+      "index_sizes_bytes": {
+        "_id_": 1798144,
+        "ix_month_state": 1990656
+      },
+      "total_index_size_bytes": 3788800
+    },
+    "agg_issue_monthly": {
+      "documents": 11776,
+      "data_size_bytes": 2661747,
+      "storage_size_bytes": 483328,
+      "index_sizes_bytes": {
+        "_id_": 131072,
+        "ix_month_subproduct": 102400
+      },
+      "total_index_size_bytes": 233472
+    },
+    "agg_company_monthly": {
+      "documents": 42629,
+      "data_size_bytes": 21887257,
+      "storage_size_bytes": 3080192,
+      "index_sizes_bytes": {
+        "_id_": 442368,
+        "ix_month_company": 872448,
+        "ix_company_month": 585728
+      },
+      "total_index_size_bytes": 1900544
+    },
     "complaints": {
       "documents": 503228,
       "data_size_bytes": 684250012,
@@ -24,30 +55,413 @@
         "ix_response_date": 5918720
       },
       "total_index_size_bytes": 49979392
-    },
-    "agg_monthly_cube": {
-      "documents": 167403,
-      "data_size_bytes": 71602454,
-      "storage_size_bytes": 10104832,
-      "index_sizes_bytes": {
-        "_id_": 1683456,
-        "ix_month_state": 1990656
-      },
-      "total_index_size_bytes": 3674112
     }
   },
   "index_build_seconds": {
-    "complaints": 9.95,
-    "agg_monthly_cube": 0.43
+    "agg_monthly_cube": 0.8,
+    "agg_issue_monthly": 0.07,
+    "agg_company_monthly": 0.51,
+    "complaints": 15.05
   },
   "wiredtiger_cache": {
     "maximum_bytes": 1073741824,
-    "bytes_in_cache_after_run": 833905685
+    "bytes_in_cache_after_run": 848896340
   },
   "queries": [
     {
+      "name": "dashboard_month_by_state",
+      "description": "Dashboard, Geography page: complaints per month and state, last 24 months, states CA and FL selected in the sidebar (agg_monthly_cube).",
+      "expectation": "Period range then state $in: both are keys of ix_month_state, so only the cube documents of those months and states are read.",
+      "collection": "agg_monthly_cube",
+      "pipeline": [
+        {
+          "$match": {
+            "year_month": {
+              "$gte": "2024-12",
+              "$lte": "2026-11"
+            },
+            "state": {
+              "$in": [
+                "CA",
+                "FL"
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": {
+              "year_month": "$year_month",
+              "state": "$state"
+            },
+            "complaints": {
+              "$sum": "$complaints"
+            }
+          }
+        }
+      ],
+      "without_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "COLLSCAN"
+          ],
+          "access_stage": "COLLSCAN",
+          "index_name": null,
+          "total_docs_examined": 167403,
+          "total_keys_examined": 0,
+          "execution_time_millis": 113,
+          "n_returned": 48
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 104.52,
+          "min_ms": 103.25,
+          "max_ms": 115.4,
+          "result_documents": 48,
+          "result_complaints": 40144
+        }
+      },
+      "with_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "access_stage": "IXSCAN",
+          "index_name": "ix_month_state",
+          "total_docs_examined": 3354,
+          "total_keys_examined": 3425,
+          "execution_time_millis": 18,
+          "n_returned": 48
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 14.06,
+          "min_ms": 11.69,
+          "max_ms": 16.38,
+          "result_documents": 48,
+          "result_complaints": 40144
+        }
+      },
+      "verdict": "Helps: ix_month_state (IXSCAN), documents examined 167,403 -> 3,354 (2.0% of the collection), keys examined 3,425; median 104.52 -> 14.06 ms (7.4x faster)."
+    },
+    {
+      "name": "dashboard_issue_labels",
+      "description": "Dashboard, Issues page: CFPB issue and sub-issue labels per era, last 24 months, sub-product 'Checking account' selected (agg_issue_monthly).",
+      "expectation": "Period range then sub-product $in: the keys of ix_month_subproduct.",
+      "collection": "agg_issue_monthly",
+      "pipeline": [
+        {
+          "$match": {
+            "year_month": {
+              "$gte": "2024-12",
+              "$lte": "2026-11"
+            },
+            "sub_product_std": {
+              "$in": [
+                "Checking account"
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": {
+              "taxonomy_era": "$taxonomy_era",
+              "issue_src": "$issue_src",
+              "sub_issue_src": "$sub_issue_src"
+            },
+            "complaints": {
+              "$sum": "$complaints"
+            }
+          }
+        }
+      ],
+      "without_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "COLLSCAN"
+          ],
+          "access_stage": "COLLSCAN",
+          "index_name": null,
+          "total_docs_examined": 11776,
+          "total_keys_examined": 0,
+          "execution_time_millis": 10,
+          "n_returned": 47
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 9.05,
+          "min_ms": 8.48,
+          "max_ms": 10.54,
+          "result_documents": 47,
+          "result_complaints": 143267
+        }
+      },
+      "with_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "access_stage": "IXSCAN",
+          "index_name": "ix_month_subproduct",
+          "total_docs_examined": 865,
+          "total_keys_examined": 912,
+          "execution_time_millis": 8,
+          "n_returned": 47
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 6.61,
+          "min_ms": 6.4,
+          "max_ms": 9.28,
+          "result_documents": 47,
+          "result_complaints": 143267
+        }
+      },
+      "verdict": "No meaningful gain: ix_month_subproduct is used, documents examined 11,776 -> 865 (7.3% of the collection), keys examined 912; median 9.05 -> 6.61 ms (1.37x), within noise of the collection scan."
+    },
+    {
+      "name": "dashboard_company_volumes",
+      "description": "Dashboard, Companies page: complaint volume of every company, last 12 months (agg_company_monthly).",
+      "expectation": "A period range and no company: ix_month_company bounds the scan to those months.",
+      "collection": "agg_company_monthly",
+      "pipeline": [
+        {
+          "$match": {
+            "year_month": {
+              "$gte": "2025-12",
+              "$lte": "2026-11"
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": {
+              "company": "$company"
+            },
+            "complaints": {
+              "$sum": "$complaints"
+            }
+          }
+        }
+      ],
+      "without_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "COLLSCAN"
+          ],
+          "access_stage": "COLLSCAN",
+          "index_name": null,
+          "total_docs_examined": 42629,
+          "total_keys_examined": 0,
+          "execution_time_millis": 61,
+          "n_returned": 500
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 32.11,
+          "min_ms": 30.1,
+          "max_ms": 54.11,
+          "result_documents": 500,
+          "result_complaints": 90753
+        }
+      },
+      "with_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "access_stage": "IXSCAN",
+          "index_name": "ix_month_company",
+          "total_docs_examined": 4632,
+          "total_keys_examined": 4632,
+          "execution_time_millis": 19,
+          "n_returned": 500
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 24.43,
+          "min_ms": 20.02,
+          "max_ms": 32.11,
+          "result_documents": 500,
+          "result_complaints": 90753
+        }
+      },
+      "verdict": "No meaningful gain: ix_month_company is used, documents examined 42,629 -> 4,632 (10.9% of the collection), keys examined 4,632; median 32.11 -> 24.43 ms (1.31x), within noise of the collection scan."
+    },
+    {
+      "name": "dashboard_company_profile",
+      "description": "Dashboard, Companies page: monthly volume and timely counts of the company with the most complaints, last 24 months (agg_company_monthly).",
+      "expectation": "Equality on company then the period range: the key order of ix_company_month.",
+      "collection": "agg_company_monthly",
+      "pipeline": [
+        {
+          "$match": {
+            "company": "WELLS FARGO & COMPANY",
+            "year_month": {
+              "$gte": "2024-12",
+              "$lte": "2026-11"
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": {
+              "year_month": "$year_month"
+            },
+            "complaints": {
+              "$sum": "$complaints"
+            },
+            "timely_yes": {
+              "$sum": "$timely_yes"
+            },
+            "timely_no": {
+              "$sum": "$timely_no"
+            },
+            "timely_invalid": {
+              "$sum": "$timely_invalid"
+            }
+          }
+        }
+      ],
+      "without_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "COLLSCAN"
+          ],
+          "access_stage": "COLLSCAN",
+          "index_name": null,
+          "total_docs_examined": 42629,
+          "total_keys_examined": 0,
+          "execution_time_millis": 29,
+          "n_returned": 24
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 33.3,
+          "min_ms": 25.25,
+          "max_ms": 38.35,
+          "result_documents": 24,
+          "result_complaints": 18084
+        }
+      },
+      "with_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "access_stage": "IXSCAN",
+          "index_name": "ix_company_month",
+          "total_docs_examined": 96,
+          "total_keys_examined": 96,
+          "execution_time_millis": 4,
+          "n_returned": 24
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 3.09,
+          "min_ms": 2.22,
+          "max_ms": 6.05,
+          "result_documents": 24,
+          "result_complaints": 18084
+        }
+      },
+      "verdict": "Helps: ix_company_month (IXSCAN), documents examined 42,629 -> 96 (0.2% of the collection), keys examined 96; median 33.3 -> 3.09 ms (10.8x faster)."
+    },
+    {
+      "name": "dashboard_mixed_month_eras",
+      "description": "Dashboard, Issues page: complaints per taxonomy era and issue group in 2017-04 (both taxonomies in use), states CA and FL selected. The dashboard's only read of complaints.",
+      "expectation": "One month of date_received plus state $in: ix_date_received or ix_state_date bounds the scan to that month instead of the whole collection.",
+      "collection": "complaints",
+      "pipeline": [
+        {
+          "$match": {
+            "date_received": {
+              "$gte": "2017-04-01T00:00:00+00:00",
+              "$lt": "2017-05-01T00:00:00+00:00"
+            },
+            "state": {
+              "$in": [
+                "CA",
+                "FL"
+              ]
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": {
+              "taxonomy_era": "$taxonomy_era",
+              "issue_group_std": "$issue_group_std"
+            },
+            "complaints": {
+              "$sum": 1
+            }
+          }
+        }
+      ],
+      "without_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "COLLSCAN"
+          ],
+          "access_stage": "COLLSCAN",
+          "index_name": null,
+          "total_docs_examined": 503228,
+          "total_keys_examined": 0,
+          "execution_time_millis": 425,
+          "n_returned": 11
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 470.5,
+          "min_ms": 407.99,
+          "max_ms": 841.69,
+          "result_documents": 11,
+          "result_complaints": 417
+        }
+      },
+      "with_indexes": {
+        "explain": {
+          "winning_plan_stages": [
+            "GROUP",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "access_stage": "IXSCAN",
+          "index_name": "ix_state_date",
+          "total_docs_examined": 417,
+          "total_keys_examined": 417,
+          "execution_time_millis": 4,
+          "n_returned": 11
+        },
+        "timing": {
+          "runs": 9,
+          "median_ms": 3.47,
+          "min_ms": 2.95,
+          "max_ms": 5.7,
+          "result_documents": 11,
+          "result_complaints": 417
+        }
+      },
+      "verdict": "Helps: ix_state_date (IXSCAN), documents examined 503,228 -> 417 (0.1% of the collection), keys examined 417; median 470.5 -> 3.47 ms (135.6x faster)."
+    },
+    {
       "name": "state_monthly_trend",
-      "description": "Monthly complaints of the largest state (CA) over the last 24 months.",
+      "description": "Drill-down, not a dashboard view: monthly complaints of the largest state (CA) over the last 24 months.",
       "expectation": "Equality on state then a date range: ix_state_date bounds the scan to the matching documents.",
       "collection": "complaints",
       "pipeline": [
@@ -84,14 +498,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 684,
+          "execution_time_millis": 562,
           "n_returned": 24
         },
         "timing": {
           "runs": 9,
-          "median_ms": 526.93,
-          "min_ms": 474.0,
-          "max_ms": 831.01,
+          "median_ms": 425.85,
+          "min_ms": 409.81,
+          "max_ms": 443.42,
           "result_documents": 24,
           "result_complaints": 22990
         }
@@ -107,23 +521,23 @@
           "index_name": "ix_state_date",
           "total_docs_examined": 0,
           "total_keys_examined": 22990,
-          "execution_time_millis": 29,
+          "execution_time_millis": 28,
           "n_returned": 24
         },
         "timing": {
           "runs": 9,
-          "median_ms": 21.92,
-          "min_ms": 19.75,
-          "max_ms": 24.86,
+          "median_ms": 33.05,
+          "min_ms": 27.72,
+          "max_ms": 41.6,
           "result_documents": 24,
           "result_complaints": 22990
         }
       },
-      "verdict": "Helps: ix_state_date (IXSCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 22,990; median 526.93 -> 21.92 ms (24.0x faster)."
+      "verdict": "Helps: ix_state_date (IXSCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 22,990; median 425.85 -> 33.05 ms (12.9x faster)."
     },
     {
       "name": "sub_product_issue_responses",
-      "description": "Response mix for 'Checking account' and 'Account opening, closing, or management' over the last 12 months.",
+      "description": "Drill-down, not a dashboard view: response mix for 'Checking account' and 'Account opening, closing, or management' over the last 12 months.",
       "expectation": "Two equalities then a date range: ix_subproduct_issue_date serves all three predicates.",
       "collection": "complaints",
       "pipeline": [
@@ -156,14 +570,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 460,
+          "execution_time_millis": 445,
           "n_returned": 5
         },
         "timing": {
           "runs": 9,
-          "median_ms": 426.97,
-          "min_ms": 415.76,
-          "max_ms": 511.12,
+          "median_ms": 428.13,
+          "min_ms": 418.47,
+          "max_ms": 448.72,
           "result_documents": 5,
           "result_complaints": 26268
         }
@@ -179,23 +593,23 @@
           "index_name": "ix_subproduct_issue_date",
           "total_docs_examined": 26268,
           "total_keys_examined": 26268,
-          "execution_time_millis": 70,
+          "execution_time_millis": 76,
           "n_returned": 5
         },
         "timing": {
           "runs": 9,
-          "median_ms": 62.83,
-          "min_ms": 61.6,
-          "max_ms": 71.0,
+          "median_ms": 73.01,
+          "min_ms": 69.6,
+          "max_ms": 84.31,
           "result_documents": 5,
           "result_complaints": 26268
         }
       },
-      "verdict": "Helps: ix_subproduct_issue_date (IXSCAN), documents examined 503,228 -> 26,268 (5.2% of the collection), keys examined 26,268; median 426.97 -> 62.83 ms (6.8x faster)."
+      "verdict": "Helps: ix_subproduct_issue_date (IXSCAN), documents examined 503,228 -> 26,268 (5.2% of the collection), keys examined 26,268; median 428.13 -> 73.01 ms (5.9x faster)."
     },
     {
       "name": "company_profile",
-      "description": "Monthly complaints of the company with the most complaints, whole history.",
+      "description": "Drill-down, not a dashboard view: monthly complaints of the company with the most complaints, whole history.",
       "expectation": "Equality on a high-cardinality field: ix_company_date reads only that company's documents.",
       "collection": "complaints",
       "pipeline": [
@@ -228,14 +642,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 479,
+          "execution_time_millis": 582,
           "n_returned": 177
         },
         "timing": {
           "runs": 9,
-          "median_ms": 404.51,
-          "min_ms": 390.68,
-          "max_ms": 517.9,
+          "median_ms": 402.38,
+          "min_ms": 388.41,
+          "max_ms": 504.36,
           "result_documents": 177,
           "result_complaints": 63921
         }
@@ -251,23 +665,23 @@
           "index_name": "ix_company_date",
           "total_docs_examined": 0,
           "total_keys_examined": 63921,
-          "execution_time_millis": 56,
+          "execution_time_millis": 59,
           "n_returned": 177
         },
         "timing": {
           "runs": 9,
-          "median_ms": 58.42,
-          "min_ms": 54.63,
-          "max_ms": 78.87,
+          "median_ms": 65.68,
+          "min_ms": 59.63,
+          "max_ms": 75.61,
           "result_documents": 177,
           "result_complaints": 63921
         }
       },
-      "verdict": "Helps: ix_company_date (IXSCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 63,921; median 404.51 -> 58.42 ms (6.9x faster)."
+      "verdict": "Helps: ix_company_date (IXSCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 63,921; median 402.38 -> 65.68 ms (6.1x faster)."
     },
     {
       "name": "recent_period_by_channel",
-      "description": "Complaints per submission channel over the last 12 months (no other filter).",
+      "description": "Drill-down, not a dashboard view: complaints per submission channel over the last 12 months (no other filter).",
       "expectation": "A range only: ix_date_received bounds the scan, but every matching document is still fetched.",
       "collection": "complaints",
       "pipeline": [
@@ -298,14 +712,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 480,
+          "execution_time_millis": 958,
           "n_returned": 4
         },
         "timing": {
           "runs": 9,
-          "median_ms": 504.09,
-          "min_ms": 472.51,
-          "max_ms": 555.2,
+          "median_ms": 514.49,
+          "min_ms": 494.49,
+          "max_ms": 524.51,
           "result_documents": 4,
           "result_complaints": 90753
         }
@@ -321,23 +735,23 @@
           "index_name": "ix_date_received",
           "total_docs_examined": 90753,
           "total_keys_examined": 90753,
-          "execution_time_millis": 207,
+          "execution_time_millis": 171,
           "n_returned": 4
         },
         "timing": {
           "runs": 9,
-          "median_ms": 170.09,
-          "min_ms": 160.92,
-          "max_ms": 207.96,
+          "median_ms": 174.98,
+          "min_ms": 164.89,
+          "max_ms": 241.66,
           "result_documents": 4,
           "result_complaints": 90753
         }
       },
-      "verdict": "Helps: ix_date_received (IXSCAN), documents examined 503,228 -> 90,753 (18.0% of the collection), keys examined 90,753; median 504.09 -> 170.09 ms (3.0x faster)."
+      "verdict": "Helps: ix_date_received (IXSCAN), documents examined 503,228 -> 90,753 (18.0% of the collection), keys examined 90,753; median 514.49 -> 174.98 ms (2.9x faster)."
     },
     {
       "name": "dominant_response_sub_products",
-      "description": "Sub-product mix of the most common response ('Closed with explanation') over the last 60 months.",
+      "description": "Drill-down, not a dashboard view: sub-product mix of the most common response ('Closed with explanation') over the last 60 months.",
       "expectation": "Low selectivity: the equality keeps most documents and the grouping field is not in the index, so an index scan plus a fetch per document may cost more than one collection scan.",
       "collection": "complaints",
       "pipeline": [
@@ -369,14 +783,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 490,
+          "execution_time_millis": 470,
           "n_returned": 5
         },
         "timing": {
           "runs": 9,
-          "median_ms": 471.15,
-          "min_ms": 449.67,
-          "max_ms": 512.64,
+          "median_ms": 574.03,
+          "min_ms": 480.86,
+          "max_ms": 600.61,
           "result_documents": 5,
           "result_complaints": 246826
         }
@@ -392,23 +806,23 @@
           "index_name": "ix_response_date",
           "total_docs_examined": 246826,
           "total_keys_examined": 246826,
-          "execution_time_millis": 498,
+          "execution_time_millis": 422,
           "n_returned": 5
         },
         "timing": {
           "runs": 9,
-          "median_ms": 406.91,
-          "min_ms": 388.69,
-          "max_ms": 441.48,
+          "median_ms": 415.06,
+          "min_ms": 395.99,
+          "max_ms": 429.82,
           "result_documents": 5,
           "result_complaints": 246826
         }
       },
-      "verdict": "No meaningful gain: ix_response_date is used, documents examined 503,228 -> 246,826 (49.0% of the collection), keys examined 246,826; median 471.15 -> 406.91 ms (1.16x), within noise of the collection scan."
+      "verdict": "No meaningful gain: ix_response_date is used, documents examined 503,228 -> 246,826 (49.0% of the collection), keys examined 246,826; median 574.03 -> 415.06 ms (1.38x), within noise of the collection scan."
     },
     {
       "name": "state_period_count",
-      "description": "Number of complaints of CA over the last 24 months (a KPI tile).",
+      "description": "Drill-down, not a dashboard view: number of complaints of CA over the last 24 months.",
       "expectation": "Both predicates are in ix_state_date and no other field is needed: the count can be answered from the index alone.",
       "collection": "complaints",
       "pipeline": [
@@ -435,14 +849,14 @@
           "index_name": null,
           "total_docs_examined": 503228,
           "total_keys_examined": 0,
-          "execution_time_millis": 404,
+          "execution_time_millis": 426,
           "n_returned": 1
         },
         "timing": {
           "runs": 9,
-          "median_ms": 408.55,
-          "min_ms": 393.95,
-          "max_ms": 708.44,
+          "median_ms": 409.2,
+          "min_ms": 398.46,
+          "max_ms": 508.59,
           "result_documents": 1,
           "result_complaints": 22990
         }
@@ -457,23 +871,23 @@
           "index_name": "ix_state_date",
           "total_docs_examined": 0,
           "total_keys_examined": 22990,
-          "execution_time_millis": 7,
+          "execution_time_millis": 10,
           "n_returned": 1
         },
         "timing": {
           "runs": 9,
-          "median_ms": 9.94,
-          "min_ms": 7.44,
-          "max_ms": 11.02,
+          "median_ms": 8.07,
+          "min_ms": 7.09,
+          "max_ms": 14.27,
           "result_documents": 1,
           "result_complaints": 22990
         }
       },
-      "verdict": "Helps: ix_state_date (COUNT_SCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 22,990; median 408.55 -> 9.94 ms (41.1x faster)."
+      "verdict": "Helps: ix_state_date (COUNT_SCAN), documents examined 503,228 -> 0 (answered from the index alone), keys examined 22,990; median 409.2 -> 8.07 ms (50.7x faster)."
     },
     {
       "name": "cube_state_period",
-      "description": "The same KPI read from agg_monthly_cube (CA, last 24 months): the dashboard's path.",
+      "description": "The same count read from agg_monthly_cube (CA, last 24 months, one state as an equality): the collection the dashboard reads instead of complaints.",
       "expectation": "The cube is small; ix_month_state narrows it further to the months and the state.",
       "collection": "agg_monthly_cube",
       "pipeline": [
@@ -505,14 +919,14 @@
           "index_name": null,
           "total_docs_examined": 167403,
           "total_keys_examined": 0,
-          "execution_time_millis": 101,
+          "execution_time_millis": 99,
           "n_returned": 1
         },
         "timing": {
           "runs": 9,
-          "median_ms": 88.98,
-          "min_ms": 87.66,
-          "max_ms": 99.79,
+          "median_ms": 93.03,
+          "min_ms": 89.51,
+          "max_ms": 110.04,
           "result_documents": 1,
           "result_complaints": 22990
         }
@@ -528,19 +942,19 @@
           "index_name": "ix_month_state",
           "total_docs_examined": 1753,
           "total_keys_examined": 1800,
-          "execution_time_millis": 7,
+          "execution_time_millis": 18,
           "n_returned": 1
         },
         "timing": {
           "runs": 9,
-          "median_ms": 7.41,
-          "min_ms": 6.83,
-          "max_ms": 7.69,
+          "median_ms": 7.89,
+          "min_ms": 6.51,
+          "max_ms": 10.05,
           "result_documents": 1,
           "result_complaints": 22990
         }
       },
-      "verdict": "Helps: ix_month_state (IXSCAN), documents examined 167,403 -> 1,753 (1.0% of the collection), keys examined 1,800; median 88.98 -> 7.41 ms (12.0x faster)."
+      "verdict": "Helps: ix_month_state (IXSCAN), documents examined 167,403 -> 1,753 (1.0% of the collection), keys examined 1,800; median 93.03 -> 7.89 ms (11.8x faster)."
     }
   ]
 }

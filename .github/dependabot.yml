@@ -2,8 +2,9 @@
 # so each proposal is a reviewable pull request that CI tests.
 #
 # PySpark, hadoop-aws and the AWS SDK bundle must move together (see
-# docker/Dockerfile): a PySpark update needs the matching jar versions, so its
-# pull requests are never merged without rebuilding the Spark image locally.
+# docker/Dockerfile): a PySpark update needs the matching jar versions and a
+# local rebuild of the Spark image, which CI cannot check. PySpark is therefore
+# ignored below and updated by hand; so are major versions of pandas and numpy.
 
 version: 2
 
@@ -21,6 +22,16 @@ updates:
         patterns: ["pytest*", "ruff", "responses"]
       data-stack:
         patterns: ["pandas", "numpy", "pyarrow"]
+    # Deliberate pins (requirements/base.txt, requirements/spark.txt): no
+    # proposal is opened for them. pandas and numpy stay on their major
+    # because PySpark 4.0 predates pandas 3; PySpark is moved by hand together
+    # with its jars.
+    ignore:
+      - dependency-name: "pyspark"
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "numpy"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /docker

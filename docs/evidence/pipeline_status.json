@@ -1,6 +1,6 @@
 {
   "command": "status",
-  "generated_at": "2026-11-28T20:11:37.580000+00:00",
+  "generated_at": "2026-11-29T00:19:24.443000+00:00",
   "environment": {
     "cfpb_env": "dev",
     "lake_bucket": "cfpb-lake",
@@ -9,12 +9,12 @@
   },
   "freshness": {
     "latest_date_received": "2026-11-27T00:00:00+00:00",
-    "latest_ingestion_at": "2026-11-28T18:02:02+00:00",
-    "latest_curation_at": "2026-11-28T19:56:16.393000+00:00",
-    "latest_serving_refresh_at": "2026-11-28T20:11:25.704000+00:00",
+    "latest_ingestion_at": "2026-11-29T00:10:49+00:00",
+    "latest_curation_at": "2026-11-29T00:11:20.916000+00:00",
+    "latest_serving_refresh_at": "2026-11-29T00:14:57.923000+00:00",
     "curated_rows": 503228,
-    "curation_run_id": "20261128T195616Z-b1749446",
-    "load_run_id": "20261128T201100Z-5970d81c",
+    "curation_run_id": "20261129T001120Z-3e1fc78a",
+    "load_run_id": "20261129T001406Z-41f1f405",
     "mapping_version": "1.0.0",
     "quality_status": "warn"
   },
@@ -45,13 +45,13 @@
       "in_scope_record_count": 503228
     },
     "raw_api": {
-      "runs": 1,
+      "runs": 3,
       "latest": {
-        "run_id": "20261128T180202Z-869caacb",
+        "run_id": "20261129T001049Z-51f8ceb7",
         "status": "success",
-        "finished_at": "2026-11-28T18:02:04+00:00",
-        "record_count": 392,
-        "unique_complaint_ids": 392
+        "finished_at": "2026-11-29T00:11:18+00:00",
+        "record_count": 15088,
+        "unique_complaint_ids": 15088
       }
     },
     "staging": {
@@ -63,8 +63,8 @@
     },
     "curated": {
       "published": true,
-      "curation_run_id": "20261128T195616Z-b1749446",
-      "published_at": "2026-11-28T19:58:18.674820+00:00",
+      "curation_run_id": "20261129T001120Z-3e1fc78a",
+      "published_at": "2026-11-29T00:13:55.419019+00:00",
       "quality_status": "warn",
       "mapping_version": "1.0.0",
       "declared_rows": 503228,
@@ -105,10 +105,16 @@
         "duration_seconds": 335.834
       },
       "ingestion_incremental": {
-        "run_id": "20261128T180202Z-869caacb",
+        "run_id": "20261129T001049Z-51f8ceb7",
         "status": "success",
-        "started_at": "2026-11-28T18:02:02.446000+00:00",
-        "duration_seconds": 1.756
+        "started_at": "2026-11-29T00:10:49.964000+00:00",
+        "duration_seconds": 28.621
+      },
+      "pipeline_incremental": {
+        "run_id": "20261129T001120Z-84a52ba8",
+        "status": "success",
+        "started_at": "2026-11-29T00:11:20.140000+00:00",
+        "duration_seconds": 219.006
       },
       "pipeline_load": {
         "run_id": "20261128T201100Z-7880ad10",
@@ -117,10 +123,10 @@
         "duration_seconds": 25.389
       },
       "serving_load": {
-        "run_id": "20261128T201100Z-5970d81c",
+        "run_id": "20261129T001406Z-41f1f405",
         "status": "success",
-        "started_at": "2026-11-28T20:11:00.501000+00:00",
-        "duration_seconds": 25.257
+        "started_at": "2026-11-29T00:14:07.049000+00:00",
+        "duration_seconds": 51.012
       }
     }
   },

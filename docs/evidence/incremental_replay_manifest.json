@@ -1,0 +1,131 @@
+{
+  "description": "Bounded replay of an already collected window on the real stack (bucket cfpb-lake, database cfpb): scripts.pipeline incremental --from 2026-11-20 --to 2026-11-28. The same window was first collected by run 20261128T180202Z-869caacb.",
+  "command": ".\\scripts\\tasks.ps1 incremental --from 2026-11-20 --to 2026-11-28",
+  "before": {
+    "generated_at": "2026-11-29T02:06:34.792+02:00",
+    "reconciliation": {
+      "raw_archive_rows": 19514116,
+      "raw_in_scope_rows": 503228,
+      "staged_rows": 503228,
+      "curated_rows": 503228,
+      "mongo_complaints": 503228,
+      "mongo_cube_complaints": 503228,
+      "raw_in_scope_equals_staged": true,
+      "curated_equals_serving": true
+    },
+    "high_water_mark": {
+      "date_received": "2026-11-27",
+      "complaint_id": 34000109,
+      "updated_by_run": "20261128T180202Z-869caacb",
+      "updated_at": "2026-11-28T20:02:04+02:00"
+    },
+    "raw_api_runs": 1,
+    "curation_run_id": "20261128T195616Z-b1749446"
+  },
+  "collector_run_manifest": {
+    "ts": "2026-11-29T02:06:45.144+02:00",
+    "level": "INFO",
+    "logger": "ingestion.incremental",
+    "message": "incremental run finished",
+    "run_id": "20261129T000644Z-cebe908e",
+    "command": "incremental",
+    "status": "success",
+    "date_received_min": "2026-11-20",
+    "date_received_max": "2026-11-28",
+    "pages": 1,
+    "record_count": 392,
+    "unique_complaint_ids": 392,
+    "retry_count": 0,
+    "raw_prefix": "raw/cfpb/api/ingest_date=2026-11-29/run_id=20261129T000644Z-cebe908e/",
+    "manifest_object": "raw/cfpb/api/ingest_date=2026-11-29/run_id=20261129T000644Z-cebe908e/run_manifest.json",
+    "high_water_mark_after": {
+      "date_received": "2026-11-27",
+      "complaint_id": 34000109,
+      "updated_by_run": "20261128T180202Z-869caacb",
+      "updated_at": "2026-11-28T20:02:04+02:00"
+    },
+    "error": null,
+    "started_at": "2026-11-29T02:06:44+02:00",
+    "finished_at": "2026-11-29T02:06:45+02:00",
+    "endpoint": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/",
+    "params": {
+      "product": [
+        "Checking or savings account",
+        "Bank account or service"
+      ],
+      "date_received_min": "2026-11-20",
+      "date_received_max": "2026-11-28",
+      "sort": "created_date_asc",
+      "size": 1000,
+      "no_aggs": "true"
+    },
+    "pagination": {
+      "last_search_after": null,
+      "pages": 1
+    },
+    "http_statuses": {
+      "200": 1
+    },
+    "raw_objects": [
+      "raw/cfpb/api/ingest_date=2026-11-29/run_id=20261129T000644Z-cebe908e/response_00001.json"
+    ],
+    "warnings": []
+  },
+  "pipeline_result": {
+    "command": "incremental",
+    "run_id": "20261129T000642Z-e0ab110a",
+    "status": "success",
+    "duration_seconds": 186.839,
+    "steps": {
+      "collect": {
+        "status": "success",
+        "seconds": 2.566
+      },
+      "curate": {
+        "status": "success",
+        "seconds": 140.86
+      },
+      "load": {
+        "status": "success",
+        "seconds": 41.393
+      }
+    },
+    "raw_records": 392,
+    "curated_rows": 503228,
+    "quality_status": "warn",
+    "serving": {
+      "read": 503228,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 503228,
+      "deleted": 0,
+      "curated_rows": 503228,
+      "complaints_documents": 503228,
+      "agg_monthly_cube_complaints": 503228,
+      "balanced": true
+    },
+    "error": null
+  },
+  "after": {
+    "generated_at": "2026-11-29T02:10:05.291+02:00",
+    "reconciliation": {
+      "raw_archive_rows": 19514116,
+      "raw_in_scope_rows": 503228,
+      "staged_rows": 503228,
+      "curated_rows": 503228,
+      "mongo_complaints": 503228,
+      "mongo_cube_complaints": 503228,
+      "raw_in_scope_equals_staged": true,
+      "curated_equals_serving": true
+    },
+    "high_water_mark": {
+      "date_received": "2026-11-27",
+      "complaint_id": 34000109,
+      "updated_by_run": "20261128T180202Z-869caacb",
+      "updated_at": "2026-11-28T20:02:04+02:00"
+    },
+    "raw_api_runs": 2,
+    "curation_run_id": "20261129T000645Z-b651ecfb"
+  },
+  "conclusion": "392 records collected again; 0 inserted, 0 updated, 503228 unchanged; every layer count and the high-water mark are identical before and after."
+}

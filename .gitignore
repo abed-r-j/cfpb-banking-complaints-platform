@@ -45,3 +45,7 @@ Thumbs.db
 
 # Browser automation scratch output
 .playwright-mcp/
+
+# Slide generator dependencies
+presentation/build/node_modules/
+presentation/~$*

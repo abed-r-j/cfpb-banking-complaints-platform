@@ -41,7 +41,8 @@ tell the repository owner.
 
 ## Reporting a problem
 
-Report a vulnerability privately to the repository owner through GitHub
-(<https://github.com/abed-r-j/cfpb-banking-complaints-platform/security/advisories/new>) or by contacting
-`@abed-r-j`. Please do not open a public issue for a vulnerability. As a student project there is no
+Report a vulnerability privately to the repository owner: use the "Report a vulnerability" button on the
+repository's Security tab when it is shown (it appears only while private vulnerability reporting is
+enabled in the repository settings), or contact `@abed-r-j` directly on GitHub. Please do not open a
+public issue for a vulnerability. As a student project there is no
 guaranteed response time; reports are read and answered as soon as a team member can.

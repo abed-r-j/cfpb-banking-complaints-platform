@@ -20,13 +20,16 @@ demonstration.
 
 The group sheet spells the last name of the fifth member "Abed Al Rahman Jaafir"; it is the same person.
 
+This table states who is accountable for what. It is not a statement of who wrote which file: see
+section 4 ("Commits") and section 6.
+
 ## 2. Ownership per directory
 
 The owner reviews every change to the path and keeps its documentation and tests current. The same table
 is enforced for review requests by [`.github/CODEOWNERS`](../../.github/CODEOWNERS); where a member has no
 GitHub handle on record yet, the repository owner is listed there until the handle is added.
 
-| Path | Owner (role) | Where to find the evidence |
+| Path | Owner (role) | Artefacts of the module |
 |---|---|---|
 | `ingestion/`, `tests/unit/ingestion/`, `tests/integration/ingestion/` | Data acquisition lead | `docs/evidence/full_load_manifest.json`, `incremental_run_manifest.json`; [architecture.md](../architecture.md) section 3 |
 | `processing/`, `tests/unit/processing/`, `tests/integration/processing/`, `config/taxonomy_mapping.yaml`, `config/quality_thresholds.yaml`, `config/scope.yaml` | Data engineering lead | `docs/evidence/quality_report.json`; [data-quality.md](../data-quality.md); [taxonomy-mapping.md](../taxonomy-mapping.md) |
@@ -45,7 +48,7 @@ Every member, whatever the role:
   ([architecture.md](../architecture.md), "Lineage of one number");
 - reviews at least one pull request outside the own module before the demonstration;
 - keeps a personal contribution log and writes the own reflection (section 6);
-- takes one part of the 15-minute demonstration and can answer questions on any part.
+- can answer questions on any part of the demonstration (section 7).
 
 ## 4. Working agreement
 
@@ -53,8 +56,13 @@ Every member, whatever the role:
   (for example `ingestion/retry-after`). `main` always passes CI. A pull request needs the review of the
   owner of every path it touches.
 - **Commits.** Conventional prefixes (`feat`, `fix`, `docs`, `test`, `chore`, `data`) with the area in
-  brackets, as in the existing history. One logical change per commit. Commit under your own name and
-  e-mail so that the history shows who did what; never commit on behalf of another member.
+  brackets, as in the existing history. One logical change per commit.
+- **What the history shows, and what it does not.** The commits of this repository were made through one
+  account, the repository owner's, from the shared development laptop on which the platform was
+  integrated and run. The Git history therefore records what changed and when, not who did it, and it
+  must not be read as evidence of individual authorship, for the owner or for anyone else. Who did what
+  is stated by each member in their own contribution log (section 6). A member who commits from now on
+  does so under their own name and e-mail; nobody commits in another member's name.
 - **The contract first.** A change that affects another module (a path, a field, an exit code) starts with
   an edit of `docs/design/platform-contract.md` in the same pull request, reviewed by the owners affected.
 - **Definition of done.** Code has type hints and docstrings, `ruff check` and `ruff format --check` pass,
@@ -93,5 +101,17 @@ Each member keeps and submits personally:
 - a reflection of 500 to 750 words: [individual-reflection-template.md](individual-reflection-template.md).
 
 These documents are written by the member concerned, in their own words, about work they did themselves.
-Nobody fills them in for someone else. Version-control history supports them, and commit counts alone do
-not establish the quality or extent of a contribution (brief, section 9).
+Nobody fills them in for someone else. The repository holds the two templates only: no filled log or
+reflection is committed here, and no page of this documentation states what an individual member
+contributed. Commit counts do not establish the quality or extent of a contribution (brief, section 9),
+and in this repository they cannot, because the commits were made through one account (section 4).
+
+## 7. Demonstration of 2026-12-04
+
+The team was told by the lecturer to plan a presentation of 10 minutes followed by 5 minutes of
+questions; this replaces the 15 minutes plus 5 printed in the brief. The sequence is in
+[demo-runbook.md](../demo-runbook.md).
+
+Ghandi Mahmoud does not present, because of illness. The data-acquisition part of the presentation is
+given by Abed El Rahmane Jaafir in addition to his own part. Roles and ownership (sections 1 and 2) are
+unchanged by this. The lecturer is to be told before the presentation (section 5, point 5).

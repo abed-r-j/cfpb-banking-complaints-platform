@@ -20,7 +20,13 @@ Copy-Item .env.example .env        # then replace the placeholder credentials
 .\scripts\tasks.ps1 test -m unit
 ```
 
-On Linux and macOS, `make <task>` has the same targets (`make help`).
+If PowerShell refuses to run the script (execution policy), run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` once in that window, or call
+`powershell -ExecutionPolicy Bypass -File .\scripts\tasks.ps1 <task>`. If the repository was downloaded
+as a ZIP file, also run `Unblock-File .\scripts\tasks.ps1`.
+
+On Linux and macOS, `make <task>` has the same targets (`make help`). The containers run as uid 1000; a
+host user with another uid first runs `chmod -R a+rwX analytics/outputs docs/evidence data/sample`.
 
 ## Rules that protect the data and the machine
 
@@ -54,6 +60,8 @@ docker compose run --rm --no-deps app ruff format --check .
 docker compose run --rm tests python -m pytest -o cache_dir=/tmp/pytest_cache <the directories you touched>
 docker compose run --rm --no-deps app python -m scripts.build_docs --check
 ```
+
+`.\scripts\tasks.ps1 lint` (`make lint`) runs the first two commands, as the CI lint job does.
 
 The repository is mounted read-only in the containers. To let a tool write (formatting, regenerating
 documentation), mount the directory it writes to, for example:

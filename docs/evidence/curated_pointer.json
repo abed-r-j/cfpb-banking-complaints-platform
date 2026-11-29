@@ -1,6 +1,6 @@
 {
   "aggregates_prefix": "curated/aggregates/option=2/",
-  "as_of_date": "2026-11-28",
+  "as_of_date": "2026-11-29",
   "columns": [
     "complaint_id",
     "date_received",
@@ -54,12 +54,12 @@
     "curated_rows": 503228,
     "partitions": 177
   },
-  "curated_at": "2026-11-28T19:56:16.393085+00:00",
+  "curated_at": "2026-11-29T00:11:20.916577+00:00",
   "curated_prefix": "curated/complaints/option=2/",
-  "curation_run_id": "20261128T195616Z-b1749446",
-  "input_fingerprint": "51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a",
+  "curation_run_id": "20261129T001120Z-3e1fc78a",
+  "input_fingerprint": "814ac4cbe4b5c0f725c33ce1c840e2a0210af0cbc85d8bb8cc090c4dfed4f1ff",
   "inputs": {
-    "api_pages_included": 1,
+    "api_pages_included": 20,
     "api_runs": [
       {
         "included": true,
@@ -70,11 +70,31 @@
         "records_parsed": 392,
         "run_id": "20261128T180202Z-869caacb",
         "status": "success"
+      },
+      {
+        "included": true,
+        "ingest_date": "2026-11-29",
+        "pages": 1,
+        "prefix": "raw/cfpb/api/ingest_date=2026-11-29/run_id=20261129T000644Z-cebe908e/",
+        "records_in_manifest": 392,
+        "records_parsed": 392,
+        "run_id": "20261129T000644Z-cebe908e",
+        "status": "success"
+      },
+      {
+        "included": true,
+        "ingest_date": "2026-11-29",
+        "pages": 18,
+        "prefix": "raw/cfpb/api/ingest_date=2026-11-29/run_id=20261129T001049Z-51f8ceb7/",
+        "records_in_manifest": 15088,
+        "records_parsed": 15088,
+        "run_id": "20261129T001049Z-51f8ceb7",
+        "status": "success"
       }
     ],
-    "api_runs_included": 1,
+    "api_runs_included": 3,
     "api_runs_skipped": 0,
-    "fingerprint": "51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a",
+    "fingerprint": "814ac4cbe4b5c0f725c33ce1c840e2a0210af0cbc85d8bb8cc090c4dfed4f1ff",
     "full_load": {
       "archive_sha256": "3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe",
       "extracted_object": "raw/cfpb/full_load/ingest_date=2026-11-28/extracted/complaints.csv",
@@ -90,13 +110,13 @@
     }
   },
   "latest_date_received": "2026-11-27",
-  "latest_ingested_at": "2026-11-28T18:02:02+00:00",
+  "latest_ingested_at": "2026-11-29T00:10:49+00:00",
   "mapping_version": "1.0.0",
   "partition_columns": [
     "year",
     "month"
   ],
-  "published_at": "2026-11-28T19:58:18.674820+00:00",
-  "quality_report": "quality/run_id=20261128T195616Z-b1749446/quality_report.json",
+  "published_at": "2026-11-29T00:13:55.419019+00:00",
+  "quality_report": "quality/run_id=20261129T001120Z-3e1fc78a/quality_report.json",
   "quality_status": "warn"
 }

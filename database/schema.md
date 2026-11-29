@@ -78,11 +78,15 @@ equality or range on a short string is the cheapest possible period filter there
 
 A document is written only when it is new or when its `(record_hash, mapping_version)` pair differs from
 the stored one. `record_hash` covers the 15 source fields, `mapping_version` covers the derivation rules,
-so together they cover everything that can change a document's content. Curation metadata is deliberately
+so together they cover every curated value of a document. Curation metadata and lineage are deliberately
 outside the comparison: re-running curation on unchanged raw data produces a new `curation_run_id` and
 `curated_at`, and rewriting half a million identical documents for that would be pure cost. The consequence:
 `curation_run_id` and `curated_at` on a document name the curation run that last *changed* it; the run
-currently served is in `platform_meta` (`curation_run_id`).
+currently served is in `platform_meta` (`curation_run_id`). For the same reason `source_system`,
+`source_object`, `ingest_run_id` and `ingested_at` in MongoDB describe the version that was last written:
+when a later run brings an identical version of a complaint (every incremental run does, for its 60-day
+overlap), the Parquet row names the newer run and the MongoDB document keeps the older, equally valid
+one until a `load --full-refresh` (`docs/defects-log.md`, known limitations).
 
 Documents whose `_id` is no longer in the curated set (a complaint withdrawn at the source, or a scope
 change) are deleted in the same load, and the count is reported.
@@ -143,33 +147,50 @@ state.
 
 ## Indexes
 
-Defined in `database/indexes.py` (the table below is `python -m database.indexes --markdown`). Compound
-indexes follow the ESR rule: equality fields first, the `date_received` range last.
+Defined in `database/indexes.py` (the table below is `python -m database.indexes --markdown`). Two key
+orders are used. On `complaints` the compound indexes follow the ESR rule: the filtered field first, the
+`date_received` range last. On the aggregate collections, which every dashboard page reads, the period
+(`year_month` or `year`) leads instead: every view bounds the period, while the categorical filters are
+optional multi-selects sent as `$in`, not single equalities (`ix_company_month`, for the profile of one
+company, is the exception).
+
+Which query uses which index: the dashboard reads the aggregates through `ix_month_state`,
+`ix_month_subproduct`, `ix_month_company` and `ix_company_month`, and reads `complaints` in one place only
+(era by issue group in a month where both taxonomies occur), through `ix_date_received` or, under a
+sidebar filter, `ix_state_date`, `ix_subproduct_issue_date` or `ix_channel_date`. `ix_company_date` and
+`ix_response_date` serve no dashboard page: they are for ad hoc drill-down in `mongosh`, and the second is
+kept as a measured counter-example. The dashboard's own pipelines are written down in
+`database/queries.py` (`DASHBOARD_QUERIES`) and measured by the index benchmark next to the drill-down
+queries.
 
 | Collection | Index | Keys | Unique | Rationale |
 |---|---|---|---|---|
 | `complaints` | `uq_complaint_id` | `{"complaint_id": 1}` | yes | One document per complaint: rejects a second document with the same identifier. |
-| `complaints` | `ix_date_received` | `{"date_received": 1}` | no | Period filter with no other filter, latest-date lookup for freshness, sort by date. |
-| `complaints` | `ix_state_date` | `{"state": 1, "date_received": 1}` | no | State filter (equality) plus period (range): the geographic drill-down. |
-| `complaints` | `ix_subproduct_issue_date` | `{"sub_product_std": 1, "issue_group_std": 1, "date_received": 1}` | no | Sub-product and issue-group filters (equality) plus period (range): the issue-mix views. |
-| `complaints` | `ix_company_date` | `{"company": 1, "date_received": 1}` | no | Company filter (equality, very selective) plus period (range): the company profile. |
-| `complaints` | `ix_channel_date` | `{"submitted_via": 1, "date_received": 1}` | no | Submission-channel filter (equality) plus period (range): the channel-shift view. |
-| `complaints` | `ix_response_date` | `{"company_response_std": 1, "date_received": 1}` | no | Response-category filter (equality) plus period (range): useful for the rare categories only. |
-| `agg_monthly_cube` | `ix_month_state` | `{"year_month": 1, "state": 1}` | no | Every dashboard view bounds the period first; the state follows for the map and state filter. |
-| `agg_issue_monthly` | `ix_month_subproduct` | `{"year_month": 1, "sub_product_std": 1}` | no | Issue and sub-issue breakdown for a period, optionally for one sub-product. |
-| `agg_company_monthly` | `ix_month_company` | `{"year_month": 1, "company": 1}` | no | Company shares for a period (the top-companies view). |
-| `agg_company_monthly` | `ix_company_month` | `{"company": 1, "year_month": 1}` | no | Monthly series of one company (equality on company, then the period range). |
-| `agg_state_summary` | `ix_year_state` | `{"year": 1, "state": 1}` | no | Complaints per 100,000 residents for one year (the state map). |
+| `complaints` | `ix_date_received` | `{"date_received": 1}` | no | Whole months of date_received: the dashboard's one complaint-level read (era by issue group in a mixed-taxonomy month) and period drill-down. |
+| `complaints` | `ix_state_date` | `{"state": 1, "date_received": 1}` | no | State filter plus period (range): the dashboard's mixed-month read under a state filter, and the geographic drill-down. |
+| `complaints` | `ix_subproduct_issue_date` | `{"sub_product_std": 1, "issue_group_std": 1, "date_received": 1}` | no | Sub-product and issue-group filters plus period (range): the dashboard's mixed-month read under those filters, and issue drill-down. |
+| `complaints` | `ix_company_date` | `{"company": 1, "date_received": 1}` | no | Company (equality, very selective) plus period (range): ad hoc drill-down into one company's complaints; no dashboard page reads it (the company pages use agg_company_monthly). |
+| `complaints` | `ix_channel_date` | `{"submitted_via": 1, "date_received": 1}` | no | Submission-channel filter plus period (range): the dashboard's mixed-month read under a channel filter, and channel drill-down. |
+| `complaints` | `ix_response_date` | `{"company_response_std": 1, "date_received": 1}` | no | Response category plus period (range): ad hoc drill-down only, kept as the measured counter-example (it pays off for the rare categories, not for the dominant one). |
+| `agg_monthly_cube` | `ix_month_state` | `{"year_month": 1, "state": 1}` | no | Every dashboard page bounds the period first; the state follows for the map and the state filter (a multi-select, sent as $in). |
+| `agg_issue_monthly` | `ix_month_subproduct` | `{"year_month": 1, "sub_product_std": 1}` | no | Issues page: issue and sub-issue labels for a period, optionally for selected sub-products. |
+| `agg_company_monthly` | `ix_month_company` | `{"year_month": 1, "company": 1}` | no | Companies page: volume of every company for a period (no company chosen, so the period leads). |
+| `agg_company_monthly` | `ix_company_month` | `{"company": 1, "year_month": 1}` | no | Companies page: monthly series of one company (equality on company, then the period range). |
+| `agg_state_summary` | `ix_year_state` | `{"year": 1, "state": 1}` | no | One year of the state summary (named query state_complaints_per_100k); the dashboard reads this small collection whole. |
 | `pipeline_runs` | `ix_run_type_started` | `{"run_type": 1, "started_at": -1}` | no | Latest run of each type (ingestion, serving load, pipeline command) for the status view. |
 | `quality_reports` | `ix_generated_at` | `{"generated_at": -1}` | no | Latest quality report first. |
 
 What each index costs and buys on the real dataset is measured, not assumed:
 `docs/evidence/index_benchmark.md` (latest run) and `docs/evidence/index_benchmark_history.jsonl` (medians
-of every run). The selective indexes cut the documents examined from 503,228 to between 0 (covered) and
-90,753. `ix_response_date` is the counter-example kept on purpose: for the dominant category ("Closed with
-explanation", last 60 months) it still examines 246,826 documents (49% of the collection) and the gain was
-1.16x to 1.24x in the three recorded runs (one earlier run, whose collection scans were slowed by cache
-eviction, showed 2.4x). It pays off for the rare categories only: the same query for "In progress" examines
+of every run). The committed run was made on 2026-11-29 on the data being served (curation run
+`20261129T001120Z-3e1fc78a`, the one in `docs/evidence/quality_report.json` and `curated_pointer.json`).
+It measures 12 queries: the five pipelines the dashboard sends (`dashboard_*`) and seven drill-down
+queries. On `complaints` the selective indexes cut the documents examined from 503,228 to between 0
+(covered) and 90,753. `ix_response_date` is the counter-example kept on purpose: for the dominant category
+("Closed with explanation", last 60 months) it still examines 246,826 documents (49% of the collection) and
+the gain was 1.16x to 1.38x in the four recorded runs (one earlier run, whose collection scans were slowed
+by cache eviction, showed 2.4x). On the small aggregates two dashboard pipelines gain little as well
+(`dashboard_issue_labels` 1.37x, `dashboard_company_volumes` 1.31x). It pays off for the rare categories only: the same query for "In progress" examines
 4,813 documents and took a median of 13 ms through the index against 404 ms with a forced collection scan
 (`hint: {$natural: 1}`, 9 runs in `mongosh`, 2026-11-28).
 
@@ -177,7 +198,10 @@ eviction, showed 2.4x). It pays off for the rare categories only: the same query
 
 Curation run `20261128T183018Z-ddfb9a49`: 503,228 curated complaints, received 2012-03-01 to 2026-11-27
 (502,836 retained from the bulk archive, 392 from the API run of the same day). All figures below were
-produced by the commands named; nothing is estimated.
+produced by the commands named; nothing is estimated. The dataset was curated again on 2026-11-29 with
+three API runs (run `20261129T001120Z-3e1fc78a`, the one being served): the same 503,228 complaints with
+the same hashes, so the loads that followed wrote 0 documents and the stored documents are the ones
+measured here.
 
 ### Sizes (`collStats`)
 
@@ -219,7 +243,10 @@ is reported here as evidence of the contention, not as a typical value.
 The same evening the dataset was curated again from unchanged raw inputs (curation run
 `20261128T195616Z-b1749446`, new `curation_run_id` and `curated_at` on every row). The load that followed
 (`serving_load` run `20261128T201100Z-5970d81c`) compared the hashes, wrote 0 documents, reported 503,228
-unchanged and finished in 25.3 s: the case the change detection is designed for.
+unchanged and finished in 25.3 s: the case the change detection is designed for. The two loads of
+2026-11-29, after the replay of a window and after a scheduler cycle (`serving_load` runs
+`20261129T000906Z-c42f63f0` and `20261129T001406Z-41f1f405`), also wrote 0 documents and reported
+503,228 unchanged; they took 40.2 s and 51.0 s (write phase 20.5 s and 29.7 s).
 
 The rest of a load does not depend on how much changed: outside the contended runs, staging the four
 aggregates (222,688 documents) took 7 to 13 s, reading the stored identifiers for the deletion check 2 to
@@ -236,15 +263,16 @@ aggregates (222,688 documents) took 7 to 13 s, reading the stored identifiers fo
 | MongoDB `complaints` | 503,228 |
 | Sum of `agg_monthly_cube.complaints` | 503,228 |
 
-The 392 API records of 2026-11-28 are all complaints that the archive of the same morning already
-contains (392 exact duplicates removed, 0 rejected, per the quality report), which is why the curated count
-equals the staged count on this date.
+The API records collected so far (three runs, 15,872 rows for 15,088 distinct complaints) are all
+complaints that the archive of 2026-11-28 already contains (15,872 exact duplicates removed, 0 rejected,
+per the quality report), which is why the curated count equals the staged count on this date.
 
 ## Example documents
 
 Real documents from database `cfpb` (public CFPB data).
 
-`complaints`:
+`complaints` (the document as stored on 2026-11-29: an unchanged document keeps the `curation_run_id` and
+the lineage fields of the run that last wrote it, here the first curation):
 
 ```json
 {
@@ -313,12 +341,12 @@ divided by the 2025 population because no 2026 estimate exists yet.
 {
   "_id": "freshness",
   "latest_date_received": {"$date": "2026-11-27T00:00:00Z"},
-  "latest_ingestion_at": {"$date": "2026-11-28T18:02:02Z"},
-  "latest_curation_at": {"$date": "2026-11-28T18:30:18.601Z"},
-  "latest_serving_refresh_at": {"$date": "2026-11-28T19:10:52.497Z"},
+  "latest_ingestion_at": {"$date": "2026-11-29T00:10:49Z"},
+  "latest_curation_at": {"$date": "2026-11-29T00:11:20.916Z"},
+  "latest_serving_refresh_at": {"$date": "2026-11-29T00:14:57.923Z"},
   "curated_rows": 503228,
-  "curation_run_id": "20261128T183018Z-ddfb9a49",
-  "load_run_id": "20261128T190842Z-72004075",
+  "curation_run_id": "20261129T001120Z-3e1fc78a",
+  "load_run_id": "20261129T001406Z-41f1f405",
   "mapping_version": "1.0.0",
   "quality_status": "warn",
   "source_meta": {
@@ -332,10 +360,10 @@ divided by the 2025 population because no 2026 estimate exists yet.
       "record_count": 19514116
     },
     "api": {
-      "run_id": "20261128T180202Z-869caacb",
-      "finished_at": "2026-11-28T18:02:04+00:00",
+      "run_id": "20261129T001049Z-51f8ceb7",
+      "finished_at": "2026-11-29T00:11:18+00:00",
       "status": "success",
-      "record_count": 392,
+      "record_count": 15088,
       "api_meta": {
         "last_updated": "2026-11-28T12:00:00-05:00",
         "last_indexed": "2026-11-28T12:00:00-05:00",
@@ -348,7 +376,8 @@ divided by the 2025 population because no 2026 estimate exists yet.
 }
 ```
 
-`pipeline_runs`, a `serving_load` run (the repeat load of 18:56 UTC):
+`pipeline_runs`, a `serving_load` run (an example from 2026-11-28: the repeat load of 18:56 UTC, on the
+first curation run):
 
 ```json
 {

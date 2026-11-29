@@ -13,13 +13,13 @@ the real data, copied verbatim from `quality/run_id=<run_id>/quality_report.json
 <!-- BEGIN GENERATED: quality-run (python -m scripts.build_docs) -->
 | Item | Value |
 |:--|:--|
-| Curation run | `20261128T195616Z-b1749446` |
-| Generated at | 2026-11-28T19:56:16.393085+00:00 |
+| Curation run | `20261129T001120Z-3e1fc78a` |
+| Generated at | 2026-11-29T00:11:20.916577+00:00 |
 | Overall status | `warn` |
 | Thresholds version / mapping version | `1.0.0` / `1.0.0` |
 | Archive | `raw/cfpb/full_load/ingest_date=2026-11-28/manifest.json` (19,514,116 rows, SHA-256 `3198e6ae7591fdd6006938491f88a87c8c01a5efde9846d7b23b6f9746561cbe`) |
-| API runs included / skipped | 1 / 0 |
-| Input fingerprint | `51523093832b7243b456f1a3e3c7ea48bbfdf454d61062c985252ab4e665b04a` |
+| API runs included / skipped | 3 / 0 |
+| Input fingerprint | `814ac4cbe4b5c0f725c33ce1c840e2a0210af0cbc85d8bb8cc090c4dfed4f1ff` |
 <!-- END GENERATED: quality-run -->
 
 ## 1. The six dimensions
@@ -52,7 +52,7 @@ the status `fail`; a violated **warn** check gives `warn`; otherwise `pass`.
 | `invalid_timely_share` | validity | **warn** | rows with timely_response null / curated_rows `>` 0.1 % | 0.0000 % | `pass` |
 | `negative_interval_share` | validity | **warn** | rows with referral_interval_flag 'negative' / curated_rows `>` 0.1 % | 0.0795 % | `pass` |
 | `unmapped_labels` | consistency | **warn** | count of distinct unmapped (product, sub-product) pairs and (product, issue, sub-issue) triples `>` 0 label combinations | 1 label combinations | `warn` |
-| `freshness_days` | freshness | **warn** | run date (UTC) minus max(date_received) `>` 7 days | 1 days | `pass` |
+| `freshness_days` | freshness | **warn** | run date (UTC) minus max(date_received) `>` 7 days | 2 days | `pass` |
 | `taxonomy_anomaly_share` | consistency | **warn** | rows with taxonomy_anomaly true / curated_rows `>` 1.0 % | 0.5578 % | `pass` |
 <!-- END GENERATED: quality-checks -->
 
@@ -105,32 +105,35 @@ and after loading it requires curated Parquet rows = `complaints` documents = su
 | Rows in the archive | `raw_full_rows_total` | 19,514,116 |
 | Out of scope (other products), filtered out | `out_of_scope` | 19,010,888 |
 | Archive rows in scope | `raw_full_rows_in_scope` | 503,228 |
-| Rows in the stored API responses | `raw_api_rows` | 392 |
-| API rows in scope | `raw_api_rows_in_scope` | 392 |
-| In-scope inputs (archive + API) | `in_scope_inputs` | 503,620 |
+| Rows in the stored API responses | `raw_api_rows` | 15,872 |
+| API rows in scope | `raw_api_rows_in_scope` | 15,872 |
+| In-scope inputs (archive + API) | `in_scope_inputs` | 519,100 |
 | Rejected (quarantined) | `rejected` | 0 |
-| Exact duplicates removed | `exact_duplicates_removed` | 392 |
+| Exact duplicates removed | `exact_duplicates_removed` | 15,872 |
 | Conflicting duplicates removed | `conflicting_duplicates_removed` | 0 |
-| Duplicates removed (total) | `duplicates_removed` | 392 |
+| Duplicates removed (total) | `duplicates_removed` | 15,872 |
 | Curated rows | `curated_rows` | 503,228 |
 | in_scope_inputs - rejected - duplicates_removed - curated_rows | `difference` | 0 |
 | Balanced | `balanced` | true |
 <!-- END GENERATED: quality-reconciliation -->
 
-The API rows are all duplicates of archive rows because the archive of the same morning already contained
-them; every one hashed identically to its archive row, which also confirms on real data that a CSV row and
-an API hit of an unchanged complaint produce the same `record_hash`.
+The API rows come from three runs: the first bounded collection of 2026-11-28 (392 records), its replay
+of 2026-11-29 (the same 392) and one scheduler cycle over the 60-day overlap (15,088 records). All are
+duplicates of archive rows because the archive already contained those complaints; every one hashed
+identically to its archive row, which also confirms on real data that a CSV row and an API hit of an
+unchanged complaint produce the same `record_hash`. The first curation of 2026-11-28, with one API run,
+balanced the same way: 503,620 in-scope inputs, 392 exact duplicates removed, 503,228 curated rows.
 
 The same counts across the layers, from `python -m scripts.pipeline status`
-([`docs/evidence/pipeline_status.json`](evidence/pipeline_status.json), 2026-11-28): raw archive
+([`docs/evidence/pipeline_status.json`](evidence/pipeline_status.json), 2026-11-29): raw archive
 19,514,116; raw in scope 503,228; staging 503,228; curated 503,228; MongoDB `complaints` 503,228; sum of
 `agg_monthly_cube.complaints` 503,228; `raw_in_scope_equals_staged` and `curated_equals_serving` both true.
 
 <!-- BEGIN GENERATED: quality-distribution (python -m scripts.build_docs) -->
 | Dimension | Value | Curated rows | Share |
 |:--|:--|--:|--:|
-| `source_system` | `api` | 392 | 0.0779 % |
-| `source_system` | `full_csv` | 502,836 | 99.9221 % |
+| `source_system` | `api` | 15,088 | 2.9982 % |
+| `source_system` | `full_csv` | 488,140 | 97.0018 % |
 | `taxonomy_era` | `current` | 417,030 | 82.8710 % |
 | `taxonomy_era` | `legacy_pre_2017-04` | 86,198 | 17.1290 % |
 <!-- END GENERATED: quality-distribution -->
@@ -184,13 +187,14 @@ The report keeps up to five examples per rule; the complaint IDs shown are publi
 
 ### Uniqueness, consistency and freshness
 
-- Uniqueness: 503,228 curated rows, 503,228 distinct complaint IDs, 0 duplicate curated IDs. 392 complaint
-  IDs arrived in more than one version; all 392 removed versions were exact duplicates, 0 conflicting.
+- Uniqueness: 503,228 curated rows, 503,228 distinct complaint IDs, 0 duplicate curated IDs. 15,088
+  complaint IDs arrived in more than one version; all 15,872 removed versions were exact duplicates, 0
+  conflicting.
   The conflicting-duplicate rule has therefore been exercised on fixtures and on the sample only.
 - Consistency: 2,807 taxonomy-anomaly rows (0.5578 %), 625 ambiguous legacy rows, 1 unmapped combination
   (5 rows), 0 unmapped sub-product pairs.
-- Freshness: latest `date_received` 2026-11-27, latest ingestion 2026-11-28T18:02:02Z, age 1 day on the
-  run date 2026-11-28. Publication lag at the source makes the most recent days thin, so the last days of
+- Freshness: latest `date_received` 2026-11-27, latest ingestion 2026-11-29T00:10:49Z, age 2 days on the
+  run date 2026-11-29. Publication lag at the source makes the most recent days thin, so the last days of
   any trend are labelled as partial.
 
 ## 5. Known bad records: the fixture walk-through
@@ -200,6 +204,13 @@ The report keeps up to five examples per rule; the complaint IDs shown are publi
 `tests/fixtures/bad_records_expected.json` states the expected outcome, and
 `tests/unit/processing/test_jobs_local.py` runs the real curation job on the file and asserts it record by
 record.
+
+The same run can be watched outside the test suite: `.\scripts\tasks.ps1 bad-records` (`make bad-records`,
+or `python -m scripts.pipeline demo-bad-records`) stages and curates the file with the real jobs, rules
+and thresholds in a temporary local directory, in about one minute, and prints the count reconciliation,
+each rejected row with its reason, the duplicate counts and the verdict of the gate. It opens neither the
+lake nor MongoDB, so it is safe next to the published dataset; it exits 1 if the outcome differs from
+`bad_records_expected.json`.
 
 | Case | Defect introduced | Check that detects it | Outcome |
 |---|---|---|---|
