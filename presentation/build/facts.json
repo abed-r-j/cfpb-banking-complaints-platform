@@ -1,0 +1,11 @@
+{
+  "archive_rows": "19,514,116",
+  "in_scope": "503,228",
+  "in_scope_inputs": "519,100",
+  "duplicates": "15,872",
+  "api_records": "392",
+  "historical_seconds": "336",
+  "tests": "821",
+  "coverage": "87 %+",
+  "defects": "26"
+}
