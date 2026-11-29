@@ -13,6 +13,8 @@ def render() -> None:
     context = ui.get_context()
     freshness = context.freshness
     products = " and ".join(f'"{label}"' for label in in_scope_products())
+    latest = freshness.latest_date_received
+    through = f"{latest:%d %b %Y}" if latest else "an unknown date"
     st.title("About and limitations")
     st.caption(
         "Public Banking Complaints Data Platform: course 020IABDM2 Big Data Frameworks, Saint Joseph "
@@ -26,7 +28,7 @@ def render() -> None:
             f"- **What:** complaints about checking and savings accounts received by the US Consumer "
             f"Financial Protection Bureau (CFPB): source products {products}, selected by exact label.\n"
             f"- **When:** {ui.month_label(context.options.months[0])} to "
-            f"{freshness.latest_date_received:%d %b %Y} ({ui.fmt_int(freshness.curated_rows)} complaints).\n"
+            f"{through} ({ui.fmt_int(freshness.curated_rows)} complaints).\n"
             "- **Grain shown:** aggregates only. The dashboard never displays an individual complaint, and "
             "the published data holds no consumer narrative.\n"
             "- **Views:** overview and trends, issue composition, geography, companies and responses, data "

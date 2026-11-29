@@ -32,6 +32,10 @@ RECONCILIATION_LABELS = (
     ("curated_rows", "Curated rows"),
     ("difference", "Difference (must be 0)"),
 )
+UNMAPPED_SECTIONS = (
+    ("unmapped_issue_combinations", "Source issue labels that the mapping does not know"),
+    ("unmapped_sub_product_pairs", "Source sub-product labels that the mapping does not know"),
+)
 
 
 def _timestamp(value: Any) -> str:
@@ -110,11 +114,10 @@ def reconciliation_section(context: ui.Context, report: dict[str, Any] | None) -
     totals = data_access.collection_totals(context.source)
     rows = [
         {
-            "collection": name,
-            "measure": "documents" if name == COMPLAINTS else "sum of complaints",
-            "observed": observed,
-            "expected_curated_rows": expected,
             "status": "pass" if observed == expected else "fail",
+            "collection": name,
+            "observed": observed,
+            "expected": expected,
         }
         for name, observed in totals.items()
     ]
@@ -124,12 +127,16 @@ def reconciliation_section(context: ui.Context, report: dict[str, Any] | None) -
         st.markdown("**Serving layer against the curated row count**")
         st.dataframe(
             serving.style.map(_colour_status, subset=["status"]).format(
-                {"observed": "{:,}", "expected_curated_rows": "{:,}"}, na_rep=ui.EM_DASH
+                {"observed": "{:,}", "expected": "{:,}"}, na_rep=ui.EM_DASH
             ),
             hide_index=True,
             width="stretch",
         )
         ui.download_table(serving, "reconciliation_serving_layer", "Download this table (CSV)")
+        st.caption(
+            f"observed = documents in `{COMPLAINTS}`, sum of complaints in each aggregate; "
+            "expected = curated row count."
+        )
         if len(serving) and (serving["status"] == "pass").all():
             st.caption(
                 "Every collection holds exactly the curated row count: no complaint is lost or counted twice."
@@ -194,6 +201,70 @@ def checks_section(report: dict[str, Any] | None) -> None:
     table = checks[columns]
     st.dataframe(table.style.map(_colour_status, subset=["status"]), hide_index=True, width="stretch")
     ui.download_table(table, "quality_checks", "Download this table (CSV)")
+    not_passed = checks[checks["status"].str.lower().isin(["warn", "fail"])]
+    if len(not_passed):
+        warning_detail(report, not_passed)
+
+
+def warning_detail(report: dict[str, Any], not_passed: pd.DataFrame) -> None:
+    """Say on screen what each warning or failure is about, with the offending source labels."""
+    names = ", ".join(f"`{name}`" for name in not_passed["name"]) if "name" in not_passed else "n/a"
+    st.markdown(
+        f"**Why the status is not PASS:** {names}. A warning never stops a run: the dataset is "
+        "published and the warning stays visible here until its cause is gone. A check of severity "
+        "'fail' stops the run before publication."
+    )
+    consistency = report.get("consistency") or {}
+    for key, title in UNMAPPED_SECTIONS:
+        rows = consistency.get(key) or []
+        if rows:
+            st.markdown(f"**{title}**")
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+            st.caption(
+                "These complaints are kept in the dataset and counted in every total, under the issue "
+                "group or sub-product 'Unmapped'. The mapping (config/taxonomy_mapping.yaml) is not "
+                "extended to hide a defect of the source."
+            )
+
+
+def completeness_section(report: dict[str, Any] | None) -> None:
+    """Field coverage of the curated dataset, from the latest quality report."""
+    fields = (report or {}).get("completeness") or {}
+    if not fields:
+        return
+    st.subheader("Completeness: field coverage of the curated dataset")
+    rows = []
+    for name, entry in fields.items():
+        applicable, missing = int(entry.get("applicable_rows") or 0), int(entry.get("null_count") or 0)
+        rows.append(
+            {
+                "field": name,
+                "coverage_pct": (applicable - missing) / applicable * 100 if applicable else None,
+                "filled": applicable - missing,
+                "missing": missing,
+                "applicable_rows": applicable,
+                "not_applicable": int(entry.get("not_applicable") or 0),
+                "note": entry.get("note") or "",
+            }
+        )
+    table = pd.DataFrame(rows).sort_values(["coverage_pct", "field"], ignore_index=True)
+    st.dataframe(
+        table,
+        hide_index=True,
+        width="stretch",
+        column_config={
+            "coverage_pct": st.column_config.NumberColumn("coverage", format="%.3f%%"),
+            **{
+                name: st.column_config.NumberColumn(format="localized")
+                for name in ("filled", "missing", "applicable_rows", "not_applicable")
+            },
+        },
+    )
+    ui.download_table(table, "field_coverage", "Download this table (CSV)")
+    st.caption(
+        "coverage = filled / applicable rows. A field that is optional by design (tags, public response) "
+        "has a low coverage without being a defect; not_applicable rows are outside the denominator."
+    )
 
 
 def lineage_section(context: ui.Context) -> None:
@@ -328,6 +399,7 @@ def render() -> None:
     report = data_access.latest_quality_report(context.source)
     reconciliation_section(context, report)
     checks_section(report)
+    completeness_section(report)
     lineage_section(context)
     method_section()
 

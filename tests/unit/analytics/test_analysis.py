@@ -117,6 +117,59 @@ def test_q1_sub_product_shares_and_key_numbers(result, rows) -> None:
     assert overall == dict(Counter(row["sub_product_std"] for row in rows))
 
 
+def test_q1_windows_are_calendar_months_when_the_selection_has_empty_months() -> None:
+    """A filtered selection has months without a row: they count zero, they are not skipped."""
+    selected = [f"{year}-{month:02d}" for year in (2015, 2016, 2017) for month in range(1, 13)]
+    with_rows = {month: 10 for month in selected if month[5:] not in ("02", "08")}
+    with_rows["2017-12"] = 3  # partial latest month
+    frame = pd.DataFrame(
+        {
+            "year_month": list(with_rows),
+            "sub_product_std": "Checking account",
+            "complaints": list(with_rows.values()),
+        }
+    )
+    periods = derive_periods(selected, date(2017, 12, 10))
+    assert periods.complete_years == (2015, 2016), "a year of the period is complete even with empty months"
+    question = analysis.analyse_q1(frame, periods, int(frame["complaints"].sum()))
+    monthly = question.tables["q1_monthly_volume"].set_index("year_month")
+
+    assert list(monthly.index) == selected, "every calendar month of the period has a row"
+    assert monthly.loc["2016-02", "complaints"] == 0 and monthly.loc["2016-08", "complaints"] == 0
+    assert monthly["complaints"].sum() == frame["complaints"].sum()
+    assert monthly.loc["2016-12", "trailing_12m_mean"] == pytest.approx(100 / 12), "zeros are in the mean"
+    window = question.numbers["latest_12_complete_months"]
+    assert (window["from"], window["to"]) == ("2016-12", "2017-11"), "twelve calendar months"
+    assert window["complaints"] == 100
+    assert window["previous_12_months"] == 100 and window["change"] == pytest.approx(0.0)
+    assert monthly.loc["2016-03", "previous_month"] == 0 and pd.isna(monthly.loc["2016-03", "mom_change"])
+    assert monthly.loc["2017-02", "yoy_change"] != monthly.loc["2017-02", "yoy_change"], "0 on 0 is undefined"
+    annual = question.tables["q1_annual_total"].set_index("year")
+    assert not annual.loc[2015, "is_partial_year"] and not annual.loc[2016, "is_partial_year"]
+    assert annual.loc[2017, "is_partial_year"]
+    assert question.numbers["first_complete_year"] == {"year": 2015, "complaints": 100}
+
+
+def test_q1_computes_no_yearly_change_against_or_from_an_incomplete_year(result, rows) -> None:
+    annual = result.questions["q1"].tables["q1_annual_total"].set_index("year")
+    per_year = Counter(row["year"] for row in rows)
+    partial = annual.index[annual["is_partial_year"]].tolist()
+    assert partial == [2018], "the fixture ends inside December 2018"
+    assert pd.isna(annual.loc[2018, "change_from_previous_year"])
+    assert annual.loc[2017, "change_from_previous_year"] == pytest.approx(
+        (per_year[2017] - per_year[2016]) / per_year[2016]
+    )
+    # A complete year that follows an incomplete one gets no change either.
+    months = [f"{year}-{month:02d}" for year in (2012, 2013, 2014) for month in range(1, 13)][2:]
+    frame = pd.DataFrame({"year_month": months, "sub_product_std": "Savings account", "complaints": 5})
+    question = analysis.analyse_q1(frame, derive_periods(months, None), 5 * len(months))
+    changes = question.tables["q1_annual_total"].set_index("year")["change_from_previous_year"]
+    assert pd.isna(changes[2012]) and pd.isna(changes[2013]), "2012 has ten months"
+    assert changes[2014] == pytest.approx(0.0)
+    records = {row["year"]: row["change_from_previous_year"] for row in question.numbers["annual_totals"]}
+    assert records == {2012: None, 2013: None, 2014: 0.0}
+
+
 # ----------------------------------------------------------------------- Q2
 def test_q2_issue_mix_overall_by_era_and_by_year(result, rows) -> None:
     question = result.questions["q2"]
@@ -192,6 +245,9 @@ def test_q3_pooled_rate_is_complaints_over_resident_years(result, rows) -> None:
     assert pooled.loc["TX", "complaints_per_100k_per_year"] == pytest.approx(
         complaints * 100_000 / (3 * POPULATION["TX"])
     )
+    headline = question.tables["q3_state_rates_2017"]
+    assert str(headline["population"].dtype) == str(headline["population_year"].dtype) == "int64"
+    assert str(pooled["resident_years"].dtype) == "int64", "whole numbers are saved without an exponent"
     coverage = question.tables["q3_state_coverage_by_year"]
     assert coverage["complaints"].sum() == len(rows)
     assert set(coverage["coverage"]) == {"state missing or invalid", "state with a Census estimate"}
@@ -344,6 +400,12 @@ def test_report_states_the_generated_numbers_and_the_limitations(result, rows) -
     assert f"{numbers['last_complete_year']['complaints']:,} in 2017" in text
     for word in ("better bank", "worse bank", "worst", "best "):
         assert word not in text.lower()
+    # The Q5 answer opens with computed numbers, not with a verdict on size or concentration.
+    q5 = result.questions["q5"].numbers
+    half, labels = q5["companies_for_half_of_volume"], q5["concentration_overall"]["units"]
+    assert f"{half:,} of the {labels:,} company labels" in text
+    assert "large institutions" not in text and "is concentrated in" not in text
+    assert "no change is computed for it or for the year that follows it" in text
 
 
 def test_formatters_handle_missing_values() -> None:
@@ -383,6 +445,10 @@ def test_run_writes_small_reproducible_outputs(inputs, rows, tmp_path: Path, mon
     monthly = pd.read_csv(tmp_path / files["tables"]["q1_monthly_volume"])
     assert monthly["complaints"].sum() == len(rows)
     assert b"\r\n" not in (tmp_path / files["tables"]["q1_monthly_volume"]).read_bytes()
+    for name in ("q3_state_rates_2017", "q3_state_rates_pooled"):
+        saved = (tmp_path / files["tables"][name]).read_text(encoding="utf-8")
+        assert "e+" not in saved, f"{name}: a population is written in full, not as 4e+07"
+        assert f",{POPULATION['TX']}," in saved or f",{3 * POPULATION['TX']}," in saved
     assert analysis.oversized_files(tmp_path) == []
     assert analysis.oversized_files(tmp_path, limit=10) != []
 

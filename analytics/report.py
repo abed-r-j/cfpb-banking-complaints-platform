@@ -221,7 +221,8 @@ def _q1(result: AnalysisResult, files: dict[str, Any]) -> list[str]:
             },
         ),
         "",
-        "\\* incomplete year: its count and change are not comparable with full years.",
+        "\\* incomplete year: its count is not comparable with full years, so no change is computed for "
+        "it or for the year that follows it.",
         "",
         *_figure_block(
             files,
@@ -562,15 +563,15 @@ def _q5(result: AnalysisResult, files: dict[str, Any]) -> list[str]:
         "",
         "**Answer.**",
         "",
-        f"Complaint volume is concentrated in a few large institutions. {fmt_int(overall['units'])} company "
-        f"labels received at least one complaint over the whole period; the largest holds "
-        f"{fmt_pct(overall['top_1_share'])} of the volume, "
+        f"{fmt_int(numbers['companies_for_half_of_volume'])} of the {fmt_int(overall['units'])} company "
+        f"labels that received at least one complaint over the whole period account for half of all "
+        f"complaints. The largest label holds {fmt_pct(overall['top_1_share'])} of the volume, "
         f"the five largest {fmt_pct(overall['top_5_share'])}, "
         f"the ten largest {fmt_pct(overall['top_10_share'])} and the twenty largest "
-        f"{fmt_pct(overall['top_20_share'])}. {fmt_int(numbers['companies_for_half_of_volume'])} labels are "
-        f"enough to reach half of all complaints, while {fmt_int(numbers['companies_with_one_complaint'])} "
-        f"labels have exactly one. The Herfindahl-Hirschman index of complaint volume is "
-        f"{fmt_int(overall['hhi'])} on the 0 to 10,000 scale.",
+        f"{fmt_pct(overall['top_20_share'])}, while {fmt_int(numbers['companies_with_one_complaint'])} "
+        f"labels have exactly one complaint. The Herfindahl-Hirschman index of complaint volume is "
+        f"{fmt_int(overall['hhi'])} on the 0 to 10,000 scale. The dataset holds no measure of the size of "
+        f"an institution, so these shares describe complaint volume only.",
     ]
     if first and last:
         lines.append(

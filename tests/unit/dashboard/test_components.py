@@ -63,6 +63,41 @@ def test_a_period_that_covers_the_dataset_needs_no_match_on_the_month() -> None:
     assert ui.open_ended("2012-03", "2012-03", []) == ("2012-03", "2012-03")
 
 
+def test_a_bound_on_the_edge_of_the_dataset_follows_a_new_load() -> None:
+    """'Up to the latest month' stays the latest month; a month the user chose is never moved."""
+    assert ui.follow_dataset_edge("2026-11", "2026-11", "2026-12") == "2026-12"
+    assert ui.follow_dataset_edge("2026-10", "2026-11", "2026-12") == "2026-10", "a deliberate choice"
+    assert ui.follow_dataset_edge("2026-11", "2026-11", "2026-11") == "2026-11", "nothing was loaded"
+    assert ui.follow_dataset_edge("2026-11", None, "2026-12") == "2026-11", "first run of the session"
+    assert ui.follow_dataset_edge("2012-03", "2012-03", "2011-12") == "2011-12", "the start moves too"
+    assert ui.follow_dataset_edge(None, "2026-11", "2026-12") is None
+
+
+def test_incomplete_years_are_starred_on_year_axes() -> None:
+    assert ui.year_labels([2012, 2013, 2026], [2013]) == {2012: "2012*", 2013: "2013", 2026: "2026*"}
+    assert ui.year_labels([], [2013]) == {}
+
+
+def test_tile_grid_has_one_tile_for_each_state_and_dc() -> None:
+    """The offline map: 51 distinct tiles, exactly the areas that the map shows."""
+    positions = ui.state_tile_positions()
+    reference = ui.state_reference()
+    expected = set(reference.loc[reference["category"].isin(ui.MAP_CATEGORIES), "code"])
+    assert set(positions) == expected and len(positions) == 51
+    assert len(set(positions.values())) == 51, "no two states share a tile"
+    assert len({len(line.split()) for line in ui.STATE_TILE_ROWS}) == 1, "the grid is rectangular"
+    assert positions["AK"] == (0, 0) and positions["ME"] == (0, 10)
+    assert positions["WA"][1] < positions["NY"][1], "west is on the left"
+    assert positions["ND"][0] < positions["TX"][0], "north is at the top"
+
+    matrix = ui.state_tile_matrix({"CA": 27.4, "TX": 31.0, "PR": 5.0})
+    row, column = positions["CA"]
+    assert matrix[row][column] == 27.4
+    assert sum(value is not None for line in matrix for value in line) == 2, "PR has no tile"
+    labels = ui.state_tile_matrix({code: code for code in positions}, "")
+    assert sorted(code for line in labels for code in line if code) == sorted(expected)
+
+
 def test_csv_download_has_a_header_and_opens_in_excel() -> None:
     payload = ui.csv_bytes(pd.DataFrame({"state": ["CA"], "complaints": [10781]}))
     assert payload.startswith(b"\xef\xbb\xbf")

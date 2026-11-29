@@ -304,3 +304,69 @@ def test_only_one_function_reads_the_complaints_collection() -> None:
     source = inspect.getsource(da)
     assert source.count("aggregate(source, COMPLAINTS,") == 1
     assert COMPLAINTS == "complaints"
+
+
+# ------------------------------------------- the benchmarked pipelines are the dashboard's own
+def test_benchmarked_dashboard_queries_are_the_pipelines_the_pages_send() -> None:
+    """``database.queries.DASHBOARD_QUERIES`` (measured by the index benchmark) must not drift from the pages.
+
+    Each builder is compared with what ``dashboard.data_access`` builds for the
+    same sidebar selection, with the dimensions and measures the page asks for.
+    """
+    from database import queries
+
+    period = {"month_from": "2024-12", "month_to": "2026-11"}
+    states = Filters(**period, states=("CA", "FL"))
+    sub_products = Filters(**period, sub_products=("Checking account",))
+
+    by_state = queries.dashboard_month_by_state("2024-12", "2026-11", ["CA", "FL"])
+    assert by_state.collection == AGG_MONTHLY_CUBE
+    assert by_state.pipeline == da.cube_pipeline(states, ("year_month", "state"))
+
+    labels = queries.dashboard_issue_labels("2024-12", "2026-11", ["Checking account"])
+    assert labels.collection == AGG_ISSUE_MONTHLY
+    assert labels.pipeline == da.issue_pipeline(sub_products, ("taxonomy_era", "issue_src", "sub_issue_src"))
+
+    volumes = queries.dashboard_company_volumes("2024-12", "2026-11")
+    assert volumes.collection == AGG_COMPANY_MONTHLY
+    assert volumes.pipeline == da.company_pipeline(Filters(**period), ("company",))
+
+    profile = queries.dashboard_company_profile("EXAMPLE BANK, N.A.", "2024-12", "2026-11")
+    assert profile.collection == AGG_COMPANY_MONTHLY
+    assert profile.pipeline == da.company_pipeline(
+        Filters(**period), ("year_month",), da.COMPANY_TIMELY_MEASURES, company="EXAMPLE BANK, N.A."
+    )
+
+    mixed = queries.dashboard_mixed_month_eras(["2017-04"], ["CA", "FL"])
+    assert mixed.collection == COMPLAINTS
+    assert mixed.pipeline == da.mixed_month_pipeline(states, ["2017-04"])
+    assert queries.dashboard_mixed_month_eras(["2017-04", "2017-05"]).pipeline == da.mixed_month_pipeline(
+        Filters(), ["2017-05", "2017-04"]
+    )
+
+    assert set(queries.DASHBOARD_QUERIES) == {
+        "dashboard_month_by_state",
+        "dashboard_issue_labels",
+        "dashboard_company_volumes",
+        "dashboard_company_profile",
+        "dashboard_mixed_month_eras",
+    }
+
+
+def test_missing_state_of_the_sidebar_is_the_null_group_in_the_benchmarked_query() -> None:
+    from database import queries
+
+    selection = Filters(states=("CA", da.MISSING_STATE))
+    assert queries.dashboard_month_by_state(states=["CA", None]).pipeline == da.cube_pipeline(
+        selection, ("year_month", "state")
+    )
+
+
+def test_every_index_a_dashboard_pipeline_relies_on_is_defined() -> None:
+    """The leading keys of the aggregate indexes are the fields the dashboard always filters on."""
+    by_name = {spec.name: [field for field, _ in spec.keys] for spec in indexes.INDEX_SPECS}
+    assert by_name["ix_month_state"] == ["year_month", "state"]
+    assert by_name["ix_month_subproduct"] == ["year_month", "sub_product_std"]
+    assert by_name["ix_month_company"] == ["year_month", "company"]
+    assert by_name["ix_company_month"] == ["company", "year_month"]
+    assert by_name["ix_date_received"] == ["date_received"]

@@ -18,16 +18,29 @@ result is keyed on the serving refresh timestamp.
 
 | URL path | Page | What it shows |
 |---|---|---|
-| `/` | Overview and trends | KPI tiles (counts with shares), monthly series with the April 2017 marker, sub-product split by year. Answers pre-declared question **Q1** live |
+| `/` | Overview and trends | KPI tiles (counts with shares), monthly series with the April 2017 marker, sub-product split by year, distribution by submission channel. Answers pre-declared question **Q1** live |
 | `/issues` | Issue composition | Harmonised issue groups, legacy versus current taxonomy, mix by year, drill-down to the CFPB's own issue and sub-issue labels. Answers **Q2** live |
-| `/geography` | Geography | US map by state: complaints per 100,000 residents per year or raw count; territories, military addresses and missing states listed separately |
-| `/companies-responses` | Companies and responses | Response categories and timely share over time; concentration of complaint volume; one company's own profile (alphabetical or by volume, never a quality ranking) |
-| `/data-quality` | Data quality and lineage | Freshness, reconciliation of every layer, quality checks (pass / warn / fail), high-water mark, latest runs, query timings |
+| `/geography` | Geography | Map by state (tile grid, drawn offline; geographic outline as an option): complaints per 100,000 residents per year or raw count; territories, military addresses and missing states listed separately |
+| `/companies-responses` | Companies and responses | Response categories and timely share over time; the receipt-to-referral interval with its negative and missing dates; concentration of complaint volume; one company's own profile (alphabetical or by volume, never a quality ranking) |
+| `/data-quality` | Data quality and lineage | Freshness, reconciliation of every layer, quality checks (pass / warn / fail) with the reason of each warning, field coverage, high-water mark, latest runs, query timings |
 | `/about` | About and limitations | Scope, sources, CC0 licence, taxonomy judgement, what the data cannot say |
 
 The sidebar holds the global filters (from month, to month, sub-product, state, submission channel, issue
 group) and a reset button. The selection is kept in session state and follows the user from page to page.
 Every chart and table has a CSV download of the aggregated rows behind it.
+
+Rules that hold on every page:
+
+- **A new load is shown in an open session.** A period that starts at the first month or ends at the last
+  month of the dataset follows that edge when a load moves it, and the sidebar says so once. A month
+  chosen anywhere else is never moved.
+- **Periods are calendar periods.** Under a narrow selection a month without a complaint counts zero: the
+  trailing mean and the 12-month windows always span twelve calendar months, and a year is complete when
+  its twelve months lie inside the selected period.
+- **Incomplete periods are marked.** Incomplete years carry `*` on every year axis and are drawn as hollow
+  points outside the timely trend line; the partial latest month is never drawn on the monthly line.
+- **No internet is needed.** The default state map is a tile grid (one square per state and DC) built by
+  the page. Only the optional "Geographic outline" view downloads the state outlines from the Plotly CDN.
 
 ## Modules
 

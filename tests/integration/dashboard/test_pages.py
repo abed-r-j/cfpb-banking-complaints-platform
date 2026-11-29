@@ -8,12 +8,16 @@ the user across pages and can be reset; a stale dataset shows a warning.
 
 from __future__ import annotations
 
+import base64
 import itertools
+import json
 import secrets
 from collections import Counter
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -22,8 +26,8 @@ from analytics import analysis, metrics
 from config.settings import get_settings
 from dashboard import components as ui
 from dashboard import data_access
-from database.client import create_client
-from tests.integration.dashboard.conftest import APP, HIGH_WATER_MARK, Seeded
+from database.client import AGG_MONTHLY_CUBE, FRESHNESS_DOCUMENT_ID, PLATFORM_META, create_client
+from tests.integration.dashboard.conftest import APP, HIGH_WATER_MARK, UNMAPPED_ISSUE, Seeded
 from tests.unit.analytics.frames import inputs_from_rows
 from tests.unit.database.curated_fixture import CHANNELS, COMPANIES, CURATION_RUN_ID, STATES, SUB_PRODUCTS
 
@@ -55,6 +59,23 @@ def page_text(at: AppTest) -> str:
     """Markdown, captions and messages of the main area, joined."""
     groups = (at.main.markdown, at.main.caption, at.main.info, at.main.warning)
     return "\n".join(str(element.value) for group in groups for element in group)
+
+
+def chart_specs(at: AppTest) -> dict[str, dict[str, Any]]:
+    """Plotly figures of the page as dictionaries, by element key (``chart_<name>``)."""
+    specs: dict[str, dict[str, Any]] = {}
+    for element in at.get("plotly_chart"):
+        proto = element.proto
+        name = next(part for part in str(proto.id).split("-") if part.startswith("chart_"))
+        specs[name] = json.loads(proto.spec)
+    return specs
+
+
+def series(values: Any) -> list[Any]:
+    """Values of a trace attribute (Plotly sends numeric arrays base64-encoded)."""
+    if isinstance(values, dict) and "bdata" in values:
+        return np.frombuffer(base64.b64decode(values["bdata"]), dtype=values["dtype"]).tolist()
+    return list(values)
 
 
 def empty_combination(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -173,9 +194,129 @@ def test_overview_kpis_equal_the_analysis_measures(open_page: Callable[..., AppT
     assert shown["Timely company response"] == ui.fmt_pct(
         metrics.timely_response_share(timely_yes, timely_no), 2
     )
-    month_tile = f"Latest complete month ({ui.month_label(periods.last_complete_month)})"
     monthly = expected.tables["q1_monthly_volume"].set_index("year_month")
-    assert shown[month_tile] == f"{int(monthly.loc[periods.last_complete_month, 'complaints']):,}"
+    latest_month = periods.last_complete_month
+    assert shown["Latest complete month"] == f"{int(monthly.loc[latest_month, 'complaints']):,}"
+    at = open_page("overview")
+    captions = [caption.value for caption in at.main.caption]
+    assert any(caption.startswith(f"{ui.month_label(latest_month)}: ") for caption in captions), (
+        "the month the tile refers to is named under it"
+    )
+    assert all(len(metric.label) <= 30 for metric in at.metric), "tile labels fit five tiles in a row"
+
+
+def test_overview_shows_the_submission_channel_distribution(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    at = open_page("overview", **{ui.KEY_STATES: ["CA"]})
+    assert_healthy(at)
+    assert "Submission channels in the selection: count and share" in [h.value for h in at.subheader]
+    chart = chart_specs(at)["chart_submission_channels"]
+    kept = Counter(row["submitted_via"] for row in seeded.rows if row["state"] == "CA")
+    bar = chart["data"][0]
+    assert bar["type"] == "bar"
+    counts = [text.split("(")[1].rstrip(")") for text in series(bar["text"])]
+    assert dict(zip(series(bar["y"]), counts, strict=True)) == {
+        channel: f"{count:,}" for channel, count in kept.items()
+    }
+
+
+def test_short_periods_still_show_a_trend_or_say_why_not(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    """One complete month is drawn as a point; the partial month alone gives a sentence, not an empty axis."""
+    latest = max(row["date_received"] for row in seeded.rows)
+    partial_month = f"{latest:%Y-%m}"
+    one_month = open_page("overview", **{ui.KEY_FROM: "2018-06", ui.KEY_TO: "2018-06"})
+    assert_healthy(one_month)
+    trace = chart_specs(one_month)["chart_q1_monthly_volume"]["data"][0]
+    assert trace["mode"] == "lines+markers" and len(series(trace["y"])) == 1
+    captions = "\n".join(caption.value for caption in one_month.main.caption)
+    assert "Jun 2018; the same month a year earlier is outside the selected period" in captions
+    assert "n/a on the same month" not in captions
+
+    only_partial = open_page("overview", **{ui.KEY_FROM: partial_month, ui.KEY_TO: partial_month})
+    assert_healthy(only_partial)
+    assert "chart_q1_monthly_volume" not in chart_specs(only_partial)
+    assert "holds no complete month, so no monthly trend is drawn" in page_text(only_partial)
+    assert tiles(only_partial)["Latest complete month"] == ui.EM_DASH
+
+    whole = chart_specs(open_page("overview"))["chart_q1_monthly_volume"]["data"][0]
+    assert whole["mode"] == "lines", "a long series stays a plain line"
+
+
+def test_a_thin_selection_uses_calendar_months(open_page: Callable[..., AppTest], seeded: Seeded) -> None:
+    """Months of the period without a matching complaint are zeros on the chart, not skipped rows."""
+    selection = {
+        ui.KEY_FROM: "2016-01",
+        ui.KEY_TO: "2017-12",
+        ui.KEY_STATES: ["NY"],
+        ui.KEY_CHANNELS: ["Postal mail"],
+        ui.KEY_SUB_PRODUCTS: ["CD (Certificate of Deposit)"],
+    }
+    kept = [
+        row
+        for row in seeded.rows
+        if "2016-01" <= row["year_month"] <= "2017-12"
+        and row["state"] == "NY"
+        and row["submitted_via"] == "Postal mail"
+        and row["sub_product_std"] == "CD (Certificate of Deposit)"
+    ]
+    months_with_rows = {row["year_month"] for row in kept}
+    assert 0 < len(months_with_rows) < 24, "the fixture must leave some months of the period empty"
+    at = open_page("overview", **selection)
+    assert_healthy(at)
+    trace = chart_specs(at)["chart_q1_monthly_volume"]["data"][0]
+    assert len(series(trace["y"])) == 24 and sum(series(trace["y"])) == len(kept)
+    last_year = sum(1 for row in kept if row["year_month"] >= "2017-01")
+    assert tiles(at)["Latest 12 complete months"] == f"{last_year:,}"
+    split = chart_specs(at)["chart_q1_annual_by_sub_product"]
+    assert not any("*" in str(label) for trace in split["data"] for label in series(trace["x"])), (
+        "2016 and 2017 are complete years of the selected period"
+    )
+
+
+def test_incomplete_years_are_starred_on_the_issue_and_response_charts(
+    open_page: Callable[..., AppTest],
+) -> None:
+    """The seeded data ends inside December 2018, so 2018 is incomplete on every year axis."""
+    issues = chart_specs(open_page("issues"))["chart_q2_issue_group_by_year"]
+    assert issues["layout"]["xaxis"]["categoryarray"] == ["2015", "2016", "2017", "2018*"]
+    assert "* = incomplete year" in issues["layout"]["title"]["text"]
+
+    responses = chart_specs(open_page("responses"))
+    by_year = responses["chart_q4_response_by_year"]
+    assert by_year["layout"]["xaxis"]["categoryarray"] == ["2015", "2016", "2017", "2018*"]
+    assert "* = incomplete year" in by_year["layout"]["title"]["text"]
+    timely = responses["chart_q4_timely_by_year"]
+    line, hollow = timely["data"]
+    assert line["mode"] == "lines+markers" and series(line["x"]) == ["2015", "2016", "2017"]
+    assert hollow["mode"] == "markers" and series(hollow["x"]) == ["2018*"], "not joined to the trend line"
+    assert hollow["marker"]["symbol"] == "circle-open"
+    assert timely["layout"]["xaxis"]["categoryarray"] == ["2015", "2016", "2017", "2018*"]
+
+
+def test_responses_report_invalid_and_missing_referral_dates(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    flags = Counter(row["referral_interval_flag"] for row in seeded.rows)
+    at = open_page("responses")
+    assert_healthy(at)
+    assert "By year: timely share and the CFPB's receipt-to-referral interval" in [
+        header.value for header in at.subheader
+    ]
+    text = page_text(at)
+    assert f"{flags['ok']:,} complaints with two valid dates" in text
+    assert f"{flags['negative']:,} where the referral date is before the receipt date" in text
+    assert f"{flags['missing_date']:,} with a missing date" in text
+    assert flags["negative"] + flags["missing_date"] > 0, "the fixture exercises both cases"
+    table = next(
+        frame.value for frame in at.main.dataframe if "interval_negative_dates" in frame.value.columns
+    )
+    assert int(table["interval_negative_dates"].sum()) == flags["negative"]
+    assert int(table["interval_missing_dates"].sum()) == flags["missing_date"]
+    assert int(table["interval_valid"].sum()) == flags["ok"]
+    assert "Monetary relief" in tiles(at)
 
 
 def test_overview_kpis_follow_the_filters(open_page: Callable[..., AppTest], seeded: Seeded) -> None:
@@ -243,14 +384,50 @@ def test_geography_tiles_equal_the_rows(open_page: Callable[..., AppTest], seede
     assert shown["Missing or invalid state"] == f"{len(rows) - with_state:,}"
     assert f"**Missing or invalid state:** {len(rows) - with_state:,} complaints" in page_text(at)
     assert "resident population, not the number of bank customers" in page_text(at)
-    assert [radio.label for radio in at.main.radio] == ["Measure"]
+    assert [radio.label for radio in at.main.radio] == ["Measure", "Map"]
     assert at.main.radio[0].options == [
         "Complaints per 100,000 residents per year",
         "Complaints (count)",
     ]
+    assert "Rate, all rated areas" in shown
     at.main.radio[0].set_value("Complaints (count)").run()
     assert_healthy(at)
     assert tiles(at)["From the 50 states and DC"] == f"{with_state:,}"
+
+
+def test_the_default_map_is_drawn_without_any_outside_resource(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    """The tile grid is a heatmap built by the page: no outline to download, so it works offline."""
+    at = open_page("geography")
+    style = next(radio for radio in at.main.radio if radio.label == "Map")
+    assert style.value == "Tile grid (works offline)"
+    figure = chart_specs(at)["chart_q3_states"]
+    assert [trace["type"] for trace in figure["data"]] == ["heatmap", "heatmap"]
+    assert "geo" not in figure["layout"]
+    positions = ui.state_tile_positions()
+    values, labels = figure["data"][1]["z"], figure["data"][1]["text"]
+    per_state = Counter(row["state"] for row in seeded.rows if row["state"] is not None)
+    shown = {
+        labels[row][column]: values[row][column]
+        for code, (row, column) in positions.items()
+        if code in per_state
+    }
+    assert set(shown) == set(per_state), "each state with complaints has its own labelled tile"
+    assert all(value is not None and value > 0 for value in shown.values())
+    row, column = positions["WY"]
+    assert values[row][column] is None, "a state without complaints keeps the neutral tile"
+    assert figure["data"][0]["text"][row][column] == "WY"
+    assert "needs no internet connection" in page_text(at)
+
+    at.main.radio[0].set_value("Complaints (count)").run()
+    counts = chart_specs(at)["chart_q3_states"]["data"][1]["z"]
+    assert {code: counts[positions[code][0]][positions[code][1]] for code in per_state} == dict(per_state)
+
+    style = next(radio for radio in at.main.radio if radio.label == "Map")
+    style.set_value("Geographic outline (needs internet)").run()
+    assert_healthy(at)
+    assert [trace["type"] for trace in chart_specs(at)["chart_q3_states"]["data"]] == ["choropleth"]
 
 
 def test_company_section_reports_volume_shares_and_never_a_quality_ranking(
@@ -259,7 +436,8 @@ def test_company_section_reports_volume_shares_and_never_a_quality_ranking(
     volumes = Counter(row["company"] for row in seeded.rows)
     at = open_page("responses")
     shown = tiles(at)
-    assert shown["Company labels with a complaint"] == f"{len(COMPANIES):,}"
+    assert shown["Company labels"] == f"{len(COMPANIES):,}"
+    assert all(len(metric.label) <= 30 for metric in at.metric), "tile labels fit five tiles in a row"
     assert shown["Largest label"] == ui.fmt_pct(metrics.top_n_share(volumes.values(), 1))
     assert shown["HHI of complaint volume"] == ui.fmt_int(metrics.hhi(volumes.values()))
     assert any("Volume reflects size, not quality" in warning.value for warning in at.main.warning)
@@ -306,6 +484,111 @@ def test_quality_page_shows_checks_reconciliation_and_lineage(
     assert "docs/data-quality.md" in text
     assert "Every collection holds exactly the curated row count" in text
     assert any(warning.value.startswith("Stale data") for warning in at.main.warning)
+    reconciliation = next(frame.value for frame in at.main.dataframe if "collection" in frame.value.columns)
+    assert list(reconciliation.columns) == ["status", "collection", "observed", "expected"], (
+        "the verdict comes first, so it is never cut off"
+    )
+    assert set(reconciliation["status"]) == {"pass"}
+
+
+def test_quality_page_explains_the_warning_and_shows_field_coverage(
+    open_page: Callable[..., AppTest],
+) -> None:
+    at = open_page("quality")
+    assert_healthy(at)
+    text = page_text(at)
+    assert "**Why the status is not PASS:** `freshness_days`." in text
+    assert "A warning never stops a run" in text
+    assert "Source issue labels that the mapping does not know" in text
+    unmapped = next(frame.value for frame in at.main.dataframe if "issue_src" in frame.value.columns)
+    assert unmapped.to_dict("records") == [
+        {key: (None if value is None else value) for key, value in UNMAPPED_ISSUE.items()}
+    ]
+    assert "Source sub-product labels" not in text, "an empty list is not shown"
+
+    assert "Completeness: field coverage of the curated dataset" in [h.value for h in at.subheader]
+    coverage = next(frame.value for frame in at.main.dataframe if "coverage_pct" in frame.value.columns)
+    by_field = coverage.set_index("field")
+    assert by_field.loc["company", "coverage_pct"] == pytest.approx(100.0)
+    assert by_field.loc["state_src", "coverage_pct"] == pytest.approx(100 * (600 - 120) / 600)
+    assert (by_field.loc["state_src", "filled"], by_field.loc["state_src", "missing"]) == (480, 120)
+    assert by_field.loc["sub_issue_src", "not_applicable"] == 200
+    assert coverage["field"].iloc[0] == "state_src", "the least covered field comes first"
+
+
+def test_about_page_renders_when_the_latest_date_is_unknown(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    """A freshness document without ``latest_date_received`` is the supported 'unknown' state."""
+    meta = seeded.db[PLATFORM_META]
+    original = meta.find_one({"_id": FRESHNESS_DOCUMENT_ID})
+    assert original is not None
+    try:
+        meta.update_one({"_id": FRESHNESS_DOCUMENT_ID}, {"$unset": {"latest_date_received": ""}})
+        at = open_page("about")
+        assert_healthy(at)
+        assert [title.value for title in at.title] == ["About and limitations"]
+        assert "to an unknown date" in page_text(at)
+        assert any("Data freshness is unknown" in info.value for info in at.sidebar.info)
+    finally:
+        meta.replace_one({"_id": FRESHNESS_DOCUMENT_ID}, original)
+
+
+# ------------------------------------------------------- a load in a session
+def test_an_open_session_follows_a_load_that_adds_a_month(
+    open_page: Callable[..., AppTest], seeded: Seeded
+) -> None:
+    """A period that ended at the latest month includes the new month; a chosen end month stays."""
+    cube, meta = seeded.db[AGG_MONTHLY_CUBE], seeded.db[PLATFORM_META]
+    original = meta.find_one({"_id": FRESHNESS_DOCUMENT_ID})
+    assert original is not None
+    months = sorted({row["year_month"] for row in seeded.rows})
+    last, new_month = months[-1], "2019-01"
+    following = open_page("overview")
+    pinned = open_page("overview", **{ui.KEY_TO: "2018-06"})
+    assert following.session_state[ui.KEY_TO] == last
+    assert tiles(following)["Complaints in the selection"] == f"{len(seeded.rows):,}"
+    through_june = sum(1 for row in seeded.rows if row["year_month"] <= "2018-06")
+    assert tiles(pinned)["Complaints in the selection"] == f"{through_june:,}"
+
+    template = cube.find_one({"year_month": last}, {"_id": 0})
+    assert template is not None
+    added = int(template["complaints"])
+    inserted = cube.insert_one({**template, "year_month": new_month}).inserted_id
+    try:
+        meta.update_one(
+            {"_id": FRESHNESS_DOCUMENT_ID},
+            {
+                "$set": {
+                    "latest_serving_refresh_at": original["latest_serving_refresh_at"] + timedelta(hours=1),
+                    "latest_date_received": datetime(2019, 1, 15),
+                    "curated_rows": len(seeded.rows) + added,
+                    "quality_status": "warn",
+                }
+            },
+        )
+        following.run()
+        assert_healthy(following)
+        assert following.session_state[ui.KEY_TO] == new_month
+        assert tiles(following)["Complaints in the selection"] == f"{len(seeded.rows) + added:,}"
+        assert f"to {ui.month_label(new_month)}" in page_text(following)
+        captions = [caption.value for caption in following.sidebar.caption]
+        assert "New data was loaded: the period now ends in Jan 2019." in captions
+        assert any("quality: warn (explained on Data quality)" in caption for caption in captions)
+        following.run()
+        assert following.session_state[ui.KEY_TO] == new_month
+        assert not any("New data was loaded" in c.value for c in following.sidebar.caption), "said once"
+
+        pinned.run()
+        assert_healthy(pinned)
+        assert pinned.session_state[ui.KEY_TO] == "2018-06", "a deliberate choice is kept"
+        assert tiles(pinned)["Complaints in the selection"] == f"{through_june:,}"
+        assert not any("New data was loaded" in c.value for c in pinned.sidebar.caption)
+        offered = next(s for s in pinned.sidebar.selectbox if s.label == "To month").options
+        assert offered[-1] == "Jan 2019", "the new month can still be chosen"
+    finally:
+        cube.delete_one({"_id": inserted})
+        meta.replace_one({"_id": FRESHNESS_DOCUMENT_ID}, original)
 
 
 # ---------------------------------------------------------- shared filters

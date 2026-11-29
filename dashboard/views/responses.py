@@ -14,7 +14,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from analytics import metrics
+from analytics import analysis, metrics
 from analytics.charts import BLUE, RESPONSE_COLOURS
 from dashboard import components as ui
 from dashboard import data_access
@@ -26,7 +26,10 @@ RESPONSE_MEASURES = (
     "timely_invalid",
     "interval_n",
     "interval_sum_days",
+    "interval_negative",
+    "interval_missing",
 )
+INTERVAL_COUNTS = ("interval_n", "interval_negative", "interval_missing")
 SHARE_VIEW = "Share of the year"
 COUNT_VIEW = "Complaints"
 ALPHABETICAL = "Alphabetical"
@@ -39,7 +42,7 @@ NOT_A_RANKING = (
 
 
 def response_year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
-    """Response categories per year, as shares of the year or as counts."""
+    """Response categories per year (``year_label`` marks incomplete years), as shares or counts."""
     present = set(by_year["company_response_std"])
     ordered = [name for name in RESPONSE_COLOURS if name in present]
     ordered += sorted(str(name) for name in present - set(ordered))
@@ -48,7 +51,7 @@ def response_year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
         part = by_year[by_year["company_response_std"] == name]
         fig.add_trace(
             go.Bar(
-                x=part["year"].astype(str),
+                x=part["year_label"],
                 y=part["share_of_year"] if view == SHARE_VIEW else part["complaints"],
                 name=name,
                 marker={"color": ui.response_colour(name)},
@@ -56,7 +59,7 @@ def response_year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
                     f"{year}<br>{name}<br>Complaints: {ui.fmt_int(count)}<br>"
                     f"Share of the year: {ui.fmt_pct(share)}"
                     for year, count, share in zip(
-                        part["year"], part["complaints"], part["share_of_year"], strict=True
+                        part["year_label"], part["complaints"], part["share_of_year"], strict=True
                     )
                 ],
                 hoverinfo="text",
@@ -65,52 +68,83 @@ def response_year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
     fig.update_layout(barmode="stack", bargap=0.25)
     ui.styled(
         fig,
-        "Company response categories by year"
-        + (" (share of the year)" if view == SHARE_VIEW else " (count)"),
-        "All companies together; closure categories changed with the taxonomy in April 2017",
-        "Year received",
+        "Company response categories by year",
+        ("Share of the year's complaints" if view == SHARE_VIEW else "Count of complaints")
+        + ", all companies together; * = incomplete year",
+        "Year received (closure categories changed with the taxonomy in April 2017)",
         "Share of the year" if view == SHARE_VIEW else "Complaints",
         height=520,
         legend_y=-0.3,
     )
-    fig.update_xaxes(type="category", tickangle=-45)
+    fig.update_xaxes(
+        type="category",
+        tickangle=-45,
+        categoryorder="array",
+        categoryarray=list(by_year.sort_values("year")["year_label"].unique()),
+    )
     fig.update_yaxes(tickformat=".0%" if view == SHARE_VIEW else ",")
     return fig
 
 
 def timely_chart(by_year: pd.DataFrame) -> go.Figure:
-    """Timely-response share per year: yes / (yes + no)."""
-    fig = go.Figure(
-        go.Scatter(
-            x=by_year["year"].astype(str),
-            y=by_year["timely_share"],
-            mode="lines+markers",
-            name="Timely response share",
-            line={"color": BLUE, "width": 2},
-            marker={"size": 7},
-            hovertext=[
-                f"{year}<br>Timely response share: {ui.fmt_pct(share, 2)}<br>Timely: {ui.fmt_int(yes)}<br>"
-                f"Not timely: {ui.fmt_int(no)}<br>Share of the year not timely: {ui.fmt_pct(1 - share, 2)}"
-                for year, share, yes, no in zip(
-                    by_year["year"],
-                    by_year["timely_share"],
-                    by_year["timely_yes"],
-                    by_year["timely_no"],
-                    strict=True,
-                )
-            ],
-            hoverinfo="text",
+    """Timely-response share per year: yes / (yes + no).
+
+    Complete years form the trend line. An incomplete year is drawn as a hollow
+    point that is not joined to the line.
+    """
+
+    def hover(part: pd.DataFrame) -> list[str]:
+        return [
+            f"{year}<br>Timely response share: {ui.fmt_pct(share, 2)}<br>Timely: {ui.fmt_int(yes)}<br>"
+            f"Not timely: {ui.fmt_int(no)}<br>Share of the year not timely: {ui.fmt_pct(1 - share, 2)}"
+            for year, share, yes, no in zip(
+                part["year_label"], part["timely_share"], part["timely_yes"], part["timely_no"], strict=True
+            )
+        ]
+
+    complete, partial = by_year[~by_year["is_partial_year"]], by_year[by_year["is_partial_year"]]
+    fig = go.Figure()
+    if len(complete):
+        fig.add_trace(
+            go.Scatter(
+                x=complete["year_label"],
+                y=complete["timely_share"],
+                mode="lines+markers",
+                name="Complete year",
+                line={"color": BLUE, "width": 2},
+                marker={"size": 7},
+                hovertext=hover(complete),
+                hoverinfo="text",
+            )
         )
-    )
+    if len(partial):
+        fig.add_trace(
+            go.Scatter(
+                x=partial["year_label"],
+                y=partial["timely_share"],
+                mode="markers",
+                name="Incomplete year (*), not on the trend line",
+                marker={"size": 9, "symbol": "circle-open", "color": BLUE, "line": {"width": 2}},
+                hovertext=hover(partial),
+                hoverinfo="text",
+            )
+        )
     ui.styled(
         fig,
-        "Timely company response by year (share of complaints with a valid flag)",
-        "Timely = yes / (yes + no), as recorded by the CFPB; the axis does not start at zero",
+        "Timely company response by year",
+        "Share of complaints with a valid flag: yes / (yes + no); the axis does not start at zero",
         "Year received",
         "Timely response share",
         height=520,
+        legend_y=-0.3,
     )
-    fig.update_xaxes(type="category", tickangle=-45)
+    fig.update_layout(showlegend=True)
+    fig.update_xaxes(
+        type="category",
+        tickangle=-45,
+        categoryorder="array",
+        categoryarray=list(by_year.sort_values("year")["year_label"]),
+    )
     fig.update_yaxes(tickformat=".1%")
     return fig
 
@@ -122,9 +156,14 @@ def responses_section(context: ui.Context, frame: pd.DataFrame, total: int) -> N
     )
     with_year = frame.assign(year=frame["year_month"].str[:4].astype(int))
     by_year = metrics.response_category_shares(with_year, within="year", name="share_of_year")
-    sums = ["complaints", "timely_yes", "timely_no", "timely_invalid", "interval_n", "interval_sum_days"]
-    yearly = with_year.groupby("year", as_index=False)[sums].sum()
+    yearly = with_year.groupby("year", as_index=False)[list(RESPONSE_MEASURES)].sum()
     yearly = metrics.add_mean_referral_interval(metrics.add_timely_share(yearly))
+    # Incomplete years of the selected period are starred on both charts, as on the overview.
+    periods = analysis.derive_periods(context.selected_months, context.freshness.latest_date_received)
+    labels = ui.year_labels(sorted(yearly["year"]), periods.complete_years)
+    for table in (by_year, yearly):
+        table["year_label"] = table["year"].map(labels)
+        table["is_partial_year"] = ~table["year"].isin(periods.complete_years)
 
     def category(name: str) -> tuple[int, float | None]:
         count = metrics.complaint_count(overall[overall["company_response_std"] == name])
@@ -152,10 +191,11 @@ def responses_section(context: ui.Context, frame: pd.DataFrame, total: int) -> N
                 "Share of the selection; the category is reported by the company.",
             ),
             (
-                "Closed with monetary relief",
+                "Monetary relief",
                 ui.fmt_pct(monetary[1]),
-                f"{ui.fmt_int(monetary[0])} complaints",
-                "Share of the selection; the category is reported by the company.",
+                f"{ui.fmt_int(monetary[0])} closed with monetary relief",
+                "Share of the selection closed with monetary relief; the category is reported by the "
+                "company.",
             ),
             (
                 "Timely company response",
@@ -180,21 +220,36 @@ def responses_section(context: ui.Context, frame: pd.DataFrame, total: int) -> N
         ui.show_chart(timely_chart(yearly), yearly, "q4_timely_by_year")
     st.subheader("Response categories in the selection: count and share")
     ui.show_table(overall, "q4_response_overall", {"complaints": "int", "share": "pct"})
-    with st.expander("By year: timely share and the CFPB's receipt-to-referral interval"):
-        ui.show_table(
-            yearly,
-            "q4_timely_and_interval_by_year",
-            {
-                "complaints": "int",
-                "timely_yes": "int",
-                "timely_no": "int",
-                "timely_share": "pct",
-                "interval_n": "int",
-                "interval_sum_days": "int",
-                "mean_days_to_referral": "float",
-            },
-        )
-        st.caption(metrics.REFERRAL_INTERVAL_CAVEAT)
+    st.subheader("By year: timely share and the CFPB's receipt-to-referral interval")
+    interval = yearly.drop(columns=["year_label", "interval_sum_days"]).rename(
+        columns={
+            "interval_n": "interval_valid",
+            "interval_negative": "interval_negative_dates",
+            "interval_missing": "interval_missing_dates",
+        }
+    )
+    ui.show_table(
+        interval,
+        "q4_timely_and_interval_by_year",
+        {
+            "complaints": "int",
+            "timely_yes": "int",
+            "timely_no": "int",
+            "timely_invalid": "int",
+            "timely_share": "pct",
+            "interval_valid": "int",
+            "interval_negative_dates": "int",
+            "interval_missing_dates": "int",
+            "mean_days_to_referral": "float",
+        },
+    )
+    valid, negative, absent = (int(yearly[name].sum()) for name in INTERVAL_COUNTS)
+    st.caption(
+        f"Receipt-to-referral interval in the selection: {ui.fmt_int(valid)} complaints with two valid "
+        f"dates (the mean uses these), {ui.fmt_int(negative)} where the referral date is before the "
+        f"receipt date (excluded and counted), {ui.fmt_int(absent)} with a missing date. "
+        f"{metrics.REFERRAL_INTERVAL_CAVEAT} is_partial_year marks the incomplete years (* on the charts)."
+    )
 
 
 def company_profile(context: ui.Context, company: str, company_total: int, all_total: int) -> None:
@@ -294,10 +349,11 @@ def companies_section(context: ui.Context) -> None:
     ui.kpi_row(
         [
             (
-                "Company labels with a complaint",
+                "Company labels",
                 ui.fmt_int(summary["units"]),
-                f"{ui.fmt_int(summary['complaints'])} complaints",
-                "A label is the company name as recorded by the CFPB; subsidiaries are separate labels.",
+                f"with at least one complaint; {ui.fmt_int(summary['complaints'])} complaints",
+                "Company labels with at least one complaint in the selection. A label is the company name "
+                "as recorded by the CFPB; subsidiaries are separate labels.",
             ),
             (
                 "Largest label",

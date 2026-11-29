@@ -236,8 +236,24 @@ def analyse_q1(monthly_sub_product: pd.DataFrame, periods: Periods, curated_rows
     Input: ``year_month`` x ``sub_product_std`` with ``complaints``. The
     partial latest month is kept in the tables (``is_partial_month``) and left
     out of the changes and the trailing mean.
+
+    The monthly series covers every calendar month from ``periods.first_month``
+    to ``periods.last_month``: a month without any row counts zero complaints.
+    The full dataset has no such month, but a filtered selection (one small
+    state, one channel) has, and the trailing mean and the 12-month windows
+    must then span twelve calendar months, not the twelve latest rows.
+
+    A change from the previous year is computed between two complete years
+    only: a year compared with, or to, an incomplete one gets no change.
     """
     by_month = monthly_sub_product.groupby("year_month", as_index=False)["complaints"].sum()
+    calendar_months = pd.period_range(periods.first_month, periods.last_month, freq="M").strftime("%Y-%m")
+    by_month = (
+        by_month.set_index("year_month")
+        .reindex(calendar_months, fill_value=0)
+        .rename_axis("year_month")
+        .reset_index()
+    )
     by_month["is_partial_month"] = by_month["year_month"] == periods.partial_month
     complete = by_month[~by_month["is_partial_month"]]
     changes = metrics.add_period_changes(complete[["year_month", "complaints"]])
@@ -270,6 +286,9 @@ def analyse_q1(monthly_sub_product: pd.DataFrame, periods: Periods, curated_rows
             annual_total["complaints"], annual_total["complaints"].shift(1), strict=True
         )
     ]
+    partial_year = annual_total["is_partial_year"]
+    after_partial = partial_year.shift(1, fill_value=False)
+    annual_total.loc[partial_year | after_partial, "change_from_previous_year"] = np.nan
     annual_total["months_in_data"] = annual_total["year"].map(
         with_year.groupby("year")["year_month"].nunique()
     )
@@ -511,7 +530,11 @@ def analyse_q3(states: pd.DataFrame, periods: Periods, curated_rows: int) -> Que
             "position_by_rate",
             "position_shift",
         ]
-    ]
+    ].copy()
+    # Whole numbers are saved as integers: a float would be written as 1.13027e+07 in the CSV.
+    for name in ("population", "population_year"):
+        if headline[name].notna().all():
+            headline[name] = headline[name].round().astype("int64")
     pooled_years = [y for y in periods.complete_years if y <= year][-POOLED_YEARS:] or [year]
     pooled_rows = frame[frame["year"].isin(pooled_years)]
     pooled = (
@@ -521,6 +544,7 @@ def analyse_q3(states: pd.DataFrame, periods: Periods, curated_rows: int) -> Que
     )
     pooled = metrics.add_per_100k(pooled, name="complaints_per_100k_per_year")
     pooled = pooled.rename(columns={"population": "resident_years"})
+    pooled["resident_years"] = pooled["resident_years"].round().astype("int64")
     pooled.insert(1, "years", f"{pooled_years[0]}-{pooled_years[-1]}")
     pooled["position_by_count"] = pooled["complaints"].rank(ascending=False, method="min").astype(int)
     pooled["position_by_rate"] = (

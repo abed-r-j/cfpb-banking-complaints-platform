@@ -49,6 +49,7 @@ def page_queries(source: Source, filters: Filters, company: str | None) -> dict[
         da.cube_frame(
             source, filters, ("year_month", "sub_product_std"), measures, "overview: month x sub-product"
         )
+        da.cube_frame(source, filters, ("submitted_via",), label="overview: submission channel")
 
     def issues() -> None:
         da.cube_frame(source, filters, ("year_month", "issue_group_std"), label="issue groups per month")
@@ -68,6 +69,8 @@ def page_queries(source: Source, filters: Filters, company: str | None) -> dict[
             "timely_invalid",
             "interval_n",
             "interval_sum_days",
+            "interval_negative",
+            "interval_missing",
         )
         dimensions = ("year_month", "company_response_std")
         da.cube_frame(source, filters, dimensions, measures, "responses: month x category")

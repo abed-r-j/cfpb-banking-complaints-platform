@@ -19,6 +19,8 @@ from dashboard import data_access
 
 RATE_VIEW = "Complaints per 100,000 residents per year"
 COUNT_VIEW = "Complaints (count)"
+TILE_MAP = "Tile grid (works offline)"
+OUTLINE_MAP = "Geographic outline (needs internet)"
 TOP_AREAS = 15
 
 
@@ -53,8 +55,73 @@ def _hover(frame: pd.DataFrame) -> list[str]:
     ]
 
 
+def tile_map_chart(mapped: pd.DataFrame, view: str) -> go.Figure:
+    """Tile-grid map of the 50 states and DC: one square per state, drawn without any outline file.
+
+    Every state has the same area, so a small state is as readable as a large
+    one, and the chart needs no internet connection.
+    """
+    column = "complaints_per_100k" if view == RATE_VIEW else "complaints"
+    steps = [[index / (len(SEQUENTIAL) - 1), colour] for index, colour in enumerate(SEQUENTIAL)]
+    codes = {code: code for code in ui.state_tile_positions()}
+    values = {
+        code: value
+        for code, value in zip(mapped["state"], mapped[column], strict=True)
+        if code in codes and not pd.isna(value)
+    }
+    hover = dict(zip(mapped["state"], _hover(mapped), strict=True))
+    fig = go.Figure()
+    # Every tile first, in neutral grey: a state without a complaint or a rate stays visible.
+    fig.add_trace(
+        go.Heatmap(
+            z=ui.state_tile_matrix(dict.fromkeys(codes, 0)),
+            text=ui.state_tile_matrix(codes, ""),
+            texttemplate="%{text}",
+            textfont={"size": 13, "color": ui.INK_SECONDARY},
+            colorscale=[[0, ui.GRID], [1, ui.GRID]],
+            zmin=0,
+            zmax=1,
+            showscale=False,
+            hoverinfo="skip",
+            xgap=4,
+            ygap=4,
+        )
+    )
+    fig.add_trace(
+        go.Heatmap(
+            z=ui.state_tile_matrix(values),
+            text=ui.state_tile_matrix({code: code for code in values}, ""),
+            texttemplate="%{text}",
+            textfont={"size": 13},
+            hovertext=ui.state_tile_matrix({code: hover[code] for code in values}, ""),
+            hoverinfo="text",
+            hoverongaps=False,
+            colorscale=steps,
+            colorbar={
+                "title": {"text": "Per 100,000" if view == RATE_VIEW else "Complaints"},
+                "thickness": 14,
+            },
+            xgap=4,
+            ygap=4,
+        )
+    )
+    ui.styled(
+        fig,
+        f"{view} by state",
+        "50 states and DC, one tile per state placed roughly where it lies; resident population from "
+        "the US Census Bureau",
+        "",
+        "",
+        height=470,
+    )
+    fig.update_xaxes(visible=False, constrain="domain")
+    fig.update_yaxes(visible=False, autorange="reversed", scaleanchor="x", constrain="domain")
+    fig.update_layout(margin={"l": 0, "r": 0, "t": 84, "b": 0})
+    return fig
+
+
 def map_chart(mapped: pd.DataFrame, view: str) -> go.Figure:
-    """US choropleth of the 50 states and DC for the chosen measure."""
+    """US choropleth of the 50 states and DC (the browser loads the state outlines from the Plotly CDN)."""
     column = "complaints_per_100k" if view == RATE_VIEW else "complaints"
     steps = [[index / (len(SEQUENTIAL) - 1), colour] for index, colour in enumerate(SEQUENTIAL)]
     fig = go.Figure(
@@ -161,10 +228,10 @@ def render() -> None:
                 "Complaints whose state is one of the 50 states or the District of Columbia.",
             ),
             (
-                "All areas with a population figure",
+                "Rate, all rated areas",
                 ui.fmt_number(combined_rate),
                 "complaints per 100,000 residents per year",
-                metrics.POPULATION_RATE_CAVEAT,
+                "All areas with a population figure together. " + metrics.POPULATION_RATE_CAVEAT,
             ),
             (
                 "Highest rate",
@@ -185,7 +252,16 @@ def render() -> None:
         ]
     )
 
-    view = st.radio("Measure", [RATE_VIEW, COUNT_VIEW], horizontal=True, key="geography_view")
+    choice, style_choice = st.columns([3, 2], gap="large")
+    view = choice.radio("Measure", [RATE_VIEW, COUNT_VIEW], horizontal=True, key="geography_view")
+    style = style_choice.radio(
+        "Map",
+        [TILE_MAP, OUTLINE_MAP],
+        horizontal=True,
+        key="geography_map",
+        help="The tile grid is drawn by the dashboard itself and works offline. The geographic outline "
+        "is downloaded by the browser from the Plotly CDN, so it needs an internet connection.",
+    )
     if context.filters.states:
         st.caption("A state filter is active: only the selected areas are shown.")
     left, right = st.columns([3, 2], gap="large")
@@ -193,14 +269,16 @@ def render() -> None:
         ["state", "area", "area_type", "complaints", "share", "resident_years", "complaints_per_100k"]
     ]
     with left:
-        ui.show_chart(map_chart(mapped, view), export, "q3_states")
+        chart = tile_map_chart(mapped, view) if style == TILE_MAP else map_chart(mapped, view)
+        ui.show_chart(chart, export, "q3_states")
     with right:
         ui.show_chart(bar_chart(areas, view), export, "q3_states_highest")
     st.caption(
         f"{ui.population_years_note(population, months)} The rate divides complaints by resident-years "
         "(each year's population weighted by the selected months / 12); a partial latest month is "
         "counted as a full month, which slightly understates the rate. "
-        f"{metrics.POPULATION_RATE_CAVEAT} The map outline is loaded by the browser from the Plotly CDN."
+        f"{metrics.POPULATION_RATE_CAVEAT} The tile grid needs no internet connection; a grey tile has "
+        "no complaint (or no rate) in the selection."
     )
 
     formats = {"complaints": "int", "share": "pct", "resident_years": "int", "complaints_per_100k": "float"}

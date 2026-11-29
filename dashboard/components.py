@@ -72,6 +72,9 @@ KEY_SUB_PRODUCTS = "filter_sub_products"
 KEY_STATES = "filter_states"
 KEY_CHANNELS = "filter_channels"
 KEY_ISSUE_GROUPS = "filter_issue_groups"
+KEY_DATASET_EDGES = "filter_dataset_edges"
+"""Session key of the (first, last) month the dataset offered on the previous run."""
+KEY_PERIOD_NOTICE = "filter_period_notice"
 
 EM_DASH = "n/a"
 """Text shown for an undefined value (a ratio with no denominator)."""
@@ -85,7 +88,23 @@ STATE_CATEGORY_LABELS = {
     "missing": "Missing or invalid",
 }
 MAP_CATEGORIES = ("state", "dc")
-"""Areas drawn on the US map (Plotly's ``USA-states`` geometry)."""
+"""Areas drawn on the US map (the 50 states and the District of Columbia)."""
+
+STATE_TILE_ROWS: tuple[str, ...] = (
+    "AK .  .  .  .  .  .  .  .  .  ME",
+    ".  .  .  .  .  .  .  .  .  VT NH",
+    "WA ID MT ND MN IL WI MI NY RI MA",
+    "OR NV WY SD IA IN OH PA NJ CT . ",
+    "CA UT CO NE MO KY WV VA MD DE . ",
+    ".  AZ NM KS AR TN NC SC DC .  . ",
+    ".  .  .  OK LA MS AL GA .  .  . ",
+    "HI .  .  TX .  .  .  .  FL .  . ",
+)
+"""Tile-grid map: one square per state, placed roughly where the state lies.
+
+The layout is drawn by the application itself, so the map needs no outline
+file and works without an internet connection.
+"""
 
 LIMITATIONS = (
     ("Complaints are not a sample of customers.", metrics.NOT_A_SAMPLE_CAVEAT),
@@ -169,6 +188,45 @@ def open_ended(month_from: str, month_to: str, months: Sequence[str]) -> tuple[s
     """
     first, last = (months[0], months[-1]) if months else (None, None)
     return (None if month_from == first else month_from, None if month_to == last else month_to)
+
+
+def follow_dataset_edge(chosen: str | None, previous_edge: str | None, new_edge: str) -> str | None:
+    """Return the period bound to use after the dataset's first or last month moved.
+
+    A bound that sat on the previous edge of the dataset meant "from the start"
+    or "up to the latest data": it follows the edge, so a load that adds a month
+    is shown in an open session. A bound the user set to any other month is a
+    deliberate choice and is returned unchanged.
+    """
+    if previous_edge is not None and previous_edge != new_edge and chosen == previous_edge:
+        return new_edge
+    return chosen
+
+
+def year_labels(years: Sequence[int], complete_years: Sequence[int]) -> dict[int, str]:
+    """Return ``{year: axis label}`` with an asterisk on every incomplete year (``2026*``)."""
+    complete = {int(year) for year in complete_years}
+    return {int(year): f"{int(year)}{'' if int(year) in complete else '*'}" for year in years}
+
+
+def state_tile_positions() -> dict[str, tuple[int, int]]:
+    """Return ``{state code: (row, column)}`` of the tile-grid map."""
+    return {
+        code: (row, column)
+        for row, line in enumerate(STATE_TILE_ROWS)
+        for column, code in enumerate(line.split())
+        if code != "."
+    }
+
+
+def state_tile_matrix(values: dict[str, Any], fill: Any = None) -> list[list[Any]]:
+    """Lay ``{state code: value}`` out on the tile grid (``fill`` where no tile or no value)."""
+    width = max(len(line.split()) for line in STATE_TILE_ROWS)
+    matrix: list[list[Any]] = [[fill] * width for _ in STATE_TILE_ROWS]
+    for code, (row, column) in state_tile_positions().items():
+        if code in values:
+            matrix[row][column] = values[code]
+    return matrix
 
 
 def describe_filters(filters: Filters, months: Sequence[str] = ()) -> str:
@@ -609,8 +667,27 @@ def reset_filters(options: FilterOptions) -> None:
 
 
 def _sanitise_state(options: FilterOptions) -> None:
-    """Drop session values that the current dataset no longer offers."""
+    """Keep the session selection valid for the current dataset.
+
+    A period bound that sat on the edge of the dataset follows that edge when a
+    new load moves it (see :func:`follow_dataset_edge`); values that the
+    dataset no longer offers are dropped. Runs before the widgets are created,
+    which is the only moment their keyed state may be written.
+    """
     first, last = _default_period(options)
+    previous = st.session_state.get(KEY_DATASET_EDGES)
+    st.session_state[KEY_PERIOD_NOTICE] = None
+    if isinstance(previous, tuple) and len(previous) == 2:
+        for key, old_edge, new_edge in ((KEY_FROM, previous[0], first), (KEY_TO, previous[1], last)):
+            chosen = st.session_state.get(key)
+            moved = follow_dataset_edge(chosen, old_edge, new_edge)
+            if moved != chosen:
+                st.session_state[key] = moved
+                if key == KEY_TO:
+                    st.session_state[KEY_PERIOD_NOTICE] = (
+                        f"New data was loaded: the period now ends in {month_label(new_edge)}."
+                    )
+    st.session_state[KEY_DATASET_EDGES] = (first, last)
     if st.session_state.get(KEY_FROM) not in options.months:
         st.session_state[KEY_FROM] = first
     if st.session_state.get(KEY_TO) not in options.months:
@@ -642,6 +719,8 @@ def render_filters(options: FilterOptions) -> Filters:
         if month_from > month_to:
             month_from, month_to = month_to, month_from
             st.caption("The two months were given in reverse order; the period between them is used.")
+        if st.session_state.get(KEY_PERIOD_NOTICE):
+            st.caption(st.session_state[KEY_PERIOD_NOTICE])
         st.multiselect(
             "Sub-product", list(options.sub_products), key=KEY_SUB_PRODUCTS, placeholder="All sub-products"
         )
@@ -691,6 +770,8 @@ def freshness_badge(freshness: Freshness, status: FreshnessStatus) -> None:
         refreshed = freshness.latest_serving_refresh_at
         when = f"Refreshed {refreshed:%Y-%m-%d %H:%M} UTC" if refreshed else "Refresh time unknown"
         quality = freshness.quality_status or "n/a"
+        if quality.lower() in ("warn", "fail"):
+            quality += " (explained on Data quality)"
         st.caption(f"{when} | {fmt_int(freshness.curated_rows)} complaints | quality: {quality}")
 
 

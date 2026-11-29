@@ -1,6 +1,6 @@
 year,complaints,is_partial_year,change_from_previous_year,months_in_data
 2012,12210,True,,10
-2013,13388,False,0.0964783,12
+2013,13388,False,,12
 2014,14662,False,0.0951598,12
 2015,17137,False,0.168804,12
 2016,21846,False,0.274786,12
@@ -13,4 +13,4 @@ year,complaints,is_partial_year,change_from_previous_year,months_in_data
 2023,49873,False,0.327045,12
 2024,52821,False,0.0591101,12
 2025,84195,False,0.593968,12
-2026,83061,True,-0.0134687,11
+2026,83061,True,,11

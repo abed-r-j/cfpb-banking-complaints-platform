@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from analytics import metrics
-from analytics.analysis import ERA_CURRENT, ERA_LABELS, ERA_LEGACY
+from analytics.analysis import ERA_CURRENT, ERA_LABELS, ERA_LEGACY, derive_periods
 from analytics.charts import ERA_COLOURS, ISSUE_GROUP_COLOURS
 from dashboard import components as ui
 from dashboard import data_access
@@ -105,7 +105,7 @@ def era_chart(comparison: pd.DataFrame) -> go.Figure:
 
 
 def year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
-    """Issue mix per year, as shares of the year or as counts."""
+    """Issue mix per year (``year_label`` marks incomplete years), as shares of the year or as counts."""
     present = set(by_year["issue_group_std"])
     ordered = [name for name in ISSUE_GROUP_COLOURS if name in present]
     ordered += sorted(name for name in present - set(ordered) if name is not None)
@@ -114,7 +114,7 @@ def year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
         part = by_year[by_year["issue_group_std"] == name]
         fig.add_trace(
             go.Bar(
-                x=part["year"].astype(str),
+                x=part["year_label"],
                 y=part["share_of_year"] if view == SHARE_VIEW else part["complaints"],
                 name=name,
                 marker={"color": ui.issue_group_colour(name)},
@@ -122,7 +122,7 @@ def year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
                     f"{year}<br>{name}<br>Complaints: {ui.fmt_int(count)}<br>"
                     f"Share of the year: {ui.fmt_pct(share)}"
                     for year, count, share in zip(
-                        part["year"], part["complaints"], part["share_of_year"], strict=True
+                        part["year_label"], part["complaints"], part["share_of_year"], strict=True
                     )
                 ],
                 hoverinfo="text",
@@ -132,14 +132,16 @@ def year_chart(by_year: pd.DataFrame, view: str) -> go.Figure:
     ui.styled(
         fig,
         "Issue mix by year" + (" (share of the year's complaints)" if view == SHARE_VIEW else " (count)"),
-        "Harmonised issue groups; the taxonomy changed in April 2017, so 2017 holds both",
+        "Harmonised issue groups; the taxonomy changed in April 2017, so 2017 holds both; "
+        "* = incomplete year",
         "Year received",
         "Share of the year" if view == SHARE_VIEW else "Complaints",
         height=480,
         legend_y=-0.22,
     )
-    years = sorted(int(year) for year in by_year["year"].unique())
-    fig.update_xaxes(type="category", categoryorder="array", categoryarray=[str(year) for year in years])
+    ordered_years = by_year.drop_duplicates("year").sort_values("year")
+    years = [int(year) for year in ordered_years["year"]]
+    fig.update_xaxes(type="category", categoryorder="array", categoryarray=list(ordered_years["year_label"]))
     fig.update_yaxes(tickformat=".0%" if view == SHARE_VIEW else ",")
     if ui.TAXONOMY_CHANGE_YEAR in years:
         # On a category axis a shape is placed by position: the left edge of the 2017 bar.
@@ -307,6 +309,12 @@ def render() -> None:
     with_year = by_month.assign(year=by_month["year_month"].str[:4].astype(int))
     by_year = with_year.groupby(["year", "issue_group_std"], dropna=False, as_index=False)["complaints"].sum()
     by_year = metrics.add_share(by_year, within="year", name="share_of_year")
+    # Incomplete years of the selected period are starred, as on the overview.
+    periods = derive_periods(context.selected_months, context.freshness.latest_date_received)
+    by_year["year_label"] = by_year["year"].map(
+        ui.year_labels(sorted(by_year["year"].unique()), periods.complete_years)
+    )
+    by_year["is_partial_year"] = ~by_year["year"].isin(periods.complete_years)
 
     era_totals = era_groups.groupby("taxonomy_era")["complaints"].sum()
     legacy, current = int(era_totals.get(ERA_LEGACY, 0)), int(era_totals.get(ERA_CURRENT, 0))

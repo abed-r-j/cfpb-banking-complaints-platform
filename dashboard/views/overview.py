@@ -23,6 +23,59 @@ QUESTION = (
 MEASURES = ("complaints", "timely_yes", "timely_no", "timely_invalid")
 SHARE_VIEW = "Share of the year"
 COUNT_VIEW = "Complaints"
+SHORT_PERIOD_MONTHS = 24
+"""Below this number of complete months the monthly line also shows its points."""
+
+
+def channel_chart(channels: pd.DataFrame) -> go.Figure:
+    """Submission channels of the selection: share of the selection, with the count on the bar."""
+    frame = channels.iloc[::-1]
+    fig = go.Figure(
+        go.Bar(
+            x=frame["share"],
+            y=frame["submitted_via"],
+            orientation="h",
+            marker={"color": BLUE},
+            text=[
+                f"{ui.fmt_pct(share)}  ({ui.fmt_int(count)})"
+                for share, count in zip(frame["share"], frame["complaints"], strict=True)
+            ],
+            textposition="auto",
+            hovertext=[
+                f"{name}<br>Complaints: {ui.fmt_int(count)}<br>Share of the selection: {ui.fmt_pct(share, 2)}"
+                for name, count, share in zip(
+                    frame["submitted_via"], frame["complaints"], frame["share"], strict=True
+                )
+            ],
+            hoverinfo="text",
+        )
+    )
+    ui.styled(
+        fig,
+        "Submission channel",
+        "Share of the complaints in the selection; count in brackets",
+        "Share of the selection",
+        "",
+        height=360,
+    )
+    fig.update_xaxes(tickformat=".0%", showgrid=True, gridcolor=ui.GRID)
+    fig.update_yaxes(showgrid=False, type="category")
+    return fig
+
+
+def year_over_year_text(latest: pd.DataFrame, month: str | None) -> str:
+    """Secondary line of the latest-month tile: the change on the same month a year earlier."""
+    if not len(latest):
+        return "The selection holds no complete month"
+    change, earlier = latest["yoy_change"].iloc[0], latest["previous_year"].iloc[0]
+    if pd.isna(change):
+        reason = (
+            "no complaint in the same month a year earlier"
+            if not pd.isna(earlier)
+            else "the same month a year earlier is outside the selected period"
+        )
+        return f"{ui.month_label(month)}; {reason}"
+    return f"{ui.month_label(month)}: {ui.fmt_change(change)} on the same month a year earlier"
 
 
 def monthly_chart(monthly: pd.DataFrame, total: int) -> tuple[go.Figure, pd.DataFrame]:
@@ -46,23 +99,27 @@ def monthly_chart(monthly: pd.DataFrame, total: int) -> tuple[go.Figure, pd.Data
         go.Scatter(
             x=dates,
             y=complete["complaints"],
-            mode="lines",
+            # A line needs two points: short periods also get a marker per month.
+            mode="lines+markers" if len(complete) < SHORT_PERIOD_MONTHS else "lines",
             name="Complaints per month",
             line={"color": BLUE, "width": 2},
+            marker={"size": 6, "color": BLUE},
             hovertext=hover,
             hoverinfo="text",
         )
     )
-    fig.add_trace(
-        go.Scatter(
-            x=dates,
-            y=complete["trailing_12m_mean"],
-            mode="lines",
-            name="Trailing 12-month mean",
-            line={"color": GREY, "width": 2, "dash": "dot"},
-            hovertemplate="%{x|%b %Y}<br>Trailing 12-month mean: %{y:,.0f}<extra></extra>",
+    if complete["trailing_12m_mean"].notna().any():
+        fig.add_trace(
+            go.Scatter(
+                x=dates,
+                y=complete["trailing_12m_mean"],
+                mode="lines",
+                name="Trailing 12-month mean",
+                line={"color": GREY, "width": 2, "dash": "dot"},
+                hovertemplate="%{x|%b %Y}<br>Trailing 12-month mean: %{y:,.0f}<extra></extra>",
+            )
         )
-    )
+    fig.update_layout(showlegend=True)
     ui.styled(
         fig,
         "Complaints received per month",
@@ -105,9 +162,9 @@ def sub_product_chart(annual: pd.DataFrame, view: str) -> go.Figure:
     fig.update_layout(barmode="stack", bargap=0.25)
     ui.styled(
         fig,
-        "Sub-product split by year"
-        + (" (share of the year's complaints)" if view == SHARE_VIEW else " (count)"),
-        "Harmonised sub-products (team's mapping); * = incomplete year",
+        "Sub-product split by year",
+        ("Share of the year's complaints" if view == SHARE_VIEW else "Count of complaints")
+        + "; * = incomplete year",
         "Year received (taxonomy changed in April 2017)",
         "Share of the year" if view == SHARE_VIEW else "Complaints",
         height=500,
@@ -183,7 +240,9 @@ def render() -> None:
         ui.limitations_expander()
         return
 
-    periods = analysis.derive_periods(list(frame["year_month"]), context.freshness.latest_date_received)
+    # Completeness follows the calendar months of the selected period, not the months that happen to
+    # have a row: under a narrow filter a month with no complaint is a zero, not a gap.
+    periods = analysis.derive_periods(context.selected_months, context.freshness.latest_date_received)
     volume = frame[["year_month", "sub_product_std", "complaints"]]
     result = analysis.analyse_q1(volume, periods, context.freshness.curated_rows or total)
     numbers, tables = result.numbers, result.tables
@@ -191,7 +250,6 @@ def render() -> None:
 
     latest = monthly[monthly["year_month"] == periods.last_complete_month]
     latest_count = int(latest["complaints"].iloc[0]) if len(latest) else None
-    latest_yoy = latest["yoy_change"].iloc[0] if len(latest) else None
     window = numbers["latest_12_complete_months"]
     timely_yes, timely_no = int(frame["timely_yes"].sum()), int(frame["timely_no"].sum())
     top = overall.iloc[0]
@@ -205,20 +263,29 @@ def render() -> None:
                 "Count of complaints received by the CFPB that match the sidebar selection.",
             ),
             (
-                f"Latest complete month ({ui.month_label(periods.last_complete_month)})",
+                "Latest complete month",
                 ui.fmt_int(latest_count),
-                f"{ui.fmt_change(latest_yoy)} on the same month a year earlier",
-                "The partial latest month is excluded.",
+                year_over_year_text(latest, periods.last_complete_month),
+                "The latest complete month of the selected period. The partial latest month is excluded.",
             ),
             (
                 "Latest 12 complete months",
                 ui.fmt_int(window["complaints"]) if window else ui.EM_DASH,
                 (
-                    f"{ui.fmt_change(window['change'])} on the 12 months before"
+                    (
+                        f"{ui.fmt_change(window['change'])} on the 12 months before"
+                        if window["change"] is not None
+                        else (
+                            "The 12 months before are outside the selected period"
+                            if window["previous_12_months"] is None
+                            else "No complaint in the 12 months before"
+                        )
+                    )
                     if window
                     else "Needs 12 complete months in the selection"
                 ),
-                "Sum of the twelve most recent complete months of the selection.",
+                "Sum of the twelve most recent complete calendar months of the selected period "
+                "(a month without a complaint counts zero).",
             ),
             (
                 "Largest sub-product share",
@@ -242,7 +309,14 @@ def render() -> None:
     left, right = st.columns([3, 2], gap="large")
     with left:
         fig, table = monthly_chart(monthly, total)
-        ui.show_chart(fig, table, "q1_monthly_volume")
+        if monthly["is_partial_month"].all():
+            st.caption(
+                "The selected period holds no complete month, so no monthly trend is drawn. "
+                "Widen the period to see one."
+            )
+            ui.download_table(table, "q1_monthly_volume")
+        else:
+            ui.show_chart(fig, table, "q1_monthly_volume")
         if numbers["partial_month"]:
             partial = numbers["partial_month"]
             st.caption(
@@ -256,17 +330,35 @@ def render() -> None:
         annual = tables["q1_annual_by_sub_product"]
         ui.show_chart(sub_product_chart(annual, view), annual, "q1_annual_by_sub_product")
 
-    st.subheader("Sub-products in the selection: count and share")
-    ui.show_table(
-        overall.rename(columns={"sub_product_std": "sub_product"}),
-        "q1_sub_product_overall",
-        {"complaints": "int", "share_of_total": "pct"},
+    channels = data_access.cube_frame(
+        context.source, context.filters, ("submitted_via",), label="overview: submission channel"
     )
+    channels["submitted_via"] = channels["submitted_via"].fillna("(missing)")
+    channels = metrics.add_share(channels).sort_values("complaints", ascending=False, ignore_index=True)
+    left, right = st.columns(2, gap="large")
+    with left:
+        st.subheader("Sub-products in the selection: count and share")
+        ui.show_table(
+            overall.rename(columns={"sub_product_std": "sub_product"}),
+            "q1_sub_product_overall",
+            {"complaints": "int", "share_of_total": "pct"},
+        )
+    with right:
+        st.subheader("Submission channels in the selection: count and share")
+        ui.show_chart(channel_chart(channels), channels, "submission_channels")
+        st.caption(
+            "How the complaint reached the CFPB. A channel missing in the source is kept under its own "
+            "label, never dropped."
+        )
     with st.expander("Yearly totals (count, change on the previous year, months present)"):
         ui.show_table(
             tables["q1_annual_total"],
             "q1_annual_total",
             {"complaints": "int", "change_from_previous_year": "pct"},
+        )
+        st.caption(
+            "A change is computed between two complete years only: an incomplete year "
+            "(is_partial_year) and the year after it show none."
         )
     ui.limitations_expander()
 

@@ -60,6 +60,33 @@ QUALITY_CHECKS = [
 ]
 
 
+UNMAPPED_ISSUE = {
+    "product_src": "Checking or savings account",
+    "issue_src": "An issue the mapping has never seen",
+    "sub_issue_src": None,
+    "rows": 3,
+}
+QUALITY_SECTIONS = {
+    "checks": QUALITY_CHECKS,
+    "completeness": {
+        "company": {"applicable_rows": 600, "not_applicable": 0, "null_count": 0, "null_pct": 0.0},
+        "state_src": {"applicable_rows": 600, "not_applicable": 0, "null_count": 120, "null_pct": 20.0},
+        "sub_issue_src": {
+            "applicable_rows": 400,
+            "not_applicable": 200,
+            "null_count": 4,
+            "null_pct": 1.0,
+            "note": "not_applicable = null sub-issue on a legacy complaint",
+        },
+    },
+    "consistency": {
+        "rows_with_unmapped_issue": 3,
+        "unmapped_issue_combinations": [UNMAPPED_ISSUE],
+        "unmapped_sub_product_pairs": [],
+    },
+}
+
+
 @dataclass(frozen=True)
 class Seeded:
     """The scratch database and the rows it was loaded from."""
@@ -100,7 +127,7 @@ def seeded(scratch_database_name: str, tmp_path_factory: pytest.TempPathFactory)
     try:
         lake = write_curated_lake(tmp_path_factory.mktemp("lake"), rows)
         load_serving_layer(db=database, lake=lake)
-        database[QUALITY_REPORTS].update_one({"_id": CURATION_RUN_ID}, {"$set": {"checks": QUALITY_CHECKS}})
+        database[QUALITY_REPORTS].update_one({"_id": CURATION_RUN_ID}, {"$set": QUALITY_SECTIONS})
         database[PIPELINE_RUNS].insert_one(
             {
                 "_id": HIGH_WATER_MARK["updated_by_run"],
