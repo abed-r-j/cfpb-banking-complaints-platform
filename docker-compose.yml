@@ -86,7 +86,7 @@ services:
         mc ls local
 
   mongo:
-    image: mongo:8.0.38
+    image: mongo:9.0.8
     command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "1"]
     ports:
       - "127.0.0.1:27017:27017"
