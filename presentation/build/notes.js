@@ -19,7 +19,7 @@ Three rules hold the design together. One: raw first. Nothing is processed befor
   4: `[ABED, presenting Ghandi's part, 1:50 to 2:40]
 Acquisition has two modes.
 The historical load streams the 373 megabyte archive into MinIO, extracts the 5.9 gigabyte CSV, then reads both objects back to verify size and SHA-256. It takes under six minutes. Run it again and it answers: already ingested.
-The incremental collector keeps a high-water mark on the received date. Each run starts a few days before the mark, because the CFPB publishes records late. Retries are bounded, and a failed run never moves the mark.
+The incremental collector keeps a high-water mark on the received date. Each run starts sixty days before the mark, because the CFPB publishes records late. Retries are bounded, and a failed run never moves the mark.
 The proof: we collected the last nine days live from the API. 392 records came back. All 392 were already in the archive, so after deduplication the curated count did not move by a single row. We then collected the same window a second time, and a scheduled cycle re-read fifteen thousand records over its sixty-day overlap. Each time: zero inserted, zero updated, 503,228 unchanged.`,
 
   5: `[GHADI, 2:40 to 3:40]
