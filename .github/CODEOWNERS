@@ -22,10 +22,10 @@
 /scripts/                       @abed-r-j
 /.github/                       @abed-r-j
 
-# Data acquisition lead: Ghandi Mahmoud.
-/ingestion/                     @Ghandiiii
-/tests/unit/ingestion/          @Ghandiiii
-/tests/integration/ingestion/   @Ghandiiii
+# Data acquisition lead: Noura Chamas.
+/ingestion/                     @Nanashamas
+/tests/unit/ingestion/          @Nanashamas
+/tests/integration/ingestion/   @Nanashamas
 
 # Data engineering lead: Ghadi El Basha.
 /processing/                    @ghadielbasha
@@ -40,17 +40,18 @@
 /tests/unit/database/           @abed-r-j
 /tests/integration/database/    @abed-r-j
 
-# Analytics lead: Noura Chamas (handle to be added).
-/analytics/                     @abed-r-j
-/tests/unit/analytics/          @abed-r-j
-/tests/integration/analytics/   @abed-r-j
-/docs/analysis/                 @abed-r-j
+# Analytics lead: Ghandi Mahmoud. The repository owner covers these paths
+# while he is absent (docs/team/roles.md, section 7).
+/analytics/                     @Ghandiiii @abed-r-j
+/tests/unit/analytics/          @Ghandiiii @abed-r-j
+/tests/integration/analytics/   @Ghandiiii @abed-r-j
+/docs/analysis/                 @Ghandiiii @abed-r-j
 
 # Shared files: a change needs every lead whose module reads them.
-/docs/design/platform-contract.md  @abed-r-j @Ghandiiii @ghadielbasha
-/config/settings.py                @abed-r-j @Ghandiiii @ghadielbasha
-/config/reference/                 @abed-r-j @Ghandiiii @ghadielbasha
-/tests/conftest.py                 @abed-r-j @Ghandiiii @ghadielbasha
-/tests/fixtures/                   @abed-r-j @Ghandiiii @ghadielbasha
-/data/sample/                      @abed-r-j @Ghandiiii @ghadielbasha
-/requirements/                     @abed-r-j @Ghandiiii @ghadielbasha
+/docs/design/platform-contract.md  @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/config/settings.py                @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/config/reference/                 @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/tests/conftest.py                 @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/tests/fixtures/                   @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/data/sample/                      @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii
+/requirements/                     @abed-r-j @Nanashamas @ghadielbasha @Ghandiiii

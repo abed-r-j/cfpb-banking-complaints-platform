@@ -2,7 +2,7 @@
 module.exports = {
   1: `[ABED, 0:00 to 0:20]
 [Before speaking: in terminal tab 2 press Enter on the prepared replay command. It runs for about three minutes while we talk.]
-Hello Doctor Taher, hello everyone. We are Group 11. Our project is a complete data platform on the public complaint database of the American Consumer Financial Protection Bureau, for checking and savings accounts. I am Abed; with me are Noura, Ghadi and Wassim. Ghandi led data acquisition; he is unwell today, so I will present his part.
+Hello Doctor Taher, hello everyone. We are Group 11. Our project is a complete data platform on the public complaint database of the American Consumer Financial Protection Bureau, for checking and savings accounts. I am Abed; with me are Noura, Ghadi and Wassim. Ghandi led the analysis; he is unwell today, so I will present his part.
 One thing before we start: I have just launched a live incremental run. It asks the API for three days that we already collected, then Spark re-curates everything and MongoDB is reloaded. We will read its result in the demonstration.`,
 
   2: `[ABED, 0:20 to 1:00]
@@ -16,14 +16,14 @@ This is the architecture. Everything runs in Docker Compose on this laptop, with
 Data come from two sources: the bulk archive and the search API. A Python collector writes them, untouched, into MinIO, which is our S3-compatible data lake. PySpark reads the raw layer, cleans it, and writes a curated Parquet dataset plus aggregates. Those are loaded into MongoDB, and Streamlit reads MongoDB.
 Three rules hold the design together. One: raw first. Nothing is processed before it is stored with a checksum and a manifest. Two: the curated dataset is a pure function of the raw layer, so any run can be rebuilt and a replay cannot inflate counts. Three: publish last. A pointer file and an atomic collection swap mean a reader never sees half a dataset.`,
 
-  4: `[ABED, presenting Ghandi's part, 1:50 to 2:40]
-Acquisition has two modes.
+  4: `[NOURA, 1:50 to 2:40]
+Thank you Abed. Acquisition has two modes.
 The historical load streams the 373 megabyte archive into MinIO, extracts the 5.9 gigabyte CSV, then reads both objects back to verify size and SHA-256. It takes under six minutes. Run it again and it answers: already ingested.
 The incremental collector keeps a high-water mark on the received date. Each run starts sixty days before the mark, because the CFPB publishes records late. Retries are bounded, and a failed run never moves the mark.
 The proof: we collected the last nine days live from the API. 392 records came back. All 392 were already in the archive, so after deduplication the curated count did not move by a single row. We then collected the same window a second time, and a scheduled cycle re-read fifteen thousand records over its sixty-day overlap. Each time: zero inserted, zero updated, 503,228 unchanged.`,
 
   5: `[GHADI, 2:40 to 3:40]
-Thank you Abed. Spark is where raw rows become trustworthy data.
+Thank you Noura. Spark is where raw rows become trustworthy data.
 The job reads 19.5 million rows with an explicit schema and keeps our product. With the three API collections that is 519,100 inputs. It removes 15,872 exact duplicates and rejects nothing, which leaves 503,228. Inputs minus rejects minus duplicates equals output: the run balances, and the job checks this itself.
 The hard part was the taxonomy. In April 2017 the CFPB renamed the product and replaced its issue list. We mapped both lists to six issue groups in a versioned YAML file, and we document it as our judgement, not as a CFPB fact.
 Before publishing there is a quality gate. A blocking check stops the pipeline with exit code 2 and nothing is loaded. A warning is only reported. Today every blocking check passes and one warning fires: five real complaints have an empty issue.`,
@@ -34,8 +34,8 @@ There is one document per complaint with a unique index on the complaint ID, and
 The brief asks for a before and after index comparison. We ran each query nine times on the same data, without and with its index, and kept the explain plans. A monthly trend for one state drops from over 400 milliseconds to about 30, because it is answered from the index alone. The benchmark also replays the queries the dashboard really sends.
 And one index does not help: the most common response category matches half of the collection. We kept that result in the report, because it shows when an index is not worth its cost.`,
 
-  7: `[NOURA, 4:35 to 5:40]
-We wrote five questions before producing any result. Two of them are answered live in the dashboard.
+  7: `[ABED, presenting Ghandi's part, 4:35 to 5:40]
+Thank you Wassim. We wrote five questions before producing any result. Two of them are answered live in the dashboard.
 Question one, volume. Complaints grew from about 13 thousand in 2013 to 84 thousand in 2025. A large part of the 2025 figure is one month: January 2025 alone has more than 18 thousand complaints.
 Question two, issues. Managing the account is the largest group, 42 percent. Payments rose from 9 to 15 percent across the 2017 form change, and we say clearly that a form change can move shares by itself.
 Question three, states. California is first by count but eleventh per hundred thousand residents. The District of Columbia is thirty-third by count and first by rate. Raw counts mostly reproduce population.

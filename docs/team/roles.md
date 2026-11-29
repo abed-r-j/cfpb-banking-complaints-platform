@@ -12,10 +12,10 @@ demonstration.
 
 | Role | Member | GitHub | Primary responsibility | Individual evidence asked for by the brief |
 |---|---|---|---|---|
-| Data acquisition lead | Ghandi Mahmoud | `@Ghandiiii` | Historical download, API collector, scheduling, run metadata, failure handling | Collector code, an example run log, an explanation of the incremental logic |
+| Data acquisition lead | Noura Chamas | `@Nanashamas` | Historical download, API collector, scheduling, run metadata, failure handling | Collector code, an example run log, an explanation of the incremental logic |
 | Data engineering lead | Ghadi El Basha | `@ghadielbasha` | Raw and curated layers, Spark transformations, schema, deduplication, data quality | Spark job, quality report, an explanation of record lineage |
 | Database lead | Wassim Youssef | to be added | MongoDB document model, loading, indexes, queries | Schema rationale, query examples, index measurements |
-| Analytics lead | Noura Chamas | to be added | Question design, metric definitions, analysis, interpretation | Reproducible notebook or script, an explanation of the findings |
+| Analytics lead | Ghandi Mahmoud | `@Ghandiiii` | Question design, metric definitions, analysis, interpretation | Reproducible notebook or script, an explanation of the findings |
 | Visualisation and delivery lead | Abed El Rahmane Jaafir | `@abed-r-j` (repository owner) | Dashboard, service integration, documentation, demonstration coordination | Dashboard contribution, deployment files, operating guide |
 
 The group sheet spells the last name of the fifth member "Abed Al Rahman Jaafir"; it is the same person.
@@ -112,6 +112,7 @@ The team was told by the lecturer to plan a presentation of 10 minutes followed 
 questions; this replaces the 15 minutes plus 5 printed in the brief. The sequence is in
 [demo-runbook.md](../demo-runbook.md).
 
-Ghandi Mahmoud does not present, because of illness. The data-acquisition part of the presentation is
-given by Abed El Rahmane Jaafir in addition to his own part. Roles and ownership (sections 1 and 2) are
-unchanged by this. The lecturer is to be told before the presentation (section 5, point 5).
+Ghandi Mahmoud does not present, because of illness. The analytics part of the presentation (the
+findings slide and the two questions answered on the dashboard) is given by Abed El Rahmane Jaafir in
+addition to his own part, and he covers the reviews of the analytics paths during the absence. Noura
+Chamas presents data acquisition. Roles and ownership (sections 1 and 2) are unchanged by this. The lecturer is to be told before the presentation (section 5, point 5).

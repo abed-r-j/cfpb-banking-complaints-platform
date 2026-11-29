@@ -8,8 +8,9 @@ minutes of questions. This is the instruction the team received from the lecture
 minutes plus 5 printed in the brief (section 11).
 
 Speakers: Ghandi Mahmoud does not present, because of illness. Abed El Rahmane Jaafir presents the
-data-acquisition part (steps 2, 3 and 5 below) in addition to his own. "Presenter" in the timeline is
-whoever has the part; one person stays at the keyboard throughout.
+analytics part (the findings slide, and step 7 below) in addition to his own. Noura Chamas presents
+data acquisition on its slide and takes the questions on steps 2, 3 and 5. "Presenter" in the timeline
+is whoever has the part; one person stays at the keyboard throughout.
 
 Presentation laptop: MSI GP66 (i7-11800H, 16 GB RAM, 8 GB given to Docker). Durations below are those
 measured on the development laptop on 2026-11-28 ([architecture.md](architecture.md), section 7, and
@@ -130,6 +131,10 @@ Clock time is counted from the start of the presentation.
 | 8:55 | 7 (Q1) | Question 1 on the dashboard | Browser tab 1, reload. Read the Q1 banner, the tiles and the monthly chart with the April 2017 marker; switch "Sub-product chart shows" from "Share of the year" to "Complaints" | Yearly volume from 13,388 in 2013 to 84,195 in 2025; checking accounts 79.1 % of all complaints; the partial latest month is not drawn | 25 s |
 | 9:20 | 7 (Q2) | Question 2 on the dashboard | Sidebar navigation: "Issue composition". Read the Q2 banner and the table "Legacy and current taxonomy side by side: count and share" | "Account opening, closing, or management" 41.9 %; payments +6.3 points and low funds or overdraft -6.2 points between the two taxonomies. Say: the groups are our judgement, and a shift across 2017 can come from the form itself | 20 s |
 | 9:40 | 8 | Two limitations, one improvement | Sidebar navigation: "About and limitations", or the last slide | See the text below | 20 s |
+
+This timeline orders the eight steps of the brief. On the day the clock of the speaker notes governs:
+the demonstration runs from 5:40 to 9:10, the engineering-quality slide follows, and step 8 is the
+closing slide, spoken at 9:35.
 
 The figures quoted for Q1 and Q2 are those of the data through 2026-11-27. After the refresh of the
 evening before, read the current values from the regenerated `analysis_report.md`.

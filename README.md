@@ -301,10 +301,10 @@ the first run.
 
 | Role | Member | Primary responsibility |
 |---|---|---|
-| Data acquisition lead | Ghandi Mahmoud | Historical download, API collector, scheduling, run metadata, failure handling |
+| Data acquisition lead | Noura Chamas | Historical download, API collector, scheduling, run metadata, failure handling |
 | Data engineering lead | Ghadi El Basha | Raw and curated layers, Spark transformations, schema, deduplication, data quality |
 | Database lead | Wassim Youssef | MongoDB document model, loading, indexes, queries |
-| Analytics lead | Noura Chamas | Question design, metric definitions, analysis, interpretation |
+| Analytics lead | Ghandi Mahmoud | Question design, metric definitions, analysis, interpretation |
 | Visualisation and delivery lead | Abed El Rahmane Jaafir | Dashboard, service integration, documentation, demonstration coordination |
 
 A role means being accountable for a part of the platform: deciding, reviewing and being able to explain

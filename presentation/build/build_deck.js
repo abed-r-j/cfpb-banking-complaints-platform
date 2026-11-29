@@ -101,8 +101,8 @@ function badge(slide, n, x, y) {
   s.addText("Checking and savings accounts: from 19.5 million public records to a tested, reproducible, live analytical platform",
     { x: 0.8, y: 2.5, w: 10.8, h: 0.9, fontFace: BODY, fontSize: 20, color: "C9D8E4", margin: 0, isTextBox: true });
   const team = [
-    ["Ghandi Mahmoud", "Data acquisition"], ["Ghadi El Basha", "Data engineering"], ["Wassim Youssef", "Database"],
-    ["Noura Chamas", "Analytics"], ["Abed El Rahmane Jaafir", "Visualisation and delivery"],
+    ["Noura Chamas", "Data acquisition"], ["Ghadi El Basha", "Data engineering"], ["Wassim Youssef", "Database"],
+    ["Ghandi Mahmoud", "Analytics"], ["Abed El Rahmane Jaafir", "Visualisation and delivery"],
   ];
   team.forEach((t, i) => {
     const x = 0.8 + i * 2.38;
@@ -181,7 +181,7 @@ function badge(slide, n, x, y) {
 // 4. Acquisition ---------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Acquisition: load everything once, then only what is new", "Abed");
+  title(s, "Acquisition: load everything once, then only what is new", "Noura");
   card(s, 0.6, 1.5, 5.9, 2.45);
   heading(s, "Historical full load", 0.85, 1.65, 5.4, TEAL);
   bullets(s, [
@@ -282,7 +282,7 @@ function badge(slide, n, x, y) {
 // 7. Findings ------------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "What the data say: five questions declared before any result", "Noura");
+  title(s, "What the data say: five questions declared before any result", "Abed");
   const a = annualTotals();
   s.addChart(pres.charts.BAR, [{ name: "Complaints", labels: a.map((r) => r.year), values: a.map((r) => r.n) }], {
     x: 0.6, y: 1.45, w: 6.3, h: 5.3, barDir: "col", chartColors: [TEAL], showLegend: false,
