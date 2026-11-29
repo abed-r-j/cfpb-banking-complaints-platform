@@ -58,15 +58,9 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({ title: "DARK", background: { color: INK } });
 
-function title(slide, text, speaker) {
+function title(slide, text) {
   slide.addText(text, { x: 0.6, y: 0.3, w: 10.3, h: 1.05, fontFace: HEAD, fontSize: 28, bold: true, color: INK,
     margin: 0, valign: "middle", isTextBox: true });
-  if (speaker) {
-    slide.addShape(pres.ShapeType.roundRect, { x: 11.13, y: 0.6, w: 1.6, h: 0.42, fill: { color: MIST },
-      line: { color: MIST }, rectRadius: 0.2 });
-    slide.addText(speaker, { x: 11.13, y: 0.6, w: 1.6, h: 0.42, fontFace: BODY, fontSize: 12, bold: true, color: TEAL,
-      align: "center", valign: "middle", margin: 0, isTextBox: true });
-  }
 }
 function card(slide, x, y, w, h, fill) {
   slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: fill || MIST }, line: { color: fill || MIST },
@@ -121,7 +115,7 @@ function badge(slide, n, x, y) {
 // 2. Problem and scope ---------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "One public database, one product, every record accounted for", "Abed");
+  title(s, "One public database, one product, every record accounted for");
   s.addText("The brief: build an end-to-end platform on the CFPB Consumer Complaint Database for one banking product, with a historical load, a scheduled incremental collector, Spark processing, MongoDB serving and a dashboard.",
     { x: 0.6, y: 1.5, w: 7.2, h: 1.3, fontFace: BODY, fontSize: 16, color: INK, margin: 0, valign: "top", isTextBox: true });
   heading(s, "Our scope", 0.6, 2.95, 7.2, TEAL);
@@ -140,7 +134,7 @@ function badge(slide, n, x, y) {
 // 3. Architecture --------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Architecture: a small lakehouse that runs on one laptop", "Abed");
+  title(s, "Architecture: a small lakehouse that runs on one laptop");
   const boxes = [
     ["Sources", "CFPB bulk archive (373 MB ZIP)\nCFPB search API"],
     ["Ingestion", "Python collector\nScheduler every 12 h\nManifests + SHA-256"],
@@ -181,7 +175,7 @@ function badge(slide, n, x, y) {
 // 4. Acquisition ---------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Acquisition: load everything once, then only what is new", "Noura");
+  title(s, "Acquisition: load everything once, then only what is new");
   card(s, 0.6, 1.5, 5.9, 2.45);
   heading(s, "Historical full load", 0.85, 1.65, 5.4, TEAL);
   bullets(s, [
@@ -205,7 +199,7 @@ function badge(slide, n, x, y) {
 // 5. Spark and quality ----------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Spark turns raw rows into a curated set that balances", "Ghadi");
+  title(s, "Spark turns raw rows into a curated set that balances");
   const steps = [
     [facts.archive_rows, "rows read from the raw archive"],
     [facts.in_scope_inputs, "in-scope inputs (archive + API)"],
@@ -245,7 +239,7 @@ function badge(slide, n, x, y) {
 // 6. MongoDB -------------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "MongoDB serves it: idempotent loads and measured indexes", "Wassim");
+  title(s, "MongoDB serves it: idempotent loads and measured indexes");
   heading(s, "Model and load", 0.6, 1.5, 5.2, TEAL);
   bullets(s, [
     "One document per complaint, unique index on Complaint ID",
@@ -282,7 +276,7 @@ function badge(slide, n, x, y) {
 // 7. Findings ------------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "What the data say: five questions declared before any result", "Abed");
+  title(s, "What the data say: five questions declared before any result");
   const a = annualTotals();
   s.addChart(pres.charts.BAR, [{ name: "Complaints", labels: a.map((r) => r.year), values: a.map((r) => r.n) }], {
     x: 0.6, y: 1.45, w: 6.3, h: 5.3, barDir: "col", chartColors: [TEAL], showLegend: false,
@@ -312,7 +306,7 @@ function badge(slide, n, x, y) {
 // 8. Demo ----------------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Live demonstration", "Abed");
+  title(s, "Live demonstration");
   const shot = path.join(REPO, "docs", "assets", "screenshots", "overview.png");
   s.addShape(pres.ShapeType.rect, { x: 0.58, y: 1.48, w: 7.44, h: 4.67, fill: { color: WHITE }, line: { color: LINE, width: 1 } });
   s.addImage({ path: shot, x: 0.6, y: 1.5, w: 7.4, h: 4.63, altText: "Dashboard overview page" });
@@ -337,7 +331,7 @@ function badge(slide, n, x, y) {
 // 9. Engineering quality ---------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  title(s, "Built to be trusted: tests, CI and written evidence", "Ghadi");
+  title(s, "Built to be trusted: tests, CI and written evidence");
   const st = [
     [facts.tests, "automated tests: unit, integration, dashboard and end to end"],
     [facts.coverage, "line coverage of the pipeline modules, lowest module"],
