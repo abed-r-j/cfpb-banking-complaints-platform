@@ -259,4 +259,4 @@ and the total duration (target: under 15 minutes).
 
 | Run | Result | Duration |
 |---|---|---|
-| First run on GitHub | to be recorded here by the delivery lead; the badge in the README shows the current state | - |
+| First run on GitHub | 2026-11-29, first push: lint, unit and integration jobs all green | lint 8 s, unit 3 min 2 s, integration 1 min 40 s |

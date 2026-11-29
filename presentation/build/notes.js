@@ -1,7 +1,9 @@
 // Speaker notes: the spoken script, one entry per slide. Target pace: about 130 words per minute.
 module.exports = {
   1: `[ABED, 0:00 to 0:20]
-Good morning Doctor Taher, good morning everyone. We are Group 11. Our project is a complete data platform on the public complaint database of the American Consumer Financial Protection Bureau, for checking and savings accounts. I am Abed; with me are Noura, Ghadi and Wassim. Ghandi led data acquisition; he is unwell today, so I will present his part.`,
+[Before speaking: in terminal tab 2 press Enter on the prepared replay command. It runs for about three minutes while we talk.]
+Hello Doctor Taher, hello everyone. We are Group 11. Our project is a complete data platform on the public complaint database of the American Consumer Financial Protection Bureau, for checking and savings accounts. I am Abed; with me are Noura, Ghadi and Wassim. Ghandi led data acquisition; he is unwell today, so I will present his part.
+One thing before we start: I have just launched a live incremental run. It asks the API for three days that we already collected, then Spark re-curates everything and MongoDB is reloaded. We will read its result in the demonstration.`,
 
   2: `[ABED, 0:20 to 1:00]
 The brief asks for an end-to-end platform: a historical load, a scheduled incremental collector, Spark processing, MongoDB, and a dashboard.
@@ -41,11 +43,14 @@ Questions four and five. 77 percent of complaints are closed with an explanation
 
   8: `[ABED, demo, 5:40 to 9:10. Follow docs/demo-runbook.md; the lines below are what to say.]
 Now the live system.
-Step one, status. One command asks every layer for its count. Raw archive, curated Parquet, MongoDB, and the four aggregates: 503,228 everywhere.
-Step two, replay. I ran the incremental collector again on a window that was already collected. Look at the summary: records collected, zero new complaints, the count is unchanged. That is idempotency.
-Step three, bad records. This fixture holds seventeen deliberately broken rows: a missing ID, an impossible date, an invalid state, duplicates. The job prints one reject reason per row and keeps eight.
-Step four, an aggregation query with its explain plan: index scan, zero documents examined.
-Step five, the dashboard. The badge says how fresh the data are. This blue box is our first declared question, answered from the live database. Here is the January 2025 spike. Issue composition answers the second question, legacy against current taxonomy. I filter on California, and the filter follows me to every page. And this page shows the reconciliation and the quality checks of the latest run.`,
+[Editor: full_load_manifest.json] The historical load is too long to run live, so here is its manifest: source address, SHA-256, 19.5 million rows, 503,228 in scope, zero malformed.
+[Terminal tab 2, last line; then MinIO] The run I started at the first slide has finished: status success, with the seconds of collect, curate and load. In MinIO, the raw page and the run manifest it just stored.
+[Browser: Data quality page, reload] Reconciliation: every layer shows the same count. Twelve checks pass and one warns: five complaints with an empty issue, kept and counted.
+[Terminal tab 4] The real data have no rejected row, so before the session we fed the same job seventeen rows that are wrong on purpose. Six are rejected, each with its reason, two duplicates are removed, eight are kept, and the quality gate refuses to publish.
+[Terminal tab 1: status] After the replay the counts equal the baseline and the high-water mark did not move. The window was collected twice; nothing was inflated.
+[Terminal tab 3: mongosh, then index_benchmark.md] Nine collections, the indexes of complaints, and one aggregation: the timely response rate per year.
+[Browser: Overview, reload] Question one, answered from the live database: the monthly trend, the April 2017 marker, the January 2025 spike.
+[Sidebar: Issue composition] Question two: legacy against current taxonomy, side by side. The filters on the left follow me to every page.`,
 
   9: `[GHADI, 9:10 to 9:35]
 Why should you trust these numbers? The repository has more than eight hundred automated tests, including an end-to-end test that runs the whole pipeline on a sample and compares every layer. GitHub Actions runs them on every push. And every defect we found is written in a defects log, with what we did about it.`,

@@ -19,8 +19,7 @@ Not in version 1.0.0:
 First complete version, from the collector to the dashboard, run on the full real data: 19,514,116
 archive rows, 503,228 curated complaints in scope (received 2012-03-01 to 2026-11-27), reconciled across
 the raw, staging, curated and serving layers. The version number is the one in `pyproject.toml`. The Git
-tag `v1.0.0` is created by the repository owner after the first green CI run on GitHub; until that tag
-exists, the two links at the end of this file do not resolve.
+tag `v1.0.0` was created after the first green CI run on GitHub.
 
 ### Changed after the review of 2026-11-29
 
@@ -107,8 +106,7 @@ exists, the two links at the end of this file do not resolve.
 Recorded in `docs/defects-log.md` (open and mitigated entries) and
 `docs/requirements-traceability.md` ("Open items at a glance").
 
-The two links below point to the tag `v1.0.0`, which the repository owner creates after the first green
-CI run on GitHub. They return "not found" until the tag has been pushed.
+The two links below point to the tag `v1.0.0`.
 
 [Unreleased]: https://github.com/abed-r-j/cfpb-banking-complaints-platform/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/abed-r-j/cfpb-banking-complaints-platform/releases/tag/v1.0.0
