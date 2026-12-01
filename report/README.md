@@ -3,26 +3,29 @@
 | File | Content |
 |---|---|
 | [`CFPB_Complaints_Platform_Group11_Report.pdf`](CFPB_Complaints_Platform_Group11_Report.pdf) | The report, to read |
-| [`CFPB_Complaints_Platform_Group11_Report.docx`](CFPB_Complaints_Platform_Group11_Report.docx) | The same report in the lecturer's Word template, to complete and submit |
+| [`CFPB_Complaints_Platform_Group11_Report.docx`](CFPB_Complaints_Platform_Group11_Report.docx) | The same report in the lecturer's Word template: the public copy, with the student IDs in brackets. The copy to submit is built into `report/submission/` (see below) |
 | [`build/content.js`](build/content.js) | The text of the report |
 | [`build/build_report.js`](build/build_report.js) | Fills the template with the text, the tables and the figures |
 | [`build/finalize.ps1`](build/finalize.ps1) | Lets Microsoft Word update the table of contents and export the PDF |
-| [`build/assets/`](build/assets) | The two figures made for the report (architecture as PNG, one dashboard screenshot) |
+| [`build/assets/`](build/assets) | The three figures made for the report (architecture as PNG, two dashboard screenshots) |
 
-The other figures are read from `analytics/outputs/figures/` and `docs/assets/screenshots/`, so the
-report shows the outputs of the analysis script and not a copy.
+The five charts of the analysis are read from `analytics/outputs/figures/`, so the report shows the
+outputs of the analysis script and not a copy.
 
 ## Before submission
 
-Four kinds of entries are left in square brackets because only the members can supply them:
+The copy in this folder is the public one. It has the department and the submission date, and it keeps
+two kinds of entries in square brackets:
 
-- the school or department and the submission date on the cover page;
-- the five student IDs, on the cover page and in Appendix C;
+- the five student IDs, on the cover page and in Appendix C. They are personal data and this repository
+  is public, so they are not stored in Git. `build_report.js` reads them from `build/private.json`
+  (ignored by Git; copy `build/private.example.json` and enter the real IDs) and then writes the
+  submission copy, with the IDs, to `report/submission/`, which Git ignores as well;
 - the "Completed work" entry of each member in Appendix C, written by that member
-  ([`docs/team/roles.md`](../docs/team/roles.md), section 6).
+  ([`docs/team/roles.md`](../docs/team/roles.md), section 6). Put each text under `contributions` in
+  `build/private.json` and rebuild: a text typed directly into the Word file is lost at the next rebuild.
 
-Enter them in a copy of the Word file. This repository is public: do not commit a version that contains
-student IDs.
+Submit the Word or PDF file of `report/submission/`, not the one of this folder.
 
 ## Rebuild
 
@@ -31,8 +34,10 @@ The lecturer's template is not in the repository. With the template file at hand
 ```powershell
 cd report\build
 npm install
-node build_report.js "<path to the template .docx>"
+node build_report.js "<path to the template .docx>" --public    # the copy kept in Git
 powershell -ExecutionPolicy Bypass -File .\finalize.ps1
+node build_report.js "<path to the template .docx>"             # with build/private.json: the submission copy
+powershell -ExecutionPolicy Bypass -File .\finalize.ps1 -Docx ..\submission\CFPB_Complaints_Platform_Group11_Report.docx
 ```
 
 `build_report.js` prints the number of words from the executive summary to section 8 (the brief asks for

@@ -1,6 +1,6 @@
 // Builds the technical report by filling the lecturer's Word template.
 //
-//   node build_report.js "<path to the template .docx>" [output .docx]
+//   node build_report.js "<path to the template .docx>" [output .docx] [--public]
 //
 // The template itself is not part of this repository. Its styles, numbering,
 // footer and page setup are kept; only the body of word/document.xml is
@@ -21,8 +21,20 @@ try {
 const content = require("./content.js");
 
 const REPORT_DIR = path.resolve(__dirname, "..");
-const TEMPLATE = process.argv[2];
-const OUTPUT = path.resolve(process.argv[3] || path.join(REPORT_DIR, "CFPB_Complaints_Platform_Group11_Report.docx"));
+const FLAGS = process.argv.slice(2).filter((a) => a.startsWith("-"));
+const UNKNOWN = FLAGS.filter((a) => a !== "--public");
+if (UNKNOWN.length) {
+  console.error(`unknown option ${UNKNOWN.join(" ")} (the only option is --public)`);
+  process.exit(1);
+}
+const ARGS = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+const TEMPLATE = ARGS[0];
+// With report/build/private.json present the copy holds the student IDs and
+// goes to report/submission/, which Git ignores. With --public, or without
+// that file, the IDs stay in brackets and the copy is the one kept in Git.
+const NAME = "CFPB_Complaints_Platform_Group11_Report.docx";
+const DEFAULT_OUTPUT = content.withStudentIds ? path.join(REPORT_DIR, "submission", NAME) : path.join(REPORT_DIR, NAME);
+const OUTPUT = path.resolve(ARGS[1] || DEFAULT_OUTPUT);
 if (!TEMPLATE || !fs.existsSync(TEMPLATE)) {
   console.error('Usage: node build_report.js "<template .docx>" [output .docx]');
   process.exit(1);
@@ -67,21 +79,23 @@ const pageBreak = () => para('<w:r><w:br w:type="page"/></w:r>');
 const empty = () => para("");
 
 function tableXml(widths, head, rows, size = 20) {
+  // A short table is kept on one page: every row but the last stays with the next one.
+  const keepTogether = rows.length <= 8;
   const total = widths.reduce((a, b) => a + b, 0);
   if (total !== TEXT_WIDTH) throw new Error(`table widths sum to ${total}, expected ${TEXT_WIDTH}`);
   const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="D9D9D9"/>`;
-  const cell = (text, w, header) =>
+  const cell = (text, w, header, keep) =>
     `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>` +
     (header ? '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>' : "") +
     '<w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar>' +
     `<w:vAlign w:val="${header ? "center" : "top"}"/></w:tcPr>` +
-    para(runs(text, { bold: header, size }), '<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>') +
+    para(runs(text, { bold: header, size }), `${keep ? "<w:keepNext/>" : ""}<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>`) +
     "</w:tc>";
-  const row = (cells, header) => {
+  const row = (cells, header, keep) => {
     if (cells.length !== widths.length) throw new Error(`row has ${cells.length} cells, expected ${widths.length}`);
     return (
       `<w:tr><w:trPr><w:cantSplit/>${header ? "<w:tblHeader/>" : ""}<w:jc w:val="center"/></w:trPr>` +
-      cells.map((c, i) => cell(c, widths[i], header)).join("") +
+      cells.map((c, i) => cell(c, widths[i], header, keep)).join("") +
       "</w:tr>"
     );
   };
@@ -91,8 +105,8 @@ function tableXml(widths, head, rows, size = 20) {
     '</w:tblBorders><w:tblLayout w:type="fixed"/>' +
     '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>' +
     `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>` +
-    row(head, true) +
-    rows.map((r) => row(r, false)).join("") +
+    row(head, true, true) +
+    rows.map((r, i) => row(r, false, keepTogether && i < rows.length - 1)).join("") +
     "</w:tbl>"
   );
 }
@@ -105,13 +119,12 @@ function pngSize(buf) {
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
 
-function figureXml(file, widthIn) {
+function figureXml(file, widthIn, maxHeight = 4.0) {
   const abs = path.resolve(REPORT_DIR, file);
   const data = fs.readFileSync(abs);
   const { w, h } = pngSize(data);
   let width = widthIn;
   let height = (widthIn * h) / w;
-  const maxHeight = 4.6;
   if (height > maxHeight) {
     width = (maxHeight * w) / h;
     height = maxHeight;
@@ -159,7 +172,7 @@ function render(el, counted) {
       add(el.text);
       return para(runs(el.text), `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${BULLET_NUM_ID}"/></w:numPr><w:contextualSpacing/>`);
     case "fig":
-      return figureXml(el.file, el.widthIn) + styled("Caption", el.caption.replace(/`/g, ""), '<w:jc w:val="center"/>');
+      return figureXml(el.file, el.widthIn, el.maxHeightIn) + styled("Caption", el.caption.replace(/`/g, ""), '<w:jc w:val="center"/>');
     case "table":
       return (el.caption ? styled("Caption", el.caption, "<w:keepNext/>") : "") + tableXml(el.widths, el.head, el.rows) + empty();
     case "code":
@@ -272,10 +285,16 @@ async function main() {
   // Document properties.
   let core = await zip.file("docProps/core.xml").async("string");
   core = core.replace(/<dc:title>[^<]*<\/dc:title>|<dc:title\/>/, "<dc:title>Big Data Project Report: Financial Consumer Complaints Analytics Platform (Group 11)</dc:title>");
+  core = core
+    .replace(/<dc:creator>[^<]*<\/dc:creator>/, "<dc:creator>Group 11, 020IABDM2 Big Data Frameworks, USJ</dc:creator>")
+    .replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, "<cp:lastModifiedBy>Group 11</cp:lastModifiedBy>")
+    .replace(/<dc:description>[^<]*<\/dc:description>/, "<dc:description></dc:description>")
+    .replace(/<cp:keywords>[^<]*<\/cp:keywords>/, "<cp:keywords>Big Data, CFPB, consumer complaints, Spark, MongoDB</cp:keywords>");
   zip.file("docProps/core.xml", core);
 
+  fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
   fs.writeFileSync(OUTPUT, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
-  console.log(`written ${OUTPUT}`);
+  console.log(`written ${OUTPUT} (${content.withStudentIds ? "with student IDs: do not commit" : "student IDs in brackets"})`);
   console.log(`figures: ${media.length}; words from the executive summary to section 8, tables and captions excluded: ${words}`);
 }
 
