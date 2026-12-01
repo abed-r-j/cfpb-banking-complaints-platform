@@ -524,8 +524,8 @@ are not mistaken for surprises.
   history does not show who did what. Rewriting authorship was ruled out. Individual contributions are
   stated by each member in a personal contribution log (`docs/team/roles.md`, sections 4 and 6).
 - The technical report (`report/`) was written on 2026-12-01, after the lecturer distributed the
-  template. Its Appendix C leaves the "Completed work" entry of each member to that member, for the
-  reason given in the previous point.
+  template. Its Appendix C states what each member led and is accountable for, as agreed by the
+  group; for the reason given in the previous point it does not state who wrote which file.
 - `quality_reports.generated_at` is an ISO-8601 string (the report is stored verbatim), not a BSON date.
 - `submitted_via` completeness is measured after a source null has become `Unknown`.
 - Pre-2020 population figures are Vintage 2020 postcensal estimates, not revised intercensal totals, so

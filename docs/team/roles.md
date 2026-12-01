@@ -102,8 +102,9 @@ Each member keeps and submits personally:
 
 These documents are written by the member concerned, in their own words, about work they did themselves.
 Nobody fills them in for someone else. The repository holds the two templates only: no filled log or
-reflection is committed here, and no page of this documentation states what an individual member
-contributed. Commit counts do not establish the quality or extent of a contribution (brief, section 9),
+reflection is committed here. The technical report (`report/`, Appendix C) states what each member led
+and is accountable for, as agreed by the group; apart from that, no page of this repository states
+which files or commits are an individual member's work. Commit counts do not establish the quality or extent of a contribution (brief, section 9),
 and in this repository they cannot, because the commits were made through one account (section 4).
 
 ## 7. Demonstration of 2026-12-04

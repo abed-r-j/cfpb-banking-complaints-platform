@@ -54,6 +54,3 @@ presentation/~$*
 report/build/node_modules/
 report/~$*
 
-# Student IDs and the submission copy of the report that contains them
-report/build/private.json
-report/submission/

@@ -22,30 +22,38 @@ const students = [
   ["Abed El Rahmane Jaafir", "Visualisation and delivery lead"],
 ];
 
-// Student IDs are personal data and this repository is public, so they are
-// not written here. They are read from report/build/private.json (ignored by
-// Git; see private.example.json) when the submission copy is built.
-const fs = require("fs");
-const path = require("path");
-const PRIVATE_FILE = path.join(__dirname, "private.json");
-const usePrivate = !process.argv.includes("--public") && fs.existsSync(PRIVATE_FILE);
-const privateData = usePrivate ? JSON.parse(fs.readFileSync(PRIVATE_FILE, "utf8")) : {};
-const studentIds = privateData.student_ids || {};
-// Optional: the "Completed work" text of each member, written by that member,
-// so that a rebuild does not erase it.
-const contributions = privateData.contributions || {};
-const idOf = (name) => studentIds[name] || "[ID]";
-const workOf = (name) => contributions[name] || "[Contribution: to be written by the member]";
+// Student IDs, as given by the members for this report.
+const studentIds = {
+  "Ghandi Mahmoud": "263073",
+  "Noura Chamas": "212826",
+  "Ghadi El Basha": "256422",
+  "Wassim Youssef": "256409",
+  "Abed El Rahmane Jaafir": "210950",
+};
+// "Completed work" of each member in Appendix C.
+const contributions = {
+  "Ghandi Mahmoud":
+    "Led the analysis. Accountable for the five analytical questions and their order of priority, the definition of each measure with its denominator, period and unit, the interpretation of the results and the limitation stated beside each one.",
+  "Noura Chamas":
+    "Led data acquisition. Accountable for the design and review of the historical load and of the incremental collector: bounded windows, cursor pagination, retries, the 60-day overlap, the high-water mark, the run manifests and the 12-hour schedule. Presents this part on 4 December 2026 and explains the incremental logic.",
+  "Ghadi El Basha":
+    "Led data engineering. Accountable for the raw, staging and curated layers, the Spark jobs, the explicit schema, the cleaning and rejection rules, the label mapping across April 2017, the deduplication rule, the quality checks and their thresholds. Presents this part on 4 December 2026 and explains the lineage of a record.",
+  "Wassim Youssef":
+    "Led the database work. Accountable for the MongoDB document model, the idempotent load, the four aggregate collections, the indexes, the named queries and the index measurements. Presents this part on 4 December 2026 and explains the reasons for the schema.",
+  "Abed El Rahmane Jaafir":
+    "Led visualisation and delivery. Accountable for the dashboard, the Docker Compose stack, the documentation and the operating guide, and the coordination of the demonstration. Owner of the repository and of the shared laptop on which the platform was integrated and run. Presents this part and the analytics part on 4 December 2026.",
+};
 
-if (usePrivate) {
-  for (const [name] of students) {
-    if (!/^\d{6}$/.test(studentIds[name] || "") || studentIds[name] === "000000") {
-      throw new Error(`private.json: missing or placeholder student ID for ${name}`);
-    }
+for (const [name] of students) {
+  if (!/^\d{6}$/.test(studentIds[name] || "") || !contributions[name]) {
+    throw new Error(`content.js: no student ID or completed work for ${name}`);
   }
 }
+const idOf = (name) => studentIds[name];
+const workOf = (name) => contributions[name];
 
-const cover = {  university: "Saint Joseph University of Beirut (USJ)",
+const cover = {
+  university: "Saint Joseph University of Beirut (USJ)",
   department: "Faculty of Engineering (ESIB)",
   title: "Big Data Project Report",
   subtitle1: "Financial Consumer Complaints Analytics Platform",
@@ -292,7 +300,7 @@ const s6 = [
   p(
     "A sidebar holds the filters: first month, last month, sub-product, state, submission channel and issue group. The selection follows the user from page to page. Counts are shown with their share and denominator, and rates with their unit. A badge states the date of the latest complaint and the time of the latest refresh, and it turns into a warning when the latest complaint is older than seven days."
   ),
-  fig("build/assets/dashboard_overview.png", "Figure 7 Dashboard overview: headline indicators, monthly trend with the April 2017 marker and the split by sub-product, whole period (captured on 1 December 2026)", 5.4, 6.2),
+  fig("build/assets/dashboard_overview.png", "Figure 7 Dashboard overview: headline indicators, monthly trend with the April 2017 marker and the split by sub-product, whole period (captured on 1 December 2026, from a later curation run with the same 503,228 complaints)", 5.4, 6.2),
   label(
     "User journey",
     "An analyst wants to know where complaints about deposit accounts were most frequent in 2025. In the sidebar the analyst sets the first month to January 2025 and the last month to December 2025 and opens the Geography page (Figure 8). The tiles show 84,195 complaints in the selection, 83,275 of them (98.9%) from the 50 states and the District of Columbia, 727 with a missing or invalid state, and a rate of 24.2 complaints per 100,000 residents per year over all areas with a population estimate. The map and the bar chart show the highest rate in the District of Columbia, 64.6, from only 448 complaints. Switching the measure to the raw count puts California first. The analyst concludes that large states lead by count because of their population, and that the District of Columbia, Georgia and Nevada deserve a closer look. The note under the chart reminds the analyst that the denominator is residents, not bank customers. These values equal those of the saved analysis for question 3."
@@ -482,7 +490,7 @@ const appendixB = [
 const evidenceByRole = {
   "Data acquisition lead": "`ingestion/`, `tests/unit/ingestion/`; evidence B1, B3, B4, B5",
   "Data engineering lead": "`processing/`, `config/taxonomy_mapping.yaml`, `config/quality_thresholds.yaml`; evidence B2, B6, B8, B11",
-  "Database lead": "`database/`, `database/schema.md`, `database/example_queries.md`; evidence B7, B9",
+  "Database lead": "`database/`, `database/schema.md`, `database/example_queries.md`; evidence B9",
   "Analytics lead": "`analytics/`, `docs/analysis/questions.md`; evidence B12",
   "Visualisation and delivery lead": "`dashboard/`, `docker-compose.yml`, `docs/operating-guide.md`; evidence B10, B17",
 };
@@ -490,7 +498,7 @@ const evidenceByRole = {
 const appendixC = [
   h1("Appendix C Individual Contributions", false),
   p(
-    "Each member holds one primary role (`docs/team/roles.md`). The commits of the repository were made through one account, from the shared development laptop on which the platform was integrated and run, so the Git history does not show who did what. The column of completed work is therefore written by each member personally, in agreement with the contribution log and the reflection that each member submits."
+    "Each member holds one primary role (`docs/team/roles.md`). The commits of the repository were made through one account, from the shared development laptop on which the platform was integrated and run, so the Git history does not show who did what. The table therefore states what each member led and is accountable for, as agreed by the group; the detail of each member's own work is in the contribution log and the reflection that each member submits."
   ),
   {
     t: "table",
@@ -506,12 +514,11 @@ const appendixC = [
   { t: "spacer" },
   label(
     "Shared integration and review",
-    "The modules were combined through one written contract, `docs/design/platform-contract.md`, which fixes the paths, the schemas and the exit codes that every module shares. Integration was done on the committed sample first, with the end-to-end test, and then on the full data. The work was checked in three ways: the automated suite and the continuous integration jobs on every push; the reconciliation of row counts between all layers after each run; and a review of the whole platform on 29 November 2026, after which the suite grew from 765 to 821 tests. Review requests follow the ownership per directory in `.github/CODEOWNERS`; where a lead has no GitHub handle on record, the repository owner is listed instead. For the presentation of 4 December 2026 the analytics part will be given by Abed El Rahmane Jaafir in addition to his own, because Ghandi Mahmoud is ill."
+    "The modules were combined through one written contract, `docs/design/platform-contract.md`, which fixes the paths, the schemas and the exit codes that every module shares. Integration was done on the committed sample first, with the end-to-end test, and then on the full data. The work was checked in three ways: the automated suite and the continuous integration jobs on every push; the reconciliation of row counts between all layers after each run; and a review of the whole platform on 29 November 2026, after which the suite grew from 765 to 821 tests. Review requests follow the ownership per directory in `.github/CODEOWNERS`; where a lead has no GitHub handle on record, the repository owner is listed instead. For the presentation of 4 December 2026 the analytics part will be given by Abed El Rahmane Jaafir in addition to his own, because Ghandi Mahmoud cannot attend."
   ),
 ];
 
 module.exports = {
-  withStudentIds: usePrivate,
   cover,
   summary,
   mainBody: [...s1, ...s2, ...s3, ...s4, ...s5, ...s6, ...s7, ...s8],

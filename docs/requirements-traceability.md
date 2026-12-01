@@ -20,7 +20,7 @@ name is unique; [testing.md](testing.md) section 3 lists every test file.
 
 | Item | Status | Note |
 |---|---|---|
-| Technical report (4,000-5,000 words) | done, one entry per member to complete | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`, written in the lecturer's template on 2026-12-01 (about 4,950 words from the executive summary to section 8). The student IDs are not stored in this public repository: they are added from a local file when the submission copy is built (`report/README.md`). Still to be written before submission, in that copy: each member's own "Completed work" entry in Appendix C |
+| Technical report (4,000-5,000 words) | done | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`, written in the lecturer's template (about 4,950 words from the executive summary to section 8). Cover page with the department, the submission date and the student IDs; Appendix C states what each member led and is accountable for |
 | Contribution log and reflection per student | by each member | Templates in `docs/team/`. No filled log or reflection is in the repository |
 | First CI run on GitHub | done | `.github/workflows/ci.yml` ran on the first push (2026-11-29): lint, unit and integration jobs green. Durations in [testing.md](testing.md) section 6 |
 | Git tag `v1.0.0` | done | Created on 2026-11-29 after the first green CI run; `CHANGELOG.md` and `CITATION.cff` name the version |
@@ -175,7 +175,7 @@ Tests are in `tests/integration/dashboard/test_pages.py` unless another file is 
 | Requirement | Where satisfied | Status |
 |---|---|---|
 | One primary role per member | [team/roles.md](team/roles.md) | done |
-| Individual evidence per role | The artefacts the brief asks for exist for every role (table in [team/roles.md](team/roles.md), section 2). Who did which part is stated by each member in their own contribution log, not by this page | artefacts done; individual evidence by each member |
+| Individual evidence per role | The artefacts the brief asks for exist for every role (table in [team/roles.md](team/roles.md), section 2). What each member led is stated in Appendix C of the report; who did which part in detail is stated by each member in their own contribution log, not by this page | artefacts done; individual evidence by each member |
 | Contribution log per student | [team/contribution-log-template.md](team/contribution-log-template.md) | by each member (template only in the repository) |
 | Individual reflection, 500-750 words | [team/individual-reflection-template.md](team/individual-reflection-template.md) | by each member (template only in the repository) |
 | Version-control history | Git history; `.github/CODEOWNERS`; pull request template | The history exists, but its commits were made through one account (the repository owner's), so it does not show who did what ([team/roles.md](team/roles.md), section 4). It supports the contribution logs; it does not replace them |
@@ -200,7 +200,7 @@ Tests are in `tests/integration/dashboard/test_pages.py` unless another file is 
 |---|---|---|
 | 1. Source repository | this repository; published at `https://github.com/abed-r-j/cfpb-banking-complaints-platform` with the first push of 2026-11-29 | done; contribution history: see section 9 |
 | 2. README and operating guide | root `README.md`; [operating-guide.md](operating-guide.md) | done |
-| 3. Technical report | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`; built by `report/build/build_report.js` from the lecturer's template | done; see "Open items at a glance" for the entries the members complete |
+| 3. Technical report | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`; built by `report/build/build_report.js` from the lecturer's template | done |
 | 4. Data artefacts: schema | `processing/schemas.py`, `database/schema.md` | done |
 | 4. Data dictionary | [data-dictionary.md](data-dictionary.md) | done |
 | 4. Filter and category mappings | `config/scope.yaml`, `config/taxonomy_mapping.yaml`, [taxonomy-mapping.md](taxonomy-mapping.md) | done |

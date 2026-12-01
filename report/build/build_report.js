@@ -1,6 +1,6 @@
 // Builds the technical report by filling the lecturer's Word template.
 //
-//   node build_report.js "<path to the template .docx>" [output .docx] [--public]
+//   node build_report.js "<path to the template .docx>" [output .docx]
 //
 // The template itself is not part of this repository. Its styles, numbering,
 // footer and page setup are kept; only the body of word/document.xml is
@@ -21,20 +21,8 @@ try {
 const content = require("./content.js");
 
 const REPORT_DIR = path.resolve(__dirname, "..");
-const FLAGS = process.argv.slice(2).filter((a) => a.startsWith("-"));
-const UNKNOWN = FLAGS.filter((a) => a !== "--public");
-if (UNKNOWN.length) {
-  console.error(`unknown option ${UNKNOWN.join(" ")} (the only option is --public)`);
-  process.exit(1);
-}
-const ARGS = process.argv.slice(2).filter((a) => !a.startsWith("-"));
-const TEMPLATE = ARGS[0];
-// With report/build/private.json present the copy holds the student IDs and
-// goes to report/submission/, which Git ignores. With --public, or without
-// that file, the IDs stay in brackets and the copy is the one kept in Git.
-const NAME = "CFPB_Complaints_Platform_Group11_Report.docx";
-const DEFAULT_OUTPUT = content.withStudentIds ? path.join(REPORT_DIR, "submission", NAME) : path.join(REPORT_DIR, NAME);
-const OUTPUT = path.resolve(ARGS[1] || DEFAULT_OUTPUT);
+const TEMPLATE = process.argv[2];
+const OUTPUT = path.resolve(process.argv[3] || path.join(REPORT_DIR, "CFPB_Complaints_Platform_Group11_Report.docx"));
 if (!TEMPLATE || !fs.existsSync(TEMPLATE)) {
   console.error('Usage: node build_report.js "<template .docx>" [output .docx]');
   process.exit(1);
@@ -79,8 +67,8 @@ const pageBreak = () => para('<w:r><w:br w:type="page"/></w:r>');
 const empty = () => para("");
 
 function tableXml(widths, head, rows, size = 20) {
-  // A short table is kept on one page: every row but the last stays with the next one.
-  const keepTogether = rows.length <= 8;
+  // A short table with short cells is kept on one page: every row but the last stays with the next one.
+  const keepTogether = rows.length <= 8 && rows.every((r) => r.every((c) => String(c).length < 90));
   const total = widths.reduce((a, b) => a + b, 0);
   if (total !== TEXT_WIDTH) throw new Error(`table widths sum to ${total}, expected ${TEXT_WIDTH}`);
   const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="D9D9D9"/>`;
@@ -294,7 +282,7 @@ async function main() {
 
   fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
   fs.writeFileSync(OUTPUT, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
-  console.log(`written ${OUTPUT} (${content.withStudentIds ? "with student IDs: do not commit" : "student IDs in brackets"})`);
+  console.log(`written ${OUTPUT}`);
   console.log(`figures: ${media.length}; words from the executive summary to section 8, tables and captions excluded: ${words}`);
 }
 

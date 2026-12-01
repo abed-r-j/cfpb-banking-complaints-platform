@@ -4,8 +4,9 @@
 
 This is a course project that runs on a developer's machine with Docker Compose. It is not operated as a
 service and is not hardened for exposure to a network. It processes public data only (the CFPB Consumer
-Complaint Database and US Census population estimates); it holds no personal data beyond what the CFPB
-publishes, and no complaint narratives.
+Complaint Database and US Census population estimates): no personal data beyond what the CFPB
+publishes, and no complaint narratives. The technical report in `report/` names the five group members
+with their student IDs, published by their decision.
 
 ## Credentials
 

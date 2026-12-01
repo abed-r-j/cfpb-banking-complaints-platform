@@ -10,7 +10,8 @@ the tag of the two Docker images (`cfpb-platform-spark`, `cfpb-platform-base`).
 ### Added
 
 - Technical report in the lecturer's template: `report/CFPB_Complaints_Platform_Group11_Report.docx`
-  and `.pdf`, with the script that builds it (`report/build/`). No code of the platform changed.
+  and `.pdf`, with the script that builds it (`report/build/`). Its cover page carries the student IDs
+  and its Appendix C states what each member led and is accountable for. No code of the platform changed.
 
 ### Changed
 
