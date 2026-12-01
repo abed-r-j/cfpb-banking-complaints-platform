@@ -196,6 +196,7 @@ With `make`, extra arguments go in `ARGS`, for example `make test ARGS="-m unit"
 | [`scripts/`](scripts) | Pipeline orchestrator, task runner, sample builder, documentation generator |
 | [`docker/`](docker), [`docker-compose.yml`](docker-compose.yml), [`requirements/`](requirements) | One multi-stage Dockerfile, the Compose stack, pinned dependencies |
 | [`data/sample/`](data/sample) | The committed sample; the rest of `data/` is git-ignored |
+| [`report/`](report), [`presentation/`](presentation) | The technical report (Word and PDF) and the slide deck, each with the script that builds it |
 
 ## How the brief is met
 
@@ -214,9 +215,9 @@ Every requirement of the brief is mapped to a file, a command and saved evidence
 | 10 Testing | Unit, integration and end-to-end tests; known bad records asserted one by one; defects log | [`testing.md`](docs/testing.md), [`defects-log.md`](docs/defects-log.md) |
 | 11 Demonstration | Minute-by-minute runbook with fallbacks | [`demo-runbook.md`](docs/demo-runbook.md) |
 
-The technical report is deferred: the lecturer announced a report template that has not been distributed
-yet. What is done, what is not yet demonstrated and what is deferred is listed under "Open items at a
-glance" in the traceability page.
+The technical report is in [`report/`](report) as a Word document and a PDF, written in the lecturer's
+report template. What is done and what is not yet demonstrated is listed under "Open items at a glance"
+in the traceability page.
 
 ## Data source, licence and limitations
 
@@ -295,6 +296,7 @@ the first run.
 | [`docs/data-quality.md`](docs/data-quality.md) | Checks, thresholds, results, the quality gate |
 | [`docs/testing.md`](docs/testing.md), [`docs/defects-log.md`](docs/defects-log.md) | Tests and the defects found |
 | [`docs/requirements-traceability.md`](docs/requirements-traceability.md) | The brief mapped to the repository, with open items |
+| [`report/CFPB_Complaints_Platform_Group11_Report.pdf`](report/CFPB_Complaints_Platform_Group11_Report.pdf) | The technical report: problem, data, architecture, processing, findings, dashboard, testing, conclusion |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md) | Working procedure, security scope, history |
 
 ## Team

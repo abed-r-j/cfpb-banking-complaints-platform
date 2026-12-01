@@ -7,10 +7,18 @@ the tag of the two Docker images (`cfpb-platform-spark`, `cfpb-platform-base`).
 
 ## [Unreleased]
 
+### Added
+
+- Technical report in the lecturer's template: `report/CFPB_Complaints_Platform_Group11_Report.docx`
+  and `.pdf`, with the script that builds it (`report/build/`). No code of the platform changed.
+
+### Changed
+
+- Roles of the data acquisition lead and the analytics lead exchanged (`docs/team/roles.md`,
+  `.github/CODEOWNERS`); speaker names removed from the slide corners of the deck.
+
 Not in version 1.0.0:
 
-- Technical report. Deferred: the lecturer announced a report template that has not been distributed
-  yet.
 - Contribution log and reflection of each member. They are written by each member personally from the
   templates in `docs/team/`.
 

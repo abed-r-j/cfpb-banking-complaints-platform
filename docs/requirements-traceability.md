@@ -20,7 +20,7 @@ name is unique; [testing.md](testing.md) section 3 lists every test file.
 
 | Item | Status | Note |
 |---|---|---|
-| Technical report (4,000-5,000 words) | deferred | The lecturer announced a report template that has not been distributed yet. The material the report needs is in `docs/` (architecture, data dictionary, mapping, quality, testing, defects) and in `analytics/outputs/analysis_report.md` |
+| Technical report (4,000-5,000 words) | done, four entries to complete by the members | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`, written in the lecturer's template on 2026-12-01 (about 4,950 words from the executive summary to section 8). Still to be entered by the members before submission: the school or department, the submission date, the five student IDs, and each member's own "Completed work" entry in Appendix C |
 | Contribution log and reflection per student | by each member | Templates in `docs/team/`. No filled log or reflection is in the repository |
 | First CI run on GitHub | done | `.github/workflows/ci.yml` ran on the first push (2026-11-29): lint, unit and integration jobs green. Durations in [testing.md](testing.md) section 6 |
 | Git tag `v1.0.0` | done | Created on 2026-11-29 after the first green CI run; `CHANGELOG.md` and `CITATION.cff` name the version |
@@ -200,7 +200,7 @@ Tests are in `tests/integration/dashboard/test_pages.py` unless another file is 
 |---|---|---|
 | 1. Source repository | this repository; published at `https://github.com/abed-r-j/cfpb-banking-complaints-platform` with the first push of 2026-11-29 | done; contribution history: see section 9 |
 | 2. README and operating guide | root `README.md`; [operating-guide.md](operating-guide.md) | done |
-| 3. Technical report | - | deferred: the lecturer announced a report template that has not been distributed yet |
+| 3. Technical report | `report/CFPB_Complaints_Platform_Group11_Report.docx` and `.pdf`; built by `report/build/build_report.js` from the lecturer's template | done; see "Open items at a glance" for the entries the members complete |
 | 4. Data artefacts: schema | `processing/schemas.py`, `database/schema.md` | done |
 | 4. Data dictionary | [data-dictionary.md](data-dictionary.md) | done |
 | 4. Filter and category mappings | `config/scope.yaml`, `config/taxonomy_mapping.yaml`, [taxonomy-mapping.md](taxonomy-mapping.md) | done |
@@ -246,5 +246,6 @@ Test counts per area are in [testing.md](testing.md) section 3 and are not repea
 |---|---|---|
 | Top-level directories `ingestion/`, `processing/`, `database/`, `analytics/`, `dashboard/`, `tests/`, `config/`, `docs/` | repository root (also `docker/`, `scripts/`, `data/sample/`, `.github/`, `requirements/`, `presentation/`) | done |
 | `README.md` and `docker-compose.yml` at the root | both present | done |
-| Report structure (eight parts) | - | deferred with the report |
+| Report structure (eight parts) | The report follows the lecturer's template, which arranges the same material in eight numbered sections, references and three appendices: executive summary; 1 problem and scope; 2 data source and limitations; 3 and 4 architecture and implementation; 5 and 6 findings and dashboard; 7 testing; 8 reflection and next steps | done |
+| Top-level directories (addition) | `report/` holds the report and its build script | done |
 | "Another person can start the platform, trace a figure back to the source, rerun ingestion without duplicates and understand what the findings support" | start: `README.md` quick start and [operating-guide.md](operating-guide.md); trace: [architecture.md](architecture.md) section 2, "Lineage of one number"; rerun: sections 6.1 and 6.2 above; findings: `analytics/outputs/analysis_report.md` and the dashboard page About and limitations | done on the development laptop; not yet repeated by a second person on another machine |

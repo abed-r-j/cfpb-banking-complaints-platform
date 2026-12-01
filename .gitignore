@@ -49,3 +49,7 @@ Thumbs.db
 # Slide generator dependencies
 presentation/build/node_modules/
 presentation/~$*
+
+# Report generator dependencies and Word lock files
+report/build/node_modules/
+report/~$*
