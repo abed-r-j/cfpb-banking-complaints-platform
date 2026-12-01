@@ -17,7 +17,7 @@ pymongo==4.20.2
 
 # Data handling (pandas 2.x on purpose: PySpark 4.0 predates pandas 3)
 pandas==2.3.3
-numpy==2.4.6
+numpy==2.5.5
 pyarrow==26.0.1
 
 # Dashboard
